@@ -66,6 +66,8 @@ test('Chord loop plays the picked voicing (Close by default) and remembers the p
     return voiceAs('drop2', parseChord('Cmaj7'));
   });
   assert.deepEqual(p.notes, [36, ...drop2]);
+  await page.$eval('#bpm', (el) => { el.value = '123'; el.dispatchEvent(new Event('input')); });
+  assert.match(await page.textContent('#now-playing'), /Drop 2, 123 bpm/, 'a tempo change keeps the voicing in the label');
   await page.click('#stop');
   await page.reload();
   assert.equal(await page.inputValue('#loop-voicing'), 'drop2', 'remembered');
@@ -73,8 +75,33 @@ test('Chord loop plays the picked voicing (Close by default) and remembers the p
   await page.close();
 });
 
+test('a sus chord’s loop follows Hear from (Quartal from F, then from B♭)', async () => {
+  const { page, problems } = await open();
+  await page.selectOption('#loop-voicing', 'quartal');
+  await enterChord(page, 'Csus4');
+  await page.waitForFunction(() => !document.getElementById('sus-panel').hidden);
+  await page.click('#chord-loop');
+  await playing(page);
+  const fromF = (await loopNow(page)).notes.slice(1);
+  await page.locator('#sus-tonics button', { hasText: 'B♭' }).click();
+  await page.waitForFunction(() => /B♭ Lydian/.test(document.getElementById('parent-name').textContent));
+  await page.waitForTimeout(200);
+  const fromBb = (await loopNow(page)).notes.slice(1);
+  const expected = await page.evaluate(async () => {
+    const { voiceAs } = await import('/js/theory/voicings.js');
+    const { parseChord } = await import('/js/theory/chords.js');
+    const { parseNote } = await import('/js/theory/notes.js');
+    return voiceAs('quartal', parseChord('Csus4'), { centre: parseNote('Bb') });
+  });
+  assert.deepEqual(fromBb, expected);
+  assert.notDeepEqual(fromBb, fromF, 'the parent heard changes the voicing');
+  await page.click('#stop');
+  assert.deepEqual(problems, []);
+  await page.close();
+});
+
 test('a loop voicing that does not fit the chord plays Close and says so', async () => {
-  const { page } = await open();
+  const { page, problems } = await open();
   await page.selectOption('#loop-voicing', 'rootlessA');
   await enterChord(page, 'Csus4');
   await page.waitForFunction(() => /Rootless A \(not for Csus4\)/.test(document.getElementById('loop-voicing').textContent));
@@ -89,6 +116,71 @@ test('a loop voicing that does not fit the chord plays Close and says so', async
   });
   assert.deepEqual(p.notes.slice(1), close);
   await page.click('#stop');
+  assert.deepEqual(problems, []);
+  await page.close();
+});
+
+test('the held drone is off by default, and ticking it is remembered', async () => {
+  const { page } = await open();
+  assert.equal(await page.isChecked('#hold-tonic'), false);
+  await page.click('#play-scale');
+  await playing(page);
+  assert.equal(await page.evaluate(async () => (await import('/js/main.js')).app.transport.current().drone), null, 'a scale alone, no drone');
+  await page.click('#stop');
+  await page.check('#hold-tonic');
+  await page.reload();
+  assert.equal(await page.isChecked('#hold-tonic'), true);
+  await page.close();
+});
+
+test('while sound plays, a Stop bar is pinned on every view, and Esc stops everything', async () => {
+  const { page, problems } = await open();
+  assert.equal(await page.isHidden('#stop-bar'), true);
+  await page.click('#chord-loop');
+  await playing(page);
+  assert.equal(await page.isVisible('#stop-bar'), true);
+  assert.match(await page.textContent('#stop-bar'), /Playing: Cmaj7 chord loop.*Esc also stops/s);
+  await page.click('#tab-gravity');
+  assert.equal(await page.isVisible('#stop-bar'), true, 'on every view');
+  await page.click('#stop-bar-stop');
+  await page.waitForFunction(async () => !(await import('/js/main.js')).app.transport.isPlaying());
+  assert.equal(await page.isHidden('#stop-bar'), true);
+  await page.click('#tab-practice');
+  await page.click('#drone');
+  await playing(page);
+  await page.keyboard.press('Escape');
+  await page.waitForFunction(async () => !(await import('/js/main.js')).app.transport.isPlaying());
+  assert.equal(await page.getAttribute('#stop', 'aria-keyshortcuts'), 'Escape');
+  assert.deepEqual(problems, []);
+  await page.close();
+});
+
+test('the Stop bar fits a 320 px screen and covers nothing', async () => {
+  const page = await browser.newPage({ viewport: { width: 320, height: 640 } });
+  await page.goto(server.url + '/');
+  await page.waitForFunction(() => document.querySelectorAll('#voicings li').length > 0);
+  await page.click('#chord-loop');
+  await page.waitForFunction(() => !document.getElementById('stop-bar').hidden);
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= 320), 'no sideways scroll');
+  const gap = await page.evaluate(() => parseFloat(getComputedStyle(document.body).paddingBottom) >= document.getElementById('stop-bar').getBoundingClientRect().height);
+  assert.ok(gap, 'the page leaves room for the bar');
+  await page.click('#stop-bar-stop');
+  await page.close();
+});
+
+test('a held organ drone fades in over a second (real audio graph)', async () => {
+  const { page } = await open();
+  const r = await page.evaluate(async () => {
+    const { createEngine } = await import('/js/audio/engine.js');
+    class Offline extends OfflineAudioContext { constructor() { super(1, 44100 * 2, 44100); } get state() { return 'running'; } }
+    const e = createEngine({ AudioContextCtor: Offline, volume: 0.7 });
+    await e.resume();
+    e.hold([48, 55], 0, { gain: 0.12, instrument: 'organ', fadeIn: 1 });
+    const x = (await e.context().startRendering()).getChannelData(0);
+    const rms = (a, b) => { const w = x.subarray(a * 44100, b * 44100); return Math.sqrt(w.reduce((s, v) => s + v * v, 0) / w.length); };
+    return { start: rms(0, 0.1), full: rms(1.2, 1.6) };
+  });
+  assert.ok(r.start < r.full / 5, `quiet at first, full after a second: ${JSON.stringify(r)}`);
   await page.close();
 });
 
@@ -483,6 +575,7 @@ test('changing the drone sound mid-drone switches cleanly, leaving no organ ring
 test('the scale run and Gravity use the chosen drone sound, and the choice is remembered', async () => {
   const { page } = await open();
   await page.selectOption('#drone-sound', 'pad');
+  await page.check('#hold-tonic'); // off by default since 2026-12-04
   await page.click('#play-scale');
   await playing(page);
   const scaleSound = await page.evaluate(async () => (await import('/js/main.js')).app.transport.current().droneSound);
@@ -636,7 +729,7 @@ test('if the playing voicing does not fit the new chord, Close plays and the cho
 test('with the drone held, changing the drone note restarts the voicing over the new drone', async () => {
   const { page } = await open();
   await enterChord(page, 'Dm7/G');
-  assert.equal(await page.isChecked('#hold-tonic'), true);
+  await page.check('#hold-tonic'); // off by default since 2026-12-04
   await row(page, 'Close').locator('button').click();
   await playing(page);
   const before = await page.evaluate(async () => (await import('/js/main.js')).app.transport.current().drone);
@@ -837,7 +930,7 @@ test('Next chord: clearing or mistyping the next chord stops a playing lead', as
 test('Next chord: a held organ drone follows each chord and leaves nothing ringing after Stop', async () => {
   const { page } = await open();
   await page.selectOption('#drone-sound', 'organ');
-  assert.equal(await page.isChecked('#hold-tonic'), true);
+  await page.check('#hold-tonic'); // off by default since 2026-12-04
   await enterChord(page, 'Dm7/G');
   await nextChord(page, 'Ebm7/Ab');
   await lead(page, 'Smooth').locator('button').click();
@@ -1016,7 +1109,7 @@ test('if the bass cannot load during a lead, each chord’s drone is the organ�
   const { page } = await open();
   await page.route('**/audio/bass/**', (route) => route.fulfill({ status: 404, body: '' }));
   await page.selectOption('#drone-sound', 'bass');
-  assert.equal(await page.isChecked('#hold-tonic'), true);
+  await page.check('#hold-tonic'); // off by default since 2026-12-04
   await nextChord(page, 'Dm7');
   await lead(page, 'Smooth').locator('button').click();
   await playing(page);

@@ -89,6 +89,19 @@ app.gravity = mountGravity({ app, announce });
 app.practice = mountPractice({ app, announce, initialText: initialChord() });
 mountMidiPanel({ setChord: app.practice.setChord, announce, onActivity: () => app.transport.poke() });
 
+// While anything plays, a Stop bar is pinned to the screen, and Esc stops it (David, 2026-12-04).
+const stopBar = document.getElementById('stop-bar');
+app.transport.onPlay((pattern) => {
+  document.getElementById('stop-bar-label').textContent = `Playing: ${pattern.label}`;
+  stopBar.hidden = false;
+  document.body.classList.add('has-stop-bar');
+});
+app.transport.onStop(() => { stopBar.hidden = true; document.body.classList.remove('has-stop-bar'); });
+document.getElementById('stop-bar-stop').addEventListener('click', () => app.transport.stop('user'));
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && app.transport.isPlaying()) app.transport.stop('user');
+});
+
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'hidden') app.transport.stop('hidden');
 });

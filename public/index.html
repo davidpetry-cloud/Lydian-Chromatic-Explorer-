@@ -95,7 +95,7 @@
                 <option value="root">Chord root</option>
               </select>
             </div>
-            <label class="check"><input type="checkbox" id="hold-tonic" checked> Hold the drone underneath</label>
+            <label class="check"><input type="checkbox" id="hold-tonic"> Hold the drone underneath</label>
           </div>
           <div class="control-row">
             <button class="btn" id="drone" type="button" aria-pressed="false"><span aria-hidden="true">◉</span> Drone</button>
@@ -121,7 +121,7 @@
               <select id="loop-voicing"></select>
             </div>
             <button class="btn" id="chord-loop" type="button" aria-pressed="false"><span aria-hidden="true">↻</span> Chord loop</button>
-            <button class="btn" id="stop" type="button"><span aria-hidden="true">■</span> Stop</button>
+            <button class="btn" id="stop" type="button" aria-keyshortcuts="Escape"><span aria-hidden="true">■</span> Stop</button>
           </div>
           <div class="control-row">
             <div class="field">
@@ -227,7 +227,7 @@
             </div>
             <p class="hint" id="gravity-stop-after-hint">The drone fades out after this many bars, at 80 bpm. Each tone you play restarts the count.</p>
             <div class="control-row">
-              <button class="btn" id="gravity-stop" type="button"><span aria-hidden="true">■</span> Stop</button>
+              <button class="btn" id="gravity-stop" type="button" aria-keyshortcuts="Escape"><span aria-hidden="true">■</span> Stop</button>
               <p class="now-playing" id="gravity-status" aria-hidden="true">Silent.</p>
             </div>
           </section>
@@ -292,6 +292,10 @@
 
   <div class="visually-hidden" id="live" aria-live="polite" aria-atomic="true"></div>
 
+  <div class="stop-bar" id="stop-bar" hidden>
+    <p class="stop-bar-text"><span id="stop-bar-label"></span> <span class="hint">Esc also stops.</span></p>
+    <button class="btn" id="stop-bar-stop" type="button" aria-keyshortcuts="Escape"><span aria-hidden="true">■</span> Stop</button>
+  </div>
   <footer class="app-footer">
     <p>Made by David Petry. Built on ideas from George Russell's <cite>Lydian Chromatic Concept of Tonal Organization</cite> (<a href="#reference">see sources</a>); all explanations here are original.</p>
     <p>Piano: <a href="https://github.com/sfzinstruments/SalamanderGrandPiano">Salamander Grand Piano V3</a> by Alexander Holm, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>, trimmed and made mono for the web. Upright bass: <a href="https://github.com/sgossner/VSCO-2-CE">VSCO 2 Community Edition</a> by Versilian Studios (CC0).</p>

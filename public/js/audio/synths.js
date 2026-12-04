@@ -77,5 +77,8 @@ export function padVoice(ctx, dest, midi, at, gain, maxAttack = Infinity) {
   return { out, oscs, start: at };
 }
 
+/** How long each made-in-the-browser sound takes to swell in (s). */
+export const SYNTH_ATTACK = Object.freeze({ organ: ORGAN_ATTACK, pad: PAD_ATTACK });
+
 /** How quickly each made-in-the-browser sound lets go of a released key (time constant, s). */
 export const SYNTH_RELEASE = Object.freeze({ organ: 0.03, pad: 0.4 });

@@ -17,7 +17,8 @@ play button, and the upright bass (`public/audio/bass/`) only if someone
 chooses it as the drone sound; the site is static, so there is nothing there that could receive
 data. If they fail to load, the built-in electric piano plays instead. It
 keeps a few preferences in your browser's `localStorage` (theme, last
-chord, volume, drone note, drone sound, "Stop after"), and works without them.
+chord, volume, drone note, drone sound, "Stop after", the Chord loop
+voicing, and whether the drone is held underneath), and works without them.
 
 **Why `connect-src 'self'` and not `'none'`:** the recordings are decoded
 with `fetch()` and `decodeAudioData()`, which `connect-src` governs.
@@ -38,7 +39,10 @@ in text, and stops on its own: drones, chord loops and scale runs fade out
 at the bar line of the "Stop after" setting (8 bars unless you choose
 otherwise), and anything stops after 20 minutes without input or when you
 switch tabs. Pressing Stop while the piano or the bass is still loading
-cancels the press.
+cancels the press. While anything plays, a Stop bar stays pinned to the
+screen on every view, and the Esc key stops all sound. A held drone fades
+in over a second rather than starting at full level, and holding the drone
+under scales and voicings is off until you turn it on.
 
 ## How it's tested
 

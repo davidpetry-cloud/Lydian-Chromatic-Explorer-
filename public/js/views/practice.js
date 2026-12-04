@@ -10,7 +10,7 @@ import { mountChordInput } from '../input/chord-input.js';
 import { createKeyboard } from './keyboard.js';
 import { mountVoicings } from './voicings.js';
 import { createFlashGate } from './flash-gate.js';
-import { writePref, volumePref, dronePref, describeLimit, loopVoicingPref } from '../prefs.js';
+import { writePref, volumePref, dronePref, describeLimit, loopVoicingPref, holdDronePref } from '../prefs.js';
 import { VOICINGS, voiceAs } from '../theory/voicings.js';
 import { resolveDrone } from '../audio/drone.js';
 import { INSTRUMENTS, DRONE_SOUNDS, BASS_FALLBACK_WORDS, droneMidis as droneMidisFor } from '../audio/instruments.js';
@@ -405,6 +405,9 @@ export function mountPractice({ app, announce, initialText }) {
       : null),
   });
 
+  // "Hold the drone underneath" is off until the player ticks it; their choice is remembered.
+  $('hold-tonic').checked = holdDronePref();
+  $('hold-tonic').addEventListener('change', () => writePref('lce.holdDrone', $('hold-tonic').checked));
   for (const v of LOOP_VOICINGS) $('loop-voicing').add(new Option(v.name, v.id));
   $('loop-voicing').value = loopVoicingPref(LOOP_VOICINGS.map((v) => v.id));
   $('loop-voicing').addEventListener('change', () => {
