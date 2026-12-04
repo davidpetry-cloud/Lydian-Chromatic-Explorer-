@@ -64,6 +64,7 @@ export function mountLearn({ app, announce }) {
       };
       const play = button('btn btn-primary learn-play', '▶', 'Play example');
       const stop = button('btn learn-stop', '■', 'Stop');
+      stop.setAttribute('aria-keyshortcuts', 'Escape'); // Esc stops all sound anywhere in the app
       const now = make('p', { cls: 'now-playing learn-now', text: 'Silent.', attrs: { 'aria-hidden': 'true' } });
       row.append(play, stop);
       ex.append(list, row, now);

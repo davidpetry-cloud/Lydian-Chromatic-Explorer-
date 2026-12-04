@@ -139,12 +139,14 @@ test('while sound plays, a Stop bar is pinned on every view, and Esc stops every
   await page.click('#chord-loop');
   await playing(page);
   assert.equal(await page.isVisible('#stop-bar'), true);
-  assert.match(await page.textContent('#stop-bar'), /Playing: Cmaj7 chord loop.*Esc also stops/s);
+  assert.equal((await page.textContent('#stop-bar-text')).replace(/\s+/g, ' ').trim(), 'Sound is playing. Esc also stops.');
   await page.click('#tab-gravity');
   assert.equal(await page.isVisible('#stop-bar'), true, 'on every view');
-  await page.click('#stop-bar-stop');
+  await page.focus('#stop-bar-stop');
+  await page.keyboard.press('Enter');
   await page.waitForFunction(async () => !(await import('/js/main.js')).app.transport.isPlaying());
   assert.equal(await page.isHidden('#stop-bar'), true);
+  assert.equal(await page.evaluate(() => document.activeElement?.id), 'main', 'focus lands in the page, not lost');
   await page.click('#tab-practice');
   await page.click('#drone');
   await playing(page);
@@ -159,11 +161,27 @@ test('the Stop bar fits a 320 px screen and covers nothing', async () => {
   const page = await browser.newPage({ viewport: { width: 320, height: 640 } });
   await page.goto(server.url + '/');
   await page.waitForFunction(() => document.querySelectorAll('#voicings li').length > 0);
+  await page.selectOption('#stop-after', '0'); // keep playing through the whole tab-through
   await page.click('#chord-loop');
   await page.waitForFunction(() => !document.getElementById('stop-bar').hidden);
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= 320), 'no sideways scroll');
   const gap = await page.evaluate(() => parseFloat(getComputedStyle(document.body).paddingBottom) >= document.getElementById('stop-bar').getBoundingClientRect().height);
   assert.ok(gap, 'the page leaves room for the bar');
+  assert.ok(await page.evaluate(() => { const t = document.getElementById('stop-bar-text'); return t.scrollWidth <= t.clientWidth; }), 'the bar shows all its words');
+  // Tabbing through the page, no focused control is hidden behind the bar (WCAG 2.4.11).
+  const hidden = [];
+  for (let i = 0; i < 60; i++) {
+    await page.keyboard.press('Tab');
+    const r = await page.evaluate(() => {
+      const el = document.activeElement;
+      const bar = document.getElementById('stop-bar');
+      if (!el || el === document.body || bar.contains(el) || bar.hidden) return null; // past the last control, focus leaves the page
+      const a = el.getBoundingClientRect(), b = bar.getBoundingClientRect();
+      return a.bottom > b.top + 1 && a.height > 0 ? `${el.id || el.textContent.trim().slice(0, 20)} [${Math.round(a.top)}–${Math.round(a.bottom)} vs bar ${Math.round(b.top)}, y ${Math.round(scrollY)}]` : null;
+    });
+    if (r) hidden.push(r);
+  }
+  assert.deepEqual(hidden, [], 'no focused control sits under the bar');
   await page.click('#stop-bar-stop');
   await page.close();
 });
@@ -238,6 +256,41 @@ test('pressing Play twice then Stop leaves silence', async () => {
   await page.click('#stop');
   await page.waitForFunction(() => document.getElementById('live').textContent === 'Stopped');
   assert.equal(await page.getAttribute('#play-scale', 'aria-pressed'), 'false');
+  await page.close();
+});
+
+test('Esc while the piano loads cancels the press', async () => {
+  const { page } = await open();
+  const held = [];
+  await page.route('**/audio/piano/**', (route) => { held.push(route); });
+  await page.click('#chord-loop');
+  await page.waitForFunction(() => document.getElementById('now-playing').textContent === 'Loading the piano…');
+  await page.keyboard.press('Escape');
+  for (let i = 0; i < 50 && held.length < 25; i++) await page.waitForTimeout(50);
+  for (const r of held) await r.continue();
+  await page.waitForTimeout(1500);
+  assert.equal(await page.evaluate(async () => (await import('/js/main.js')).app.transport.isPlaying()), false, 'nothing starts after Esc');
+  await page.close();
+});
+
+test('Esc in a search box with text clears the search first, and stops on the next press', async () => {
+  const { page } = await open();
+  await page.click('#chord-loop');
+  await playing(page);
+  await page.click('#tab-reference');
+  await page.fill('#ref-search', 'sus');
+  await page.press('#ref-search', 'Escape');
+  assert.equal(await page.evaluate(async () => (await import('/js/main.js')).app.transport.isPlaying()), true);
+  await page.press('#ref-search', 'Escape');
+  await page.waitForFunction(async () => !(await import('/js/main.js')).app.transport.isPlaying());
+  await page.close();
+});
+
+test('Learn’s Stop buttons say Esc also stops', async () => {
+  const { page } = await open('/#learn');
+  const stops = page.locator('.learn-stop');
+  assert.ok(await stops.count() > 0);
+  assert.equal(await stops.first().getAttribute('aria-keyshortcuts'), 'Escape');
   await page.close();
 });
 

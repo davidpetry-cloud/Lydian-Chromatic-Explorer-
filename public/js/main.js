@@ -91,15 +91,25 @@ mountMidiPanel({ setChord: app.practice.setChord, announce, onActivity: () => ap
 
 // While anything plays, a Stop bar is pinned to the screen, and Esc stops it (David, 2026-12-04).
 const stopBar = document.getElementById('stop-bar');
-app.transport.onPlay((pattern) => {
-  document.getElementById('stop-bar-label').textContent = `Playing: ${pattern.label}`;
+// Its words stay fixed ("Sound is playing"), so they never go stale; each
+// view's own "Playing: …" line says what plays.
+app.transport.onPlay(() => {
   stopBar.hidden = false;
-  document.body.classList.add('has-stop-bar');
+  document.documentElement.classList.add('has-stop-bar');
 });
-app.transport.onStop(() => { stopBar.hidden = true; document.body.classList.remove('has-stop-bar'); });
+app.transport.onStop(() => {
+  // Focus on the bar's own Stop would be lost when it hides: keep it in the page.
+  if (stopBar.contains(document.activeElement)) document.getElementById('main').focus({ preventScroll: true });
+  stopBar.hidden = true;
+  document.documentElement.classList.remove('has-stop-bar');
+});
 document.getElementById('stop-bar-stop').addEventListener('click', () => app.transport.stop('user'));
 document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && app.transport.isPlaying()) app.transport.stop('user');
+  if (e.key !== 'Escape' || e.isComposing || e.defaultPrevented) return;
+  // In a search box with text, Esc clears the search first; the next Esc stops.
+  if (e.target.matches?.('input[type="search"]') && e.target.value) return;
+  // Always stop: this also cancels a press still waiting for the piano, and a fade in progress.
+  app.transport.stop('user');
 });
 
 document.addEventListener('visibilitychange', () => {
