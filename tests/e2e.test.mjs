@@ -50,6 +50,7 @@ const loopNow = (page) => page.evaluate(async () => {
 
 test('Chord loop plays the picked voicing (Close by default) and remembers the pick', async () => {
   const { page, problems } = await open();
+  await page.selectOption('#stop-after', '0'); // until Stop: a slow machine mustn't reach the 2-bar fade mid-test
   assert.equal(await page.inputValue('#loop-voicing'), 'close');
   assert.equal(await page.$eval('#loop-voicing', (s) => s.selectedOptions[0].textContent), 'Close (default)');
   await page.click('#chord-loop');
@@ -77,6 +78,7 @@ test('Chord loop plays the picked voicing (Close by default) and remembers the p
 
 test('a sus chord’s loop follows Hear from (Quartal from F, then from B♭)', async () => {
   const { page, problems } = await open();
+  await page.selectOption('#stop-after', '0'); // until Stop: a slow machine mustn't reach the 2-bar fade mid-test
   await page.selectOption('#loop-voicing', 'quartal');
   await enterChord(page, 'Csus4');
   await page.waitForFunction(() => !document.getElementById('sus-panel').hidden);
@@ -136,11 +138,13 @@ test('the held drone is off by default, and ticking it is remembered', async () 
 test('while sound plays, a Stop bar is pinned on every view, and Esc stops everything', async () => {
   const { page, problems } = await open();
   assert.equal(await page.isHidden('#stop-bar'), true);
+  await page.selectOption('#stop-after', '0'); // a slow machine mustn't reach the 2-bar fade mid-test
   await page.click('#chord-loop');
   await playing(page);
   assert.equal(await page.isVisible('#stop-bar'), true);
   assert.equal((await page.textContent('#stop-bar-text')).replace(/\s+/g, ' ').trim(), 'Sound is playing. Esc also stops.');
   await page.click('#tab-gravity');
+  await page.waitForFunction(() => document.activeElement?.id === 'h-gravity'); // the tab switch has finished moving focus
   assert.equal(await page.isVisible('#stop-bar'), true, 'on every view');
   await page.focus('#stop-bar-stop');
   await page.keyboard.press('Enter');
@@ -204,6 +208,7 @@ test('a held organ drone fades in over a second (real audio graph)', async () =>
 
 test('tempo: 88 by default, typed or slid, kept in range', async () => {
   const { page, problems } = await open();
+  await page.selectOption('#stop-after', '0'); // until Stop: a slow machine mustn't reach the 2-bar fade mid-test
   assert.equal(await page.inputValue('#bpm'), '88');
   assert.equal(await page.inputValue('#bpm-number'), '88');
   await page.click('#chord-loop');
@@ -299,6 +304,7 @@ test('Esc while the piano loads cancels the press', async () => {
 
 test('Esc in a search box with text clears the search first, and stops on the next press', async () => {
   const { page } = await open();
+  await page.selectOption('#stop-after', '0'); // until Stop: a slow machine mustn't reach the 2-bar fade mid-test
   await page.click('#chord-loop');
   await playing(page);
   await page.click('#tab-reference');
@@ -447,6 +453,7 @@ test('a sus chord on a double-sharp root renders, and survives a reload', async 
 
 test('a playing lead into a sus chord follows a drone change even without the held drone', async () => {
   const { page } = await open();
+  await page.selectOption('#stop-after', '0'); // until Stop: a slow machine mustn't reach the 2-bar fade mid-test
   await page.uncheck('#hold-tonic');
   await page.selectOption('#lead-from', 'quartal');
   await nextChord(page, 'Csus4');
@@ -465,6 +472,7 @@ test('a playing lead into a sus chord follows a drone change even without the he
 
 test('Hear from is announced even while another view is playing', async () => {
   const { page } = await open();
+  await page.selectOption('#stop-after', '0'); // until Stop: a slow machine mustn't reach the 2-bar fade mid-test
   await enterChord(page, 'Csus4');
   await page.evaluate(async () => {
     const { app } = await import('/js/main.js');
@@ -479,6 +487,7 @@ test('Hear from is announced even while another view is playing', async () => {
 
 test('Hear from while a scale plays switches it to the new parent', async () => {
   const { page } = await open();
+  await page.selectOption('#stop-after', '0'); // until Stop: a slow machine mustn't reach the 2-bar fade mid-test
   await enterChord(page, 'Csus4');
   await page.click('#play-scale');
   await playing(page);
