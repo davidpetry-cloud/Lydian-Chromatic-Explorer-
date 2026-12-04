@@ -62,6 +62,15 @@ const ROWS = [
   q('m7b5', 'half-diminished', ['m7b5', 'ø', 'ø7', '-7b5'], ['1', 'b3', 'b5', 'b7'], 'b5', 'lydian', 'verified', CHART_A),
   q('dim', 'diminished', ['dim', '°', 'o'], ['1', 'b3', 'b5'], 'b5', 'lydian', 'verified', CHART_A,
     'Inferred (David’s choice): the sources name the half-diminished chord here, not this triad, which is that chord without its seventh.'),
+  // The Lydian triad (David, 2026-12-04): the root, ♯4 and 5th of the Lydian
+  // scale, C F♯ G. No source names this triad, so the name is David's; its
+  // notes are the Lydian scale's own, and only one Lydian scale holds them.
+  q('lyd', 'Lydian triad', ['lyd'], ['1', '#4', '5'], '1', 'lydian', 'verified', ['italianpiano', 'wikipedia-lydian-chord'],
+    'David’s chord name: the root, ♯4 and 5th of the Lydian scale (C F♯ G). Unlike sus4, it has one home: its own root’s Lydian scale. No source names this triad.'),
+  q('lyd7', 'Lydian 7', ['lyd7'], ['1', '#4', '5', 'b7'], '1', 'lydian-flat-seventh', 'verified', ['wikipedia-lydian-chord', 'french-lydian-dominant'],
+    'David’s chord name: the Lydian triad with a ♭7 (C F♯ G B♭). No plain Lydian scale holds it; its home is the root’s Lydian Flat Seventh, as for 7♯11. No source names this chord.'),
+  q('lydmaj7', 'Lydian major 7', ['lydmaj7', 'lydΔ7'], ['1', '#4', '5', '7'], '1', 'lydian', 'verified', ['italianpiano', 'wikipedia-lydian-chord'],
+    'David’s chord name: the Lydian triad with a major 7th (C F♯ G B), at home in its root’s Lydian scale only. No source names this chord.'),
   // Sus chords: Chart A names none, and their open, pentatonic sound lies in
   // several Lydian scales at once, so they have no single parent (David,
   // 2026-11-24). lydianAnalysis lists every Lydian tonic that holds them, in

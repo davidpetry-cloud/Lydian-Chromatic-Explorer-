@@ -109,3 +109,12 @@ test('7♭9 and 7♯9 are recognized without their fifth', () => {
   assert.equal(sym([48, 64, 70, 73]), 'C7b9');
   assert.equal(sym([48, 64, 70, 75]), 'C7#9');
 });
+
+test('C F♯ G is named Clyd, the Lydian triad', () => {
+  assert.equal(recognizeChord([60, 66, 67]).chord.symbol, 'Clyd');
+});
+
+test('C F♯ G B♭ is Clyd7 and C F♯ G B is Clydmaj7', () => {
+  assert.equal(recognizeChord([60, 66, 67, 70]).chord.symbol, 'Clyd7');
+  assert.equal(recognizeChord([60, 66, 67, 71]).chord.symbol, 'Clydmaj7');
+});
