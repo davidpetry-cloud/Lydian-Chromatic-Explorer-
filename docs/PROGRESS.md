@@ -1,6 +1,6 @@
 # Progress bookmark
 
-Last updated: 2026-12-04 (after #25 and #26: loop voicing, a gentler drone, Stop bar and Esc, typed tempo).
+Last updated: 2026-12-04 (after #26: Lydian chords Clyd, Clyd7 with two homes, Clydmaj7; drone soft start from silence only).
 stands, so any future session (or person) can pick up from here.
 
 ## Live
@@ -47,7 +47,7 @@ stands, so any future session (or person) can pick up from here.
 | Deferred minors fixed: smoother summaries, constant toggle names, Play all names the voicing, focus kept (without scrolling), organ drones in a bass-less lead, background bass retry, short pad notes, piano drone level; inversion wording; doubling sources | #22 |
 | **Sus chords** sus2, sus4, 7sus2, 7sus4 with **no single parent scale**: every Lydian tonic that holds the chord, in tonal-gravity order, with "Hear from" buttons that set the drone; David's name in the header | #24 |
 | **Chord loop plays the picked voicing** (Close by default); **a gentler drone**: 1 s soft start, "Hold the drone underneath" off by default, synth pad as the default sound, Stop after 2 bars by default; **Stop bar** on every view while sound plays, **Esc** stops all sound; **tempo** 88 by default and typed or slid | #25 |
-| The drone's soft start is for a press from silence only; restarts while playing come straight back | #26 |
+| The drone's soft start is for a press from silence only; restarts while playing come straight back. **Lydian chords** (David's names): Clyd (C F♯ G), Clyd7 (C F♯ B♭, no 5th) with **two homes**, C Lydian ♭7 and F♯ Lydian, each a Hear from button, and Clydmaj7 (C F♯ G B) | #26 |
 
 ## Decisions to remember
 
@@ -76,6 +76,11 @@ stands, so any future session (or person) can pick up from here.
   40–200) or slid.
 - **Chord loop** plays the voicing picked beside it (Close by default,
   remembered); one that doesn't fit the chord plays Close and says so.
+- **Lydian chords (David's names, no source names them):** Clyd = C F♯ G
+  (C Lydian only), Clydmaj7 = C F♯ G B (C Lydian only), Clyd7 = C F♯ B♭
+  with no 5th (a natural 5th clashes a half step above the ♯4). Clyd7 has
+  two homes (David chose both): C Lydian ♭7 first (as 7♯11) and F♯ Lydian
+  (C is its ♯4); its Hear from buttons set the drone, as the sus chords do.
 - **Sus chords have no single parent scale (David):** every plain Lydian
   tonic that holds the chord is listed, most ingoing first (they run down
   in fifths); the drone note picks the one heard, and "Hear from" sets the

@@ -265,3 +265,16 @@ test('Clyd7 is C F♯ B♭ (no 5th, less clash with the ♯4) in C Lydian ♭7, 
   assert.deepEqual(lydianTonics(major).map(noteName), ['C']);
   for (const id of ['lyd7', 'lydmaj7']) assert.match(QUALITIES[id].note, /David/);
 });
+
+test('Clyd7 has two homes: C Lydian ♭7 first, and F♯ Lydian when the drone picks it (David)', async () => {
+  const { noteName, parseNote } = await import('../public/js/theory/notes.js');
+  const seven = parseChord('Clyd7');
+  const a = lydianAnalysis(seven);
+  assert.equal(a.noSingleParent, true);
+  assert.deepEqual(a.homes.map((h) => [noteName(h.tonic), h.scale]), [['C', 'lydian-flat-seventh'], ['F♯', 'lydian']]);
+  assert.equal(noteName(a.tonic), 'C');
+  const fromFs = lydianAnalysis(seven, { centre: parseNote('F#') });
+  assert.deepEqual([noteName(fromFs.tonic), fromFs.parentScale], ['F♯', 'lydian']);
+  assert.deepEqual([noteName(lydianAnalysis(seven, { centre: parseNote('Gb') }).tonic)], ['F♯'], 'matched by pitch class');
+  assert.deepEqual([noteName(lydianAnalysis(seven, { centre: parseNote('D') }).tonic)], ['C'], 'otherwise the first home');
+});
