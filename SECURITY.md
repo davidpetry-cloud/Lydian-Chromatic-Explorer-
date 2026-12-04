@@ -36,7 +36,7 @@ Nothing MIDI-related is stored or sent anywhere.
 
 Sound starts only when you press a button, is always shown on screen and
 in text, and stops on its own: drones, chord loops and scale runs fade out
-at the bar line of the "Stop after" setting (8 bars unless you choose
+at the bar line of the "Stop after" setting (2 bars unless you choose
 otherwise), and anything stops after 20 minutes without input or when you
 switch tabs. Pressing Stop while the piano or the bass is still loading
 cancels the press. While anything plays, a Stop bar stays pinned to the

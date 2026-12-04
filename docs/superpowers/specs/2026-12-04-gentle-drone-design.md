@@ -31,3 +31,7 @@ reflow, focus visible, nothing covered).
 **Added the same day (David):** the synth pad is now the default drone
 sound, instead of the organ: it swells in over 1.5 s, which is gentler
 still. A saved choice still wins.
+
+**Also the same day (David):** "Stop after" defaults to **2 bars**, not 8
+(about 5 s at the default tempo). 4, 6, 8 bars and "until Stop" remain, and
+a saved choice still wins.

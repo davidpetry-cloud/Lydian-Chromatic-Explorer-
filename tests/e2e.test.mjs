@@ -1199,9 +1199,9 @@ test('a note plays the recorded piano from this site: it strikes, rings and dies
   await page.close();
 });
 
-test('Stop after defaults to 8 bars, is shared with Gravity, and is remembered', async () => {
+test('Stop after defaults to 2 bars, is shared with Gravity, and is remembered', async () => {
   const { page } = await open();
-  assert.equal(await page.inputValue('#stop-after'), '8');
+  assert.equal(await page.inputValue('#stop-after'), '2');
   const labels = await page.$$eval('#stop-after option', (os) => os.map((o) => o.textContent));
   assert.deepEqual(labels, ['2 bars', '4 bars', '6 bars', '8 bars', 'Until I press Stop']);
   await page.selectOption('#stop-after', '4');

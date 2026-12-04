@@ -404,24 +404,26 @@ test('when two presses wait for loading, only the latest counts', async () => {
   assert.deepEqual([await first, await second], [false, true]);
 });
 
-test('stopAfterPref reads the saved limit in bars, defaulting to 8 (0 = until Stop)', async () => {
+test('stopAfterPref reads the saved limit in bars, defaulting to 2 (David, 2026-12-04; 0 = until Stop)', async () => {
   const { stopAfterPref, STOP_AFTER_CHOICES, describeLimit } = await import('../public/js/prefs.js');
   assert.deepEqual(STOP_AFTER_CHOICES, [2, 4, 6, 8, 0]);
   assert.equal(describeLimit(8), '8 bars');
   assert.equal(describeLimit(2), '2 bars');
   const box = {};
   withStorage({ getItem: (k) => box[k] ?? null, setItem: (k, v) => { box[k] = v; } }, () => {
-    assert.equal(stopAfterPref(), 8);
+    assert.equal(stopAfterPref(), 2);
     box['lce.stopAfter'] = '30'; // the old seconds setting is ignored
+    assert.equal(stopAfterPref(), 2);
+    box['lce.stopAfterBars'] = '8';
     assert.equal(stopAfterPref(), 8);
     box['lce.stopAfterBars'] = '4';
     assert.equal(stopAfterPref(), 4);
     box['lce.stopAfterBars'] = '0';
     assert.equal(stopAfterPref(), 0);
     box['lce.stopAfterBars'] = '30';
-    assert.equal(stopAfterPref(), 8);
+    assert.equal(stopAfterPref(), 2);
     box['lce.stopAfterBars'] = '"x"';
-    assert.equal(stopAfterPref(), 8);
+    assert.equal(stopAfterPref(), 2);
   });
 });
 
