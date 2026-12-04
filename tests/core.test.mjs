@@ -404,38 +404,40 @@ test('when two presses wait for loading, only the latest counts', async () => {
   assert.deepEqual([await first, await second], [false, true]);
 });
 
-test('stopAfterPref reads the saved limit in bars, defaulting to 8 (0 = until Stop)', async () => {
+test('stopAfterPref reads the saved limit in bars, defaulting to 2 (David, 2026-12-04; 0 = until Stop)', async () => {
   const { stopAfterPref, STOP_AFTER_CHOICES, describeLimit } = await import('../public/js/prefs.js');
   assert.deepEqual(STOP_AFTER_CHOICES, [2, 4, 6, 8, 0]);
   assert.equal(describeLimit(8), '8 bars');
   assert.equal(describeLimit(2), '2 bars');
   const box = {};
   withStorage({ getItem: (k) => box[k] ?? null, setItem: (k, v) => { box[k] = v; } }, () => {
-    assert.equal(stopAfterPref(), 8);
+    assert.equal(stopAfterPref(), 2);
     box['lce.stopAfter'] = '30'; // the old seconds setting is ignored
+    assert.equal(stopAfterPref(), 2);
+    box['lce.stopAfterBars'] = '8';
     assert.equal(stopAfterPref(), 8);
     box['lce.stopAfterBars'] = '4';
     assert.equal(stopAfterPref(), 4);
     box['lce.stopAfterBars'] = '0';
     assert.equal(stopAfterPref(), 0);
     box['lce.stopAfterBars'] = '30';
-    assert.equal(stopAfterPref(), 8);
+    assert.equal(stopAfterPref(), 2);
     box['lce.stopAfterBars'] = '"x"';
-    assert.equal(stopAfterPref(), 8);
+    assert.equal(stopAfterPref(), 2);
   });
 });
 
-test('droneSoundPref defaults to the organ and ignores junk', async () => {
+test('droneSoundPref defaults to the synth pad and ignores junk', async () => {
   const { droneSoundPref } = await import('../public/js/prefs.js');
   const box = {};
   withStorage({ getItem: (k) => box[k] ?? null, setItem: (k, v) => { box[k] = v; } }, () => {
-    assert.equal(droneSoundPref(), 'organ');
-    box['lce.droneSound'] = '"pad"';
     assert.equal(droneSoundPref(), 'pad');
+    box['lce.droneSound'] = '"organ"';
+    assert.equal(droneSoundPref(), 'organ');
     box['lce.droneSound'] = '"tuba"';
-    assert.equal(droneSoundPref(), 'organ');
+    assert.equal(droneSoundPref(), 'pad');
     box['lce.droneSound'] = '{';
-    assert.equal(droneSoundPref(), 'organ');
+    assert.equal(droneSoundPref(), 'pad');
   });
 });
 
@@ -553,5 +555,43 @@ test('dronePref rejects an "other" note that is not a note', async () => {
   const box = { 'lce.drone': JSON.stringify({ mode: 'other', note: 'zzz' }) };
   withStorage({ getItem: (k) => box[k] ?? null, setItem() {} }, () => {
     assert.deepEqual(dronePref(), { mode: 'bass', note: 'C' });
+  });
+});
+
+test('loopVoicingPref defaults to Close and ignores junk', async () => {
+  const { loopVoicingPref } = await import('../public/js/prefs.js');
+  const box = {};
+  withStorage({ getItem: (k) => box[k] ?? null, setItem: (k, v) => { box[k] = v; } }, () => {
+    assert.equal(loopVoicingPref(['close', 'drop2']), 'close');
+    box['lce.loopVoicing'] = '"drop2"';
+    assert.equal(loopVoicingPref(['close', 'drop2']), 'drop2');
+    box['lce.loopVoicing'] = '"banana"';
+    assert.equal(loopVoicingPref(['close', 'drop2']), 'close');
+  });
+});
+
+test('a held drone fades in gently (soft start); a lead fades in only its first chord’s drone', async () => {
+  const { DRONE_FADE_IN } = await import('../public/js/audio/transport.js');
+  assert.equal(DRONE_FADE_IN, 1);
+  const f = fakes();
+  const t = createTransport(f.engine, f.opts);
+  t.play({ kind: 'drone', steps: [[48, 55]], bpm: 60, loop: true, label: 'd', droneSound: 'organ' });
+  assert.equal(f.engine.holds[0].fadeIn, 1);
+  const g = fakes();
+  const u = createTransport(g.engine, g.opts);
+  u.play(lead({ stepDrones: [[43, 50], [44, 51]], droneSound: 'organ' }));
+  g.clock.t = 4.0; g.tick();
+  assert.deepEqual(g.engine.holds.map((h) => h.fadeIn ?? 0), [1, 0]);
+});
+
+test('holdDronePref is off unless the player ticked it', async () => {
+  const { holdDronePref } = await import('../public/js/prefs.js');
+  const box = {};
+  withStorage({ getItem: (k) => box[k] ?? null, setItem: (k, v) => { box[k] = v; } }, () => {
+    assert.equal(holdDronePref(), false);
+    box['lce.holdDrone'] = 'true';
+    assert.equal(holdDronePref(), true);
+    box['lce.holdDrone'] = '"yes"';
+    assert.equal(holdDronePref(), false);
   });
 });

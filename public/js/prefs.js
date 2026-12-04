@@ -15,22 +15,31 @@ export function volumePref() {
   return Number.isFinite(v) ? Math.min(100, Math.max(0, Math.round(v))) : 70;
 }
 
+/** Whether "Hold the drone underneath" is ticked: off unless the player ticked it (David, 2026-12-04). */
+export const holdDronePref = () => readPref('lce.holdDrone', false) === true;
+
+/** The saved Chord loop voicing: one of the given voicing ids, else 'close' (the default). */
+export function loopVoicingPref(ids) {
+  const v = readPref('lce.loopVoicing', 'close');
+  return ids.includes(v) ? v : 'close';
+}
+
 /** "Stop after" choices in bars; 0 means until Stop is pressed. */
 export const STOP_AFTER_CHOICES = Object.freeze([2, 4, 6, 8, 0]);
 
-/** The saved "Stop after" limit in bars (default 8), whatever is in storage. */
+/** The saved "Stop after" limit in bars (default 2, David 2026-12-04: short is gentler), whatever is in storage. */
 export function stopAfterPref() {
-  const v = readPref('lce.stopAfterBars', 8);
-  return STOP_AFTER_CHOICES.includes(v) ? v : 8;
+  const v = readPref('lce.stopAfterBars', 2);
+  return STOP_AFTER_CHOICES.includes(v) ? v : 2;
 }
 
 /** How a "Stop after" limit reads in a sentence: "8 bars". */
 export const describeLimit = (bars) => `${bars} bars`;
 
-/** The saved drone sound: 'organ' (default), 'pad', 'bass' or 'piano'. */
+/** The saved drone sound: 'pad' (the default since 2026-12-04, David: gentler), 'organ', 'bass' or 'piano'. */
 export function droneSoundPref() {
-  const v = readPref('lce.droneSound', 'organ');
-  return ['organ', 'pad', 'bass', 'piano'].includes(v) ? v : 'organ';
+  const v = readPref('lce.droneSound', 'pad');
+  return ['organ', 'pad', 'bass', 'piano'].includes(v) ? v : 'pad';
 }
 
 const DRONE_DEFAULT = Object.freeze({ mode: 'bass', note: 'C' });

@@ -34,9 +34,9 @@ like D-7 → E♭-7), with each voice's move read by tonal gravity from each
 chord's own drone note.
 
 The sound is a recorded grand piano (the Salamander Grand Piano, CC BY 3.0).
-The drone has its own sound: organ (default), synth pad, upright bass
+The drone has its own sound: synth pad (default), organ, upright bass
 (VSCO 2 Community Edition, CC0) or piano. Drones, chord loops and scale runs
-fade out after 8 bars, or whatever you choose under **Stop after**.
+fade out after 2 bars, or whatever you choose under **Stop after**.
 
 Every sound is also shown on screen and named in text, everything works
 from the keyboard, and the app works on a phone.

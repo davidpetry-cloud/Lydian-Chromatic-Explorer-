@@ -46,7 +46,7 @@ step) served from `public/` on Cloudflare Workers
   `public/js/prefs.js`, and the app must work without it.
 - Sound starts only after a user press, shows its state on screen and in
   text, and stops on its own: loops and drones fade out at the bar line of
-  "Stop after" (default 8 bars), and everything stops after 20 minutes idle
+  "Stop after" (default 2 bars), and everything stops after 20 minutes idle
   or when the tab is hidden. Stop cancels a press still waiting for the piano.
 - MIDI (`public/js/input/midi-input.js`): connects only after the Connect
   button is pressed, asks for notes only (no SysEx), shows a clear

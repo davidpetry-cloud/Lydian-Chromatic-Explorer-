@@ -11,6 +11,8 @@
 
 export const IDLE_SECONDS = 20 * 60;
 export const LIMIT_FADE = 2; // seconds
+/** A held drone swells in over this many seconds, so it never starts with a jolt (David, 2026-12-04). */
+export const DRONE_FADE_IN = 1;
 export const DRONE_GAIN = 0.12; // quieter than a played note (0.18), so it sits underneath
 const BAR = 4; // beats in a bar, for the "Stop after" limit
 
@@ -110,6 +112,7 @@ export function createTransport(engine, { setTimer = setInterval, clearTimer = c
     const notes = p.pattern.stepDrones[index];
     const opts = { gain: DRONE_GAIN * p.instrument.droneLevel, instrument: p.instrument.id };
     if (p.instrument.holds) {
+      if (p.stepHeld === undefined) opts.fadeIn = DRONE_FADE_IN; // only the first chord's drone fades in
       if (same(notes, p.stepHeld)) return;
       p.release?.(undefined, p.nextTime);
       p.release = notes?.length ? engine.hold(notes, p.nextTime, opts) : null;
@@ -136,7 +139,7 @@ export function createTransport(engine, { setTimer = setInterval, clearTimer = c
     };
     // A sustaining drone (organ, pad) is one held voice for the whole pattern.
     if (current.held && current.instrument.holds) {
-      current.release = engine.hold(current.held, start, { gain: DRONE_GAIN * current.instrument.droneLevel, instrument: current.instrument.id });
+      current.release = engine.hold(current.held, start, { gain: DRONE_GAIN * current.instrument.droneLevel, instrument: current.instrument.id, fadeIn: DRONE_FADE_IN });
     }
     current.timer = setTimer(() => current && run(), tick);
     playListeners.forEach((cb) => cb(pattern));

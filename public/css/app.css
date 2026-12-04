@@ -85,6 +85,17 @@ main:focus { outline: none; }
 .btn-primary { background: var(--amber); color: var(--on-accent); border-color: var(--amber); }
 .btn-primary:hover { background: var(--accent-top); }
 .sus-panel { margin: 0 0 1em; }
+/* While sound plays, Stop stays in reach on every view (David, 2026-12-04). */
+.stop-bar {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 10;
+  display: flex; align-items: center; gap: 12px; padding: 8px 16px;
+  background: var(--surface); border-top: 1px solid var(--line-2);
+}
+.stop-bar-text { flex: 1; min-width: 0; margin: 0; color: var(--text); }
+/* Room for the bar at the end of the page, and around whatever is focused
+   (scroll-padding keeps a focused control clear of the bar: WCAG 2.4.11). */
+html.has-stop-bar { scroll-padding-bottom: 96px; }
+html.has-stop-bar body { padding-bottom: 96px; }
 .sus-tonics { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 1em; }
 .btn[aria-pressed="true"] { background: var(--amber-dim); border-color: var(--amber); box-shadow: inset 0 0 0 1px var(--amber); }
 
@@ -95,6 +106,12 @@ input[type="text"], input[type="search"], select {
   border: 1px solid var(--border2); background: var(--bg2); color: var(--white); font: inherit;
 }
 input[type="range"] { min-height: 44px; accent-color: var(--amber); }
+input[type="number"] {
+  min-height: 44px; width: 5.5em; padding: 0 8px; border-radius: var(--r);
+  border: 1px solid var(--border2); background: var(--bg2); color: var(--white); font: inherit;
+}
+.tempo-row { display: flex; align-items: center; gap: 8px; }
+.tempo-row input[type="range"] { flex: 1; min-width: 0; }
 
 .card {
   background: var(--card); border: 1px solid var(--border); border-radius: var(--r-lg);

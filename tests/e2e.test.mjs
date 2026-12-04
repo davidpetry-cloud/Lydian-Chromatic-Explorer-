@@ -43,6 +43,194 @@ test('the app carries its maker’s name: in the header, the footer and the page
   await page.close();
 });
 
+const loopNow = (page) => page.evaluate(async () => {
+  const c = (await import('/js/main.js')).app.transport.current();
+  return c && { kind: c.kind, notes: c.steps[0], label: c.label };
+});
+
+test('Chord loop plays the picked voicing (Close by default) and remembers the pick', async () => {
+  const { page, problems } = await open();
+  await page.selectOption('#stop-after', '0'); // until Stop: a slow machine mustn't reach the 2-bar fade mid-test
+  assert.equal(await page.inputValue('#loop-voicing'), 'close');
+  assert.equal(await page.$eval('#loop-voicing', (s) => s.selectedOptions[0].textContent), 'Close (default)');
+  await page.click('#chord-loop');
+  await playing(page);
+  let p = await loopNow(page);
+  assert.deepEqual(p.notes, [36, 59, 60, 64, 67], 'the bass, then the Close voicing');
+  assert.match(p.label, /Cmaj7 chord loop, Close, \d+ bpm/);
+  await page.selectOption('#loop-voicing', 'drop2');
+  await page.waitForFunction(() => /Drop 2/.test(document.getElementById('now-playing').textContent));
+  p = await loopNow(page);
+  const drop2 = await page.evaluate(async () => {
+    const { voiceAs } = await import('/js/theory/voicings.js');
+    const { parseChord } = await import('/js/theory/chords.js');
+    return voiceAs('drop2', parseChord('Cmaj7'));
+  });
+  assert.deepEqual(p.notes, [36, ...drop2]);
+  await page.$eval('#bpm', (el) => { el.value = '123'; el.dispatchEvent(new Event('input')); });
+  assert.match(await page.textContent('#now-playing'), /Drop 2, 123 bpm/, 'a tempo change keeps the voicing in the label');
+  await page.click('#stop');
+  await page.reload();
+  assert.equal(await page.inputValue('#loop-voicing'), 'drop2', 'remembered');
+  assert.deepEqual(problems, []);
+  await page.close();
+});
+
+test('a sus chord’s loop follows Hear from (Quartal from F, then from B♭)', async () => {
+  const { page, problems } = await open();
+  await page.selectOption('#stop-after', '0'); // until Stop: a slow machine mustn't reach the 2-bar fade mid-test
+  await page.selectOption('#loop-voicing', 'quartal');
+  await enterChord(page, 'Csus4');
+  await page.waitForFunction(() => !document.getElementById('sus-panel').hidden);
+  await page.click('#chord-loop');
+  await playing(page);
+  const fromF = (await loopNow(page)).notes.slice(1);
+  await page.locator('#sus-tonics button', { hasText: 'B♭' }).click();
+  await page.waitForFunction(() => /B♭ Lydian/.test(document.getElementById('parent-name').textContent));
+  await page.waitForTimeout(200);
+  const fromBb = (await loopNow(page)).notes.slice(1);
+  const expected = await page.evaluate(async () => {
+    const { voiceAs } = await import('/js/theory/voicings.js');
+    const { parseChord } = await import('/js/theory/chords.js');
+    const { parseNote } = await import('/js/theory/notes.js');
+    return voiceAs('quartal', parseChord('Csus4'), { centre: parseNote('Bb') });
+  });
+  assert.deepEqual(fromBb, expected);
+  assert.notDeepEqual(fromBb, fromF, 'the parent heard changes the voicing');
+  await page.click('#stop');
+  assert.deepEqual(problems, []);
+  await page.close();
+});
+
+test('a loop voicing that does not fit the chord plays Close and says so', async () => {
+  const { page, problems } = await open();
+  await page.selectOption('#loop-voicing', 'rootlessA');
+  await enterChord(page, 'Csus4');
+  await page.waitForFunction(() => /Rootless A \(not for Csus4\)/.test(document.getElementById('loop-voicing').textContent));
+  await page.click('#chord-loop');
+  await playing(page);
+  const p = await loopNow(page);
+  assert.match(p.label, /Csus4 chord loop, Close \(Rootless A doesn’t fit Csus4\)/);
+  const close = await page.evaluate(async () => {
+    const { voiceAs } = await import('/js/theory/voicings.js');
+    const { parseChord } = await import('/js/theory/chords.js');
+    return voiceAs('close', parseChord('Csus4'));
+  });
+  assert.deepEqual(p.notes.slice(1), close);
+  await page.click('#stop');
+  assert.deepEqual(problems, []);
+  await page.close();
+});
+
+test('the held drone is off by default, and ticking it is remembered', async () => {
+  const { page } = await open();
+  assert.equal(await page.isChecked('#hold-tonic'), false);
+  await page.click('#play-scale');
+  await playing(page);
+  assert.equal(await page.evaluate(async () => (await import('/js/main.js')).app.transport.current().drone), null, 'a scale alone, no drone');
+  await page.click('#stop');
+  await page.check('#hold-tonic');
+  await page.reload();
+  assert.equal(await page.isChecked('#hold-tonic'), true);
+  await page.close();
+});
+
+test('while sound plays, a Stop bar is pinned on every view, and Esc stops everything', async () => {
+  const { page, problems } = await open();
+  assert.equal(await page.isHidden('#stop-bar'), true);
+  await page.selectOption('#stop-after', '0'); // a slow machine mustn't reach the 2-bar fade mid-test
+  await page.click('#chord-loop');
+  await playing(page);
+  assert.equal(await page.isVisible('#stop-bar'), true);
+  assert.equal((await page.textContent('#stop-bar-text')).replace(/\s+/g, ' ').trim(), 'Sound is playing. Esc also stops.');
+  await page.click('#tab-gravity');
+  await page.waitForFunction(() => document.activeElement?.id === 'h-gravity'); // the tab switch has finished moving focus
+  assert.equal(await page.isVisible('#stop-bar'), true, 'on every view');
+  await page.focus('#stop-bar-stop');
+  await page.keyboard.press('Enter');
+  await page.waitForFunction(async () => !(await import('/js/main.js')).app.transport.isPlaying());
+  assert.equal(await page.isHidden('#stop-bar'), true);
+  assert.equal(await page.evaluate(() => document.activeElement?.id), 'main', 'focus lands in the page, not lost');
+  await page.click('#tab-practice');
+  await page.click('#drone');
+  await playing(page);
+  await page.keyboard.press('Escape');
+  await page.waitForFunction(async () => !(await import('/js/main.js')).app.transport.isPlaying());
+  assert.equal(await page.getAttribute('#stop', 'aria-keyshortcuts'), 'Escape');
+  assert.deepEqual(problems, []);
+  await page.close();
+});
+
+test('the Stop bar fits a 320 px screen and covers nothing', async () => {
+  const page = await browser.newPage({ viewport: { width: 320, height: 640 } });
+  await page.goto(server.url + '/');
+  await page.waitForFunction(() => document.querySelectorAll('#voicings li').length > 0);
+  await page.selectOption('#stop-after', '0'); // keep playing through the whole tab-through
+  await page.click('#chord-loop');
+  await page.waitForFunction(() => !document.getElementById('stop-bar').hidden);
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= 320), 'no sideways scroll');
+  const gap = await page.evaluate(() => parseFloat(getComputedStyle(document.body).paddingBottom) >= document.getElementById('stop-bar').getBoundingClientRect().height);
+  assert.ok(gap, 'the page leaves room for the bar');
+  assert.ok(await page.evaluate(() => { const t = document.getElementById('stop-bar-text'); return t.scrollWidth <= t.clientWidth; }), 'the bar shows all its words');
+  // Tabbing through the page, no focused control is hidden behind the bar (WCAG 2.4.11).
+  const hidden = [];
+  for (let i = 0; i < 60; i++) {
+    await page.keyboard.press('Tab');
+    const r = await page.evaluate(() => {
+      const el = document.activeElement;
+      const bar = document.getElementById('stop-bar');
+      if (!el || el === document.body || bar.contains(el) || bar.hidden) return null; // past the last control, focus leaves the page
+      const a = el.getBoundingClientRect(), b = bar.getBoundingClientRect();
+      return a.bottom > b.top + 1 && a.height > 0 ? `${el.id || el.textContent.trim().slice(0, 20)} [${Math.round(a.top)}–${Math.round(a.bottom)} vs bar ${Math.round(b.top)}, y ${Math.round(scrollY)}]` : null;
+    });
+    if (r) hidden.push(r);
+  }
+  assert.deepEqual(hidden, [], 'no focused control sits under the bar');
+  await page.click('#stop-bar-stop');
+  await page.close();
+});
+
+test('a held organ drone fades in over a second (real audio graph)', async () => {
+  const { page } = await open();
+  const r = await page.evaluate(async () => {
+    const { createEngine } = await import('/js/audio/engine.js');
+    class Offline extends OfflineAudioContext { constructor() { super(1, 44100 * 2, 44100); } get state() { return 'running'; } }
+    const e = createEngine({ AudioContextCtor: Offline, volume: 0.7 });
+    await e.resume();
+    e.hold([48, 55], 0, { gain: 0.12, instrument: 'organ', fadeIn: 1 });
+    const x = (await e.context().startRendering()).getChannelData(0);
+    const rms = (a, b) => { const w = x.subarray(a * 44100, b * 44100); return Math.sqrt(w.reduce((s, v) => s + v * v, 0) / w.length); };
+    return { start: rms(0, 0.1), full: rms(1.2, 1.6) };
+  });
+  assert.ok(r.start < r.full / 5, `quiet at first, full after a second: ${JSON.stringify(r)}`);
+  await page.close();
+});
+
+test('tempo: 88 by default, typed or slid, kept in range', async () => {
+  const { page, problems } = await open();
+  await page.selectOption('#stop-after', '0'); // until Stop: a slow machine mustn't reach the 2-bar fade mid-test
+  assert.equal(await page.inputValue('#bpm'), '88');
+  assert.equal(await page.inputValue('#bpm-number'), '88');
+  await page.click('#chord-loop');
+  await playing(page);
+  assert.match(await page.textContent('#now-playing'), /88 bpm/);
+  await page.fill('#bpm-number', '132');
+  await page.press('#bpm-number', 'Enter');
+  assert.equal(await page.inputValue('#bpm'), '132', 'the slider follows the typed tempo');
+  assert.match(await page.textContent('#now-playing'), /132 bpm/);
+  await page.fill('#bpm-number', '500');
+  await page.press('#bpm-number', 'Enter');
+  assert.equal(await page.inputValue('#bpm-number'), '200', 'kept in range');
+  await page.fill('#bpm-number', '');
+  await page.press('#bpm-number', 'Tab');
+  assert.equal(await page.inputValue('#bpm-number'), '200', 'an empty box goes back to the tempo');
+  await page.$eval('#bpm', (el) => { el.value = '60'; el.dispatchEvent(new Event('input')); });
+  assert.equal(await page.inputValue('#bpm-number'), '60', 'the box follows the slider');
+  await page.click('#stop');
+  assert.deepEqual(problems, []);
+  await page.close();
+});
+
 test('the app loads cleanly under the CSP', async () => {
   const { page, problems } = await open();
   assert.deepEqual(problems, []);
@@ -97,6 +285,42 @@ test('pressing Play twice then Stop leaves silence', async () => {
   await page.click('#stop');
   await page.waitForFunction(() => document.getElementById('live').textContent === 'Stopped');
   assert.equal(await page.getAttribute('#play-scale', 'aria-pressed'), 'false');
+  await page.close();
+});
+
+test('Esc while the piano loads cancels the press', async () => {
+  const { page } = await open();
+  const held = [];
+  await page.route('**/audio/piano/**', (route) => { held.push(route); });
+  await page.click('#chord-loop');
+  await page.waitForFunction(() => document.getElementById('now-playing').textContent === 'Loading the piano…');
+  await page.keyboard.press('Escape');
+  for (let i = 0; i < 50 && held.length < 25; i++) await page.waitForTimeout(50);
+  for (const r of held) await r.continue();
+  await page.waitForTimeout(1500);
+  assert.equal(await page.evaluate(async () => (await import('/js/main.js')).app.transport.isPlaying()), false, 'nothing starts after Esc');
+  await page.close();
+});
+
+test('Esc in a search box with text clears the search first, and stops on the next press', async () => {
+  const { page } = await open();
+  await page.selectOption('#stop-after', '0'); // until Stop: a slow machine mustn't reach the 2-bar fade mid-test
+  await page.click('#chord-loop');
+  await playing(page);
+  await page.click('#tab-reference');
+  await page.fill('#ref-search', 'sus');
+  await page.press('#ref-search', 'Escape');
+  assert.equal(await page.evaluate(async () => (await import('/js/main.js')).app.transport.isPlaying()), true);
+  await page.press('#ref-search', 'Escape');
+  await page.waitForFunction(async () => !(await import('/js/main.js')).app.transport.isPlaying());
+  await page.close();
+});
+
+test('Learn’s Stop buttons say Esc also stops', async () => {
+  const { page } = await open('/#learn');
+  const stops = page.locator('.learn-stop');
+  assert.ok(await stops.count() > 0);
+  assert.equal(await stops.first().getAttribute('aria-keyshortcuts'), 'Escape');
   await page.close();
 });
 
@@ -229,6 +453,7 @@ test('a sus chord on a double-sharp root renders, and survives a reload', async 
 
 test('a playing lead into a sus chord follows a drone change even without the held drone', async () => {
   const { page } = await open();
+  await page.selectOption('#stop-after', '0'); // until Stop: a slow machine mustn't reach the 2-bar fade mid-test
   await page.uncheck('#hold-tonic');
   await page.selectOption('#lead-from', 'quartal');
   await nextChord(page, 'Csus4');
@@ -247,6 +472,7 @@ test('a playing lead into a sus chord follows a drone change even without the he
 
 test('Hear from is announced even while another view is playing', async () => {
   const { page } = await open();
+  await page.selectOption('#stop-after', '0'); // until Stop: a slow machine mustn't reach the 2-bar fade mid-test
   await enterChord(page, 'Csus4');
   await page.evaluate(async () => {
     const { app } = await import('/js/main.js');
@@ -261,6 +487,7 @@ test('Hear from is announced even while another view is playing', async () => {
 
 test('Hear from while a scale plays switches it to the new parent', async () => {
   const { page } = await open();
+  await page.selectOption('#stop-after', '0'); // until Stop: a slow machine mustn't reach the 2-bar fade mid-test
   await enterChord(page, 'Csus4');
   await page.click('#play-scale');
   await playing(page);
@@ -403,20 +630,21 @@ test('scale runs play in octave 3, inside the on-screen keyboard (C3–B4)', asy
   await page.close();
 });
 
-test('Drone sound: organ by default, four choices, and the drone says which', async () => {
+test('Drone sound: synth pad by default, four choices, and the drone says which', async () => {
   const { page } = await open();
-  assert.equal(await page.inputValue('#drone-sound'), 'organ');
+  assert.equal(await page.inputValue('#drone-sound'), 'pad');
   const labels = await page.$$eval('#drone-sound option', (os) => os.map((o) => o.textContent));
   assert.deepEqual(labels, ['Organ', 'Synth pad', 'Upright bass', 'Piano']);
   await page.click('#drone');
   await playing(page);
-  assert.match(await page.textContent('#now-playing'), /Drone on C, the bass note, organ/);
+  assert.match(await page.textContent('#now-playing'), /Drone on C, the bass note, synth pad/);
   await page.click('#stop');
   await page.close();
 });
 
 test('changing the drone sound mid-drone switches cleanly, leaving no organ ringing', async () => {
   const { page } = await open();
+  await page.selectOption('#drone-sound', 'organ');
   await page.click('#drone');
   await playing(page);
   await page.selectOption('#drone-sound', 'pad');
@@ -433,20 +661,21 @@ test('changing the drone sound mid-drone switches cleanly, leaving no organ ring
 
 test('the scale run and Gravity use the chosen drone sound, and the choice is remembered', async () => {
   const { page } = await open();
-  await page.selectOption('#drone-sound', 'pad');
+  await page.selectOption('#drone-sound', 'organ');
+  await page.check('#hold-tonic'); // off by default since 2026-12-04
   await page.click('#play-scale');
   await playing(page);
   const scaleSound = await page.evaluate(async () => (await import('/js/main.js')).app.transport.current().droneSound);
-  assert.equal(scaleSound, 'pad');
+  assert.equal(scaleSound, 'organ');
   await page.click('#tab-gravity');
   await page.locator('#gravity-circle .gnode[data-rank="3"]').click();
   await page.waitForFunction(() => /Drone on C/.test(document.getElementById('gravity-status').textContent));
   const gravitySound = await page.evaluate(async () => (await import('/js/main.js')).app.transport.current().droneSound);
-  assert.equal(gravitySound, 'pad');
+  assert.equal(gravitySound, 'organ');
   await page.click('#gravity-stop');
   await page.reload();
   await page.waitForFunction(() => document.getElementById('tonic')?.textContent.length > 0);
-  assert.equal(await page.inputValue('#drone-sound'), 'pad');
+  assert.equal(await page.inputValue('#drone-sound'), 'organ');
   await page.close();
 });
 
@@ -587,7 +816,7 @@ test('if the playing voicing does not fit the new chord, Close plays and the cho
 test('with the drone held, changing the drone note restarts the voicing over the new drone', async () => {
   const { page } = await open();
   await enterChord(page, 'Dm7/G');
-  assert.equal(await page.isChecked('#hold-tonic'), true);
+  await page.check('#hold-tonic'); // off by default since 2026-12-04
   await row(page, 'Close').locator('button').click();
   await playing(page);
   const before = await page.evaluate(async () => (await import('/js/main.js')).app.transport.current().drone);
@@ -788,7 +1017,7 @@ test('Next chord: clearing or mistyping the next chord stops a playing lead', as
 test('Next chord: a held organ drone follows each chord and leaves nothing ringing after Stop', async () => {
   const { page } = await open();
   await page.selectOption('#drone-sound', 'organ');
-  assert.equal(await page.isChecked('#hold-tonic'), true);
+  await page.check('#hold-tonic'); // off by default since 2026-12-04
   await enterChord(page, 'Dm7/G');
   await nextChord(page, 'Ebm7/Ab');
   await lead(page, 'Smooth').locator('button').click();
@@ -967,7 +1196,7 @@ test('if the bass cannot load during a lead, each chord’s drone is the organ�
   const { page } = await open();
   await page.route('**/audio/bass/**', (route) => route.fulfill({ status: 404, body: '' }));
   await page.selectOption('#drone-sound', 'bass');
-  assert.equal(await page.isChecked('#hold-tonic'), true);
+  await page.check('#hold-tonic'); // off by default since 2026-12-04
   await nextChord(page, 'Dm7');
   await lead(page, 'Smooth').locator('button').click();
   await playing(page);
@@ -1056,9 +1285,9 @@ test('a note plays the recorded piano from this site: it strikes, rings and dies
   await page.close();
 });
 
-test('Stop after defaults to 8 bars, is shared with Gravity, and is remembered', async () => {
+test('Stop after defaults to 2 bars, is shared with Gravity, and is remembered', async () => {
   const { page } = await open();
-  assert.equal(await page.inputValue('#stop-after'), '8');
+  assert.equal(await page.inputValue('#stop-after'), '2');
   const labels = await page.$$eval('#stop-after option', (os) => os.map((o) => o.textContent));
   assert.deepEqual(labels, ['2 bars', '4 bars', '6 bars', '8 bars', 'Until I press Stop']);
   await page.selectOption('#stop-after', '4');

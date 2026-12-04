@@ -8,7 +8,7 @@ import { midiToFreq } from '../theory/notes.js';
 import { loadPiano, PIANO_SAMPLES } from './piano.js';
 import { loadBass, BASS_SAMPLES } from './bass.js';
 import { pickNearest } from './samples.js';
-import { organVoice, padVoice, SYNTH_RELEASE } from './synths.js';
+import { SYNTH_ATTACK, organVoice, padVoice, SYNTH_RELEASE } from './synths.js';
 import { INSTRUMENTS } from './instruments.js';
 
 const SYNTHS = { organ: organVoice, pad: padVoice };
@@ -252,10 +252,19 @@ export function createEngine({
      * function releases them, over `fade` seconds. Stop and stopAll() release
      * them too.
      */
-    hold(midis, at, { gain: baseGain = 0.12, instrument = 'organ' } = {}) {
+    hold(midis, at, { gain: baseGain = 0.12, instrument = 'organ', fadeIn = 0 } = {}) {
       if (!ctx || !SYNTHS[instrument]) return () => {};
       const gain = baseGain * INSTRUMENTS[instrument].level;
       const held = midis.map((m) => synthVoice(instrument, m, at, gain));
+      // A soft start: swell in over fadeIn seconds when that's longer than the sound's own attack.
+      if (fadeIn > SYNTH_ATTACK[instrument]) {
+        for (const v of held) {
+          const g = v.out.gain;
+          g.cancelScheduledValues(at);
+          g.setValueAtTime(0, at);
+          g.linearRampToValueAtTime(gain, at + fadeIn);
+        }
+      }
       // Releases now, or at a scheduled time (`at`), over `fade` seconds.
       return (fade, at) => held.forEach((v) => { if (voices.has(v)) release(v, Math.max(at ?? 0, ctx.currentTime), fade); });
     },
