@@ -11,8 +11,10 @@ import { scaleNotes } from './scales.js';
 import { rankScales } from './gravity.js';
 import { lydianTonicsFor } from './sus.js';
 
-const q = (id, label, aliases, degrees, tonicDegree, parentScale, status = 'pending', sources = [], note = null, { noSingleParent = false } = {}) =>
-  Object.freeze({ id, label, aliases: Object.freeze(aliases), degrees: Object.freeze(degrees), tonicDegree, parentScale, status, sources: Object.freeze(sources), note, noSingleParent });
+// homes: a chord David hears in more than one place, as [tonic degree, scale]
+// pairs, the first being the app's own; the drone picks the one heard.
+const q = (id, label, aliases, degrees, tonicDegree, parentScale, status = 'pending', sources = [], note = null, { noSingleParent = false, homes = null } = {}) =>
+  Object.freeze({ id, label, aliases: Object.freeze(aliases), degrees: Object.freeze(degrees), tonicDegree, parentScale, status, sources: Object.freeze(sources), note, noSingleParent, homes });
 // A tonic a tritone or a major third from the root has two spellings
 // (C → G♭ or F♯; C → E or F♭). The app takes whichever gives the parent
 // scale fewer accidentals (E♭ → A, not B𝄫), keeping the first on a tie.
@@ -62,6 +64,16 @@ const ROWS = [
   q('m7b5', 'half-diminished', ['m7b5', 'ø', 'ø7', '-7b5'], ['1', 'b3', 'b5', 'b7'], 'b5', 'lydian', 'verified', CHART_A),
   q('dim', 'diminished', ['dim', '°', 'o'], ['1', 'b3', 'b5'], 'b5', 'lydian', 'verified', CHART_A,
     'Inferred (David’s choice): the sources name the half-diminished chord here, not this triad, which is that chord without its seventh.'),
+  // The Lydian triad (David, 2026-12-04): the root, ♯4 and 5th of the Lydian
+  // scale, C F♯ G. No source names this triad, so the name is David's; its
+  // notes are the Lydian scale's own, and only one Lydian scale holds them.
+  q('lyd', 'Lydian triad', ['lyd'], ['1', '#4', '5'], '1', 'lydian', 'verified', ['italianpiano', 'wikipedia-lydian-chord'],
+    'David’s chord name: the root, ♯4 and 5th of the Lydian scale (C F♯ G). Unlike sus4, it has one home: its own root’s Lydian scale. No source names this triad.'),
+  q('lyd7', 'Lydian 7', ['lyd7'], ['1', '#4', 'b7'], '1', 'lydian-flat-seventh', 'verified', ['wikipedia-lydian-chord', 'french-lydian-dominant'],
+    'David’s chord name: the root, ♯4 and ♭7 (C F♯ B♭), with no 5th, which would clash a half step above the ♯4 (David). Two homes (David): the root’s Lydian Flat Seventh, as for 7♯11, and G♭ (F♯) Lydian, where C is the ♯4; the drone picks the one heard. No source names this chord.',
+    { homes: [['1', 'lydian-flat-seventh'], ['#4', 'lydian']] }),
+  q('lydmaj7', 'Lydian major 7', ['lydmaj7', 'lydΔ7'], ['1', '#4', '5', '7'], '1', 'lydian', 'verified', ['italianpiano', 'wikipedia-lydian-chord'],
+    'David’s chord name: the Lydian triad with a major 7th (C F♯ G B), at home in its root’s Lydian scale only. No source names this chord.'),
   // Sus chords: Chart A names none, and their open, pentatonic sound lies in
   // several Lydian scales at once, so they have no single parent (David,
   // 2026-11-24). lydianAnalysis lists every Lydian tonic that holds them, in
@@ -95,6 +107,14 @@ export const lydianTonics = (chord) => lydianTonicsFor(chordNotes(chord).map(pc)
 export function lydianAnalysis(chord, { centre = null } = {}) {
   const quality = QUALITIES[chord.quality];
   const chordPcs = new Set(chordNotes(chord).map(pc));
+  if (quality.homes) {
+    const homes = quality.homes.map(([degree, scale]) => ({ tonic: transpose(chord.root, degree), scale }));
+    const home = (centre && homes.find((h) => pc(h.tonic) === pc(centre))) || homes[0];
+    return {
+      tonic: home.tonic, parentScale: home.scale, parentNotes: scaleNotes(home.tonic, home.scale), ladder: rankScales(home.tonic, chordPcs),
+      tonics: homes.map((h) => h.tonic), homes, noSingleParent: true,
+    };
+  }
   if (quality.noSingleParent) {
     const tonics = lydianTonics(chord);
     const tonic = (centre && tonics.find((t) => pc(t) === pc(centre))) || tonics[0];

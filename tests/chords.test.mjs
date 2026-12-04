@@ -195,8 +195,8 @@ test('every verified chord parses on every picker root (no impossible spellings)
   }
 });
 
-test('32 chord types are verified now, the four sus chords included; none waits', () => {
-  assert.equal(SUPPORTED_QUALITIES.length, 32);
+test('35 chord types are verified now, the sus chords and the Lydian chords included; none waits', () => {
+  assert.equal(SUPPORTED_QUALITIES.length, 35);
   assert.deepEqual(Object.values(QUALITIES).filter((x) => x.status !== 'verified').map((x) => x.id), []);
 });
 
@@ -232,4 +232,49 @@ test('a bad bass note gets a friendly error', () => {
 
 test('a slash naming the root itself is not kept', () => {
   assert.equal(parseChord('Emaj7/E').symbol, 'Emaj7');
+});
+
+test('Clyd is the Lydian triad C F♯ G, at home in C Lydian alone (David)', async () => {
+  const { lydianTonics } = await import('../public/js/theory/chords.js');
+  const { noteName } = await import('../public/js/theory/notes.js');
+  const c = parseChord('Clyd');
+  assert.ok(!c.error, c.error);
+  assert.deepEqual(chordNotes(c).map(noteName), ['C', 'F♯', 'G']);
+  const a = lydianAnalysis(c);
+  assert.equal(noteName(a.tonic), 'C');
+  assert.equal(a.parentScale, 'lydian');
+  assert.equal(a.noSingleParent, false);
+  assert.deepEqual(lydianTonics(c).map(noteName), ['C'], 'only one Lydian scale holds it');
+  assert.match(QUALITIES.lyd.note, /David/);
+  assert.deepEqual(chordNotes(parseChord('Eblyd')).map(noteName), ['E♭', 'A', 'B♭']);
+});
+
+test('Clyd7 is C F♯ B♭ (no 5th, less clash with the ♯4) in C Lydian ♭7, as 7♯11; Clydmaj7 is C F♯ G B in C Lydian (David)', async () => {
+  const { lydianTonics } = await import('../public/js/theory/chords.js');
+  const { noteName } = await import('../public/js/theory/notes.js');
+  const seven = parseChord('Clyd7');
+  assert.deepEqual(chordNotes(seven).map(noteName), ['C', 'F♯', 'B♭']);
+  assert.equal(noteName(lydianAnalysis(seven).tonic), 'C');
+  assert.equal(lydianAnalysis(seven).parentScale, 'lydian-flat-seventh');
+  assert.equal(lydianAnalysis(seven).parentScale, lydianAnalysis(parseChord('C7#11')).parentScale, 'the same home as 7♯11');
+  assert.deepEqual(lydianTonics(seven).map(noteName), ['G♭'], 'without its 5th it also fits G♭ (F♯) Lydian, where C is the ♯4');
+  assert.match(QUALITIES.lyd7.note, /G♭/);
+  const major = parseChord('Clydmaj7');
+  assert.deepEqual(chordNotes(major).map(noteName), ['C', 'F♯', 'G', 'B']);
+  assert.equal(lydianAnalysis(major).parentScale, 'lydian');
+  assert.deepEqual(lydianTonics(major).map(noteName), ['C']);
+  for (const id of ['lyd7', 'lydmaj7']) assert.match(QUALITIES[id].note, /David/);
+});
+
+test('Clyd7 has two homes: C Lydian ♭7 first, and F♯ Lydian when the drone picks it (David)', async () => {
+  const { noteName, parseNote } = await import('../public/js/theory/notes.js');
+  const seven = parseChord('Clyd7');
+  const a = lydianAnalysis(seven);
+  assert.equal(a.noSingleParent, true);
+  assert.deepEqual(a.homes.map((h) => [noteName(h.tonic), h.scale]), [['C', 'lydian-flat-seventh'], ['F♯', 'lydian']]);
+  assert.equal(noteName(a.tonic), 'C');
+  const fromFs = lydianAnalysis(seven, { centre: parseNote('F#') });
+  assert.deepEqual([noteName(fromFs.tonic), fromFs.parentScale], ['F♯', 'lydian']);
+  assert.deepEqual([noteName(lydianAnalysis(seven, { centre: parseNote('Gb') }).tonic)], ['F♯'], 'matched by pitch class');
+  assert.deepEqual([noteName(lydianAnalysis(seven, { centre: parseNote('D') }).tonic)], ['C'], 'otherwise the first home');
 });

@@ -485,6 +485,22 @@ test('Hear from is announced even while another view is playing', async () => {
   await page.close();
 });
 
+test('Clyd7 shows its two homes, and Hear from F♯ switches to F♯ Lydian', async () => {
+  const { page, problems } = await open();
+  await enterChord(page, 'Clyd7');
+  await page.waitForFunction(() => !document.getElementById('sus-panel').hidden);
+  assert.match(await page.textContent('#sus-readings'), /Clyd7 \(C F♯ B♭\) has two homes/);
+  const buttons = page.locator('#sus-tonics button');
+  assert.deepEqual(await buttons.allTextContents(), ['Hear from C (Lydian Flat Seventh)', 'Hear from F♯ (Lydian)']);
+  assert.match(await page.textContent('#parent-name'), /^C Lydian Flat Seventh/);
+  await buttons.nth(1).click();
+  await page.waitForFunction(() => /^F♯ Lydian$/.test(document.getElementById('parent-name').textContent));
+  assert.equal(await page.inputValue('#drone-other'), 'F#');
+  assert.equal(await page.locator('#sus-tonics button').nth(1).getAttribute('aria-pressed'), 'true');
+  assert.deepEqual(problems, []);
+  await page.close();
+});
+
 test('Hear from while a scale plays switches it to the new parent', async () => {
   const { page } = await open();
   await page.selectOption('#stop-after', '0'); // until Stop: a slow machine mustn't reach the 2-bar fade mid-test

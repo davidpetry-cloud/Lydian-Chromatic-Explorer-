@@ -35,3 +35,7 @@ still. A saved choice still wins.
 **Also the same day (David):** "Stop after" defaults to **2 bars**, not 8
 (about 5 s at the default tempo). 4, 6, 8 bars and "until Stop" remain, and
 a saved choice still wins.
+
+**Decided after #25 (David):** the soft start is for a press from silence
+only. A restart while something plays (a chord change, a MIDI chord, a new
+setting) comes straight back without a dip.

@@ -246,13 +246,19 @@ export function mountPractice({ app, announce, initialText }) {
     $('sus-panel').hidden = !a.noSingleParent;
     $('sus-tonics').replaceChildren();
     if (!a.noSingleParent) return;
-    const readings = susReadings(chord);
-    $('sus-readings').textContent = `${chord.symbol} (${names(tones)}) has no single parent scale.${readings.length ? ` Also read as: ${readings.join(' · ')}.` : ''}`;
-    for (const t of a.tonics) {
+    // A chord with named homes (Clyd7) lists them; a sus chord lists every Lydian tonic.
+    const readings = a.homes ? [] : susReadings(chord);
+    $('sus-readings').textContent = a.homes
+      ? `${chord.symbol} (${names(tones)}) has two homes.`
+      : `${chord.symbol} (${names(tones)}) has no single parent scale.${readings.length ? ` Also read as: ${readings.join(' · ')}.` : ''}`;
+    $('sus-tonics-label').textContent = a.homes
+      ? 'Its homes. Pick one to hear the chord from it (this sets the drone):'
+      : 'Lydian tonics that hold it, from ingoing to outgoing. Pick one to hear the chord from it (this sets the drone):';
+    for (const [i, t] of a.tonics.entries()) {
       const b = document.createElement('button');
       b.type = 'button';
       b.className = 'btn';
-      b.textContent = `Hear from ${noteName(t)}`;
+      b.textContent = a.homes ? `Hear from ${noteName(t)} (${scaleById(a.homes[i].scale).name})` : `Hear from ${noteName(t)}`;
       b.setAttribute('aria-pressed', String(pc(t) === pc(a.tonic)));
       b.addEventListener('click', () => {
         const option = [...$('drone-other').options].find((o) => pc(parseNote(o.value)) === pc(t));
@@ -263,7 +269,8 @@ export function mountPractice({ app, announce, initialText }) {
       });
       $('sus-tonics').append(b);
     }
-    $('sus-ladder').textContent = ladderLine(a.tonics);
+    $('sus-ladder').textContent = a.homes ? '' : ladderLine(a.tonics);
+    $('sus-ladder').hidden = Boolean(a.homes);
   }
 
   let firstChord = true;
