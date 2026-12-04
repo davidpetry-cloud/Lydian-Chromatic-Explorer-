@@ -33,7 +33,7 @@ function fitLine(row, chordTones) {
 }
 
 export function mountPractice({ app, announce, initialText }) {
-  const state = { chord: null, analysis: null, scaleId: null, bpm: 80 };
+  const state = { chord: null, analysis: null, scaleId: null, bpm: 88 }; // 88 bpm by default (David, 2026-12-04)
   const keyboard = createKeyboard($('keyboard'), { onKey: playKey });
   const ladder = $('ladder');
 
@@ -368,16 +368,25 @@ export function mountPractice({ app, announce, initialText }) {
   $('drone-other').addEventListener('change', droneChanged);
   $('start-on').addEventListener('change', () => { if (app.transport.current()?.kind === 'scale') playScale(); });
 
-  $('bpm').addEventListener('input', () => {
-    state.bpm = Number($('bpm').value);
-    $('bpm-out').textContent = String(state.bpm);
+  // Tempo: slide it, or type it (David). Typing applies on Enter or leaving the
+  // box, kept within 40–200; an empty or unreadable entry goes back to the tempo.
+  function setTempo(bpm) {
+    state.bpm = bpm;
+    $('bpm').value = String(bpm);
+    $('bpm-number').value = String(bpm);
     if (ours()) app.transport.setBpm(state.bpm);
     app.transport.poke();
     // Keep the "now playing" line true without re-announcing every slider step.
     const kind = app.transport.current()?.kind;
     if (kind === 'scale') $('now-playing').textContent = `Playing: ${scaleRunLabel(state.bpm)}`;
     if (kind === 'chordLoop') $('now-playing').textContent = `Playing: ${chordLoopLabel(state.bpm)}`;
+  }
+  $('bpm').addEventListener('input', () => setTempo(Number($('bpm').value)));
+  $('bpm-number').addEventListener('change', () => {
+    const typed = Number.parseFloat($('bpm-number').value);
+    setTempo(Number.isFinite(typed) ? Math.min(200, Math.max(40, Math.round(typed))) : state.bpm);
   });
+  $('bpm-number').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('bpm-number').dispatchEvent(new Event('change')); });
   $('volume').value = String(volumePref());
   $('volume-out').textContent = $('volume').value;
   $('volume').addEventListener('input', () => {

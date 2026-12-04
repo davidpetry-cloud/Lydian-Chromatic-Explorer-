@@ -202,6 +202,30 @@ test('a held organ drone fades in over a second (real audio graph)', async () =>
   await page.close();
 });
 
+test('tempo: 88 by default, typed or slid, kept in range', async () => {
+  const { page, problems } = await open();
+  assert.equal(await page.inputValue('#bpm'), '88');
+  assert.equal(await page.inputValue('#bpm-number'), '88');
+  await page.click('#chord-loop');
+  await playing(page);
+  assert.match(await page.textContent('#now-playing'), /88 bpm/);
+  await page.fill('#bpm-number', '132');
+  await page.press('#bpm-number', 'Enter');
+  assert.equal(await page.inputValue('#bpm'), '132', 'the slider follows the typed tempo');
+  assert.match(await page.textContent('#now-playing'), /132 bpm/);
+  await page.fill('#bpm-number', '500');
+  await page.press('#bpm-number', 'Enter');
+  assert.equal(await page.inputValue('#bpm-number'), '200', 'kept in range');
+  await page.fill('#bpm-number', '');
+  await page.press('#bpm-number', 'Tab');
+  assert.equal(await page.inputValue('#bpm-number'), '200', 'an empty box goes back to the tempo');
+  await page.$eval('#bpm', (el) => { el.value = '60'; el.dispatchEvent(new Event('input')); });
+  assert.equal(await page.inputValue('#bpm-number'), '60', 'the box follows the slider');
+  await page.click('#stop');
+  assert.deepEqual(problems, []);
+  await page.close();
+});
+
 test('the app loads cleanly under the CSP', async () => {
   const { page, problems } = await open();
   assert.deepEqual(problems, []);

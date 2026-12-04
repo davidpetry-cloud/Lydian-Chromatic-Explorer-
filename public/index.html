@@ -125,8 +125,11 @@
           </div>
           <div class="control-row">
             <div class="field">
-              <label for="bpm">Tempo <output id="bpm-out" for="bpm">80</output> bpm</label>
-              <input id="bpm" type="range" min="40" max="200" step="1" value="80">
+              <label for="bpm-number">Tempo (bpm)</label>
+              <div class="tempo-row">
+                <input id="bpm-number" type="number" inputmode="numeric" min="40" max="200" step="1" value="88">
+                <input id="bpm" type="range" min="40" max="200" step="1" value="88" aria-label="Tempo slider">
+              </div>
             </div>
             <div class="field">
               <label for="volume">Volume <output id="volume-out" for="volume">70</output>%</label>
