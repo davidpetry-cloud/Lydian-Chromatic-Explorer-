@@ -1,6 +1,6 @@
 # Progress bookmark
 
-Last updated: 2026-11-24 (after #22; the sus-chord design is written and waits on one question for David).
+Last updated: 2026-12-04 (after #25 and #26: loop voicing, a gentler drone, Stop bar and Esc, typed tempo).
 stands, so any future session (or person) can pick up from here.
 
 ## Live
@@ -37,7 +37,7 @@ stands, so any future session (or person) can pick up from here.
 | Learn tab: six sourced, playable sections on tonal gravity, voice leading and the bass | #11 |
 | Recorded grand piano (Salamander, CC BY 3.0) with the electric piano as fallback; **Stop after** (default 30 s) fades out drones, chord loops and scale runs; drones re-strike each bar; the chord loop holds its chord for the bar; Stop cancels a press still waiting for the piano | #13 |
 | 9 more chord types from Russell's Chart A: m6, m7♭5, dim (inferred), 7♯5, 7alt, m(maj7), dim7, 7♭9, 7♯9 (28 in all; 7sus4 waits) | #14 |
-| Scale runs an octave lower (octave 3, on the keyboard); **Stop after** in bars (2, 4, 6, 8 or until Stop; default 8); **Drone sound**: organ (default), synth pad, upright bass (VSCO 2 CE, CC0), piano, through a shared instrument format | #15 |
+| Scale runs an octave lower (octave 3, on the keyboard); **Stop after** in bars (2, 4, 6, 8 or until Stop; default 8); **Drone sound**: organ (default then; the pad since #25), synth pad, upright bass (VSCO 2 CE, CC0), piano, through a shared instrument format | #15 |
 | **Voicings card** in Practice: your chord in sourced piano voicings (close, drop 2, drop 3, quartal, cluster, rootless A and B; drop 2 & 4 and spread wait for sources), extra notes from the Russell parent scale, Play/Stop toggles, Play all, and a tonal-gravity reading counted from the drone note (D-7 over G: G Mixolydian) | #16 |
 | Docs and the paused bookmark | #17 |
 | **Voice leading into a next chord** on the Voicings card: Smooth (smallest motion, aiming at the same voicing type) and Same shape (planing), each chord heard from its own drone note, each voice's move read toward home or away by gravity rank | #18 |
@@ -45,6 +45,9 @@ stands, so any future session (or person) can pick up from here.
 | Voicings sources upgraded to textbooks and university pages (Hutchinson, Berklee, SF Conservatory, Harvey Mudd, Stevens, Acevedo & Rush, Feezell); **drop 2 & 4 ships** | #20 |
 | **Spread voicing** (Hutchinson's five notes: root, 7th and 3rd, then two parent-scale tones, keeping the chord's own colour tones); Smooth leads five voices into a triad; keys light only for notes on the keyboard | #21 |
 | Deferred minors fixed: smoother summaries, constant toggle names, Play all names the voicing, focus kept (without scrolling), organ drones in a bass-less lead, background bass retry, short pad notes, piano drone level; inversion wording; doubling sources | #22 |
+| **Sus chords** sus2, sus4, 7sus2, 7sus4 with **no single parent scale**: every Lydian tonic that holds the chord, in tonal-gravity order, with "Hear from" buttons that set the drone; David's name in the header | #24 |
+| **Chord loop plays the picked voicing** (Close by default); **a gentler drone**: 1 s soft start, "Hold the drone underneath" off by default, synth pad as the default sound, Stop after 2 bars by default; **Stop bar** on every view while sound plays, **Esc** stops all sound; **tempo** 88 by default and typed or slid | #25 |
+| The drone's soft start is for a press from silence only; restarts while playing come straight back | #26 |
 
 ## Decisions to remember
 
@@ -60,9 +63,24 @@ stands, so any future session (or person) can pick up from here.
   address on the first press (`connect-src 'self'`). Natural (stretch)
   tuning kept, as a real piano is tuned. Logic Pro's sounds can't be used:
   Apple's licence forbids redistributing them as samples.
-- **Stop after** counts bars (2, 4, 6, 8 or until Stop; default 8, David's
-  choice), following tempo changes; it applies to looping patterns only, and
-  Learn examples always finish. Gravity counts at its 80 bpm.
+- **Stop after** counts bars (2, 4, 6, 8 or until Stop; **default 2**,
+  David 2026-12-04, was 8), following tempo changes; it applies to looping
+  patterns only, and Learn examples always finish. Gravity counts at its
+  80 bpm.
+- **A gentle drone (David, 2026-12-04):** the synth pad is the default
+  drone sound; "Hold the drone underneath" is off until ticked (remembered);
+  a held drone swells in over 1 s when starting from silence, but not on a
+  restart; a Stop bar pins to every view while sound plays and Esc stops
+  everything (an Esc in a search box with text clears the search first).
+- **Tempo** is 88 bpm by default, typed (Enter or leaving the box, kept to
+  40–200) or slid.
+- **Chord loop** plays the voicing picked beside it (Close by default,
+  remembered); one that doesn't fit the chord plays Close and says so.
+- **Sus chords have no single parent scale (David):** every plain Lydian
+  tonic that holds the chord is listed, most ingoing first (they run down
+  in fifths); the drone note picks the one heard, and "Hear from" sets the
+  drone and stays (David's choice A). 7sus2 is the sourced sus2 rule on a
+  dominant 7th, labelled so.
 - **Instruments** (`public/js/audio/instruments.js`) are the start of the
   future sound and arranging library: each says whether it holds or dies
   away. Organ and pad drones are one held voice; piano and bass re-strike.
@@ -100,11 +118,13 @@ stands, so any future session (or person) can pick up from here.
 
 ## Next step
 
-1. **Sus chords (sus2, sus4, 7sus2, 7sus4), no single parent scale:**
-   design in `docs/superpowers/specs/2026-11-24-sus-chords-design.md`
-   (approach A, David). The builder check is done; one question is open for
-   David: is "Hear from" a lasting drone setting or for the sus chord only?
-   Then: sources for the four spellings (two textbooks each), plan, build.
+1. **GitHub About section (David to paste):** settings writes are blocked
+   from Claude's session. Description: "Pick a chord, find its Lydian tonic,
+   and hear it come alive: scales from ingoing to outgoing, piano voicings,
+   drones and voice leading. A free practice app built on George Russell's
+   Lydian Chromatic Concept, by David Petry." Topics: music-theory, jazz,
+   lydian-chromatic-concept, george-russell, ear-training, music-education,
+   web-audio, accessibility.
 2. **Passing diminished chords** (David's note, "Open ideas" 0): source it,
    then add it.
 3. **Later library layers:** instrument ranges and timbres, horn sections
@@ -115,11 +135,21 @@ stands, so any future session (or person) can pick up from here.
    Theory defines them but blocks automated reading. A page number from a
    Berklee Press book (Pease & Pullig, *Modern Jazz Voicings*) would
    upgrade them.
-6. **Deferred minors (from the #22 review):** the summary's inner commas
-   could be semicolons; focus falls to the page when the focused voicing
-   stops applying; "Now: …" sits below the list, far from Play all. Kept by
-   design: 7♭9's spread tops out a 3rd apart; Same shape from Spread into a
-   triad reads "Not for this chord".
+6. **Deferred minors:**
+   - from #25: the bass isn't always the lowest note under wide voicings
+     (Drop 2 & 4, Quartal, Drop 3 can sit at or below the octave-2 bass, on
+     the card and in the loop); a loop pick made while the piano is still
+     loading applies on the next restart; the Stop bar and its padding
+     flash in around one-shot Learn examples; Firefox reads a fading drone's
+     level less exactly when stopped mid-swell.
+   - from #24: the parent line names one tonic for a sus chord without
+     "one of 5"; the chosen scale card resets on any drone change while a
+     sus chord shows.
+   - from #22: the summary's inner commas could be semicolons; focus falls
+     to the page when the focused voicing stops applying; "Now: …" sits
+     below the list, far from Play all.
+   - kept by design: 7♭9's spread tops out a 3rd apart; Same shape from
+     Spread into a triad reads "Not for this chord".
 
 Working notes:
 - The environment "David Petry sites" allows the research hosts used for
@@ -132,6 +162,12 @@ Working notes:
 - Since #13 the first press loads the piano, so browser tests must wait for
   playback (`playing(page)` in `tests/e2e.test.mjs`) before reading what
   plays.
+- Since #25 Stop after defaults to 2 bars, so browser tests that keep working
+  with the sound choose "until Stop" first (`selectOption('#stop-after',
+  '0')`), or a slow CI machine fades it out mid-test.
+- GitHub from Claude's session: the GitHub MCP tools are retired; use
+  `gh api` (REST). Repository settings (About, topics) can't be changed from
+  the session; David edits those on github.com.
 
 ## Gravity series (agreed order)
 

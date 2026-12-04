@@ -595,3 +595,19 @@ test('holdDronePref is off unless the player ticked it', async () => {
     assert.equal(holdDronePref(), false);
   });
 });
+
+test('the soft start is for the first press only: a restart while playing comes straight back (David)', () => {
+  const f = fakes();
+  const t = createTransport(f.engine, f.opts);
+  const drone = { kind: 'drone', steps: [[48, 55]], bpm: 60, loop: true, label: 'd', droneSound: 'organ' };
+  t.play(drone);
+  t.play({ ...drone, steps: [[50, 57]] }); // a chord change restarts it
+  t.stop('user');
+  t.play(drone); // from silence again
+  assert.deepEqual(f.engine.holds.map((h) => h.fadeIn ?? 0), [1, 0, 1]);
+  const g = fakes();
+  const u = createTransport(g.engine, g.opts);
+  u.play(drone);
+  u.play(lead({ stepDrones: [[43, 50], [44, 51]], droneSound: 'organ' })); // switching to a lead mid-sound
+  assert.deepEqual(g.engine.holds.map((h) => h.fadeIn ?? 0), [1, 0]);
+});

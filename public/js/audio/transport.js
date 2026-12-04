@@ -112,7 +112,7 @@ export function createTransport(engine, { setTimer = setInterval, clearTimer = c
     const notes = p.pattern.stepDrones[index];
     const opts = { gain: DRONE_GAIN * p.instrument.droneLevel, instrument: p.instrument.id };
     if (p.instrument.holds) {
-      if (p.stepHeld === undefined) opts.fadeIn = DRONE_FADE_IN; // only the first chord's drone fades in
+      if (p.stepHeld === undefined && p.fadeIn) opts.fadeIn = p.fadeIn; // only the first chord's drone, and only from silence
       if (same(notes, p.stepHeld)) return;
       p.release?.(undefined, p.nextTime);
       p.release = notes?.length ? engine.hold(notes, p.nextTime, opts) : null;
@@ -127,6 +127,9 @@ export function createTransport(engine, { setTimer = setInterval, clearTimer = c
   }
 
   function play(pattern) {
+    // The soft start is for a press from silence only (David): a restart while
+    // something plays (a chord change, a new setting) comes straight back.
+    const fromSilence = !current;
     halt();
     const start = engine.now() + 0.05;
     const held = pattern.stepDrones ? null : pattern.kind === 'drone' ? pattern.steps[0] : pattern.drone;
@@ -134,12 +137,12 @@ export function createTransport(engine, { setTimer = setInterval, clearTimer = c
     current = {
       pattern, bpm: pattern.bpm, index: 0, held: held ?? null, timer: null, lastPoke: now,
       nextTime: start, nextBeat: 0, nextDrone: start, nextDroneBeat: 0,
-      anchorTime: start, anchorBeat: 0, limitFrom: 0,
+      anchorTime: start, anchorBeat: 0, limitFrom: 0, fadeIn: fromSilence ? DRONE_FADE_IN : 0,
       instrument: INSTRUMENTS[pattern.droneSound] ?? INSTRUMENTS.piano, release: null,
     };
     // A sustaining drone (organ, pad) is one held voice for the whole pattern.
     if (current.held && current.instrument.holds) {
-      current.release = engine.hold(current.held, start, { gain: DRONE_GAIN * current.instrument.droneLevel, instrument: current.instrument.id, fadeIn: DRONE_FADE_IN });
+      current.release = engine.hold(current.held, start, { gain: DRONE_GAIN * current.instrument.droneLevel, instrument: current.instrument.id, fadeIn: current.fadeIn });
     }
     current.timer = setTimer(() => current && run(), tick);
     playListeners.forEach((cb) => cb(pattern));
