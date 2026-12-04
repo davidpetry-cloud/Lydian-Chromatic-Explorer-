@@ -67,8 +67,8 @@ const ROWS = [
   // notes are the Lydian scale's own, and only one Lydian scale holds them.
   q('lyd', 'Lydian triad', ['lyd'], ['1', '#4', '5'], '1', 'lydian', 'verified', ['italianpiano', 'wikipedia-lydian-chord'],
     'David’s chord name: the root, ♯4 and 5th of the Lydian scale (C F♯ G). Unlike sus4, it has one home: its own root’s Lydian scale. No source names this triad.'),
-  q('lyd7', 'Lydian 7', ['lyd7'], ['1', '#4', '5', 'b7'], '1', 'lydian-flat-seventh', 'verified', ['wikipedia-lydian-chord', 'french-lydian-dominant'],
-    'David’s chord name: the Lydian triad with a ♭7 (C F♯ G B♭). No plain Lydian scale holds it; its home is the root’s Lydian Flat Seventh, as for 7♯11. No source names this chord.'),
+  q('lyd7', 'Lydian 7', ['lyd7'], ['1', '#4', 'b7'], '1', 'lydian-flat-seventh', 'verified', ['wikipedia-lydian-chord', 'french-lydian-dominant'],
+    'David’s chord name: the root, ♯4 and ♭7 (C F♯ B♭), with no 5th, which would clash a half step above the ♯4 (David). Its home here is the root’s Lydian Flat Seventh, as for 7♯11; the same notes also lie in G♭ (F♯) Lydian, where C is the ♯4. No source names this chord.'),
   q('lydmaj7', 'Lydian major 7', ['lydmaj7', 'lydΔ7'], ['1', '#4', '5', '7'], '1', 'lydian', 'verified', ['italianpiano', 'wikipedia-lydian-chord'],
     'David’s chord name: the Lydian triad with a major 7th (C F♯ G B), at home in its root’s Lydian scale only. No source names this chord.'),
   // Sus chords: Chart A names none, and their open, pentatonic sound lies in
