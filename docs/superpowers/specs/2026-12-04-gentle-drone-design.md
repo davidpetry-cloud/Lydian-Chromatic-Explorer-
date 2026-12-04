@@ -27,3 +27,7 @@ All existing protections stay: Stop after, the 20-minute idle stop, the
 hidden-tab stop and the volume control. CLAUDE.md applies: no inline code
 or styles, tokens only, storage via `prefs.js`, WCAG 2.2 AA (320 px
 reflow, focus visible, nothing covered).
+
+**Added the same day (David):** the synth pad is now the default drone
+sound, instead of the organ: it swells in over 1.5 s, which is gentler
+still. A saved choice still wins.

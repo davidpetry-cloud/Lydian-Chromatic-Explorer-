@@ -36,10 +36,10 @@ export function stopAfterPref() {
 /** How a "Stop after" limit reads in a sentence: "8 bars". */
 export const describeLimit = (bars) => `${bars} bars`;
 
-/** The saved drone sound: 'organ' (default), 'pad', 'bass' or 'piano'. */
+/** The saved drone sound: 'pad' (the default since 2026-12-04, David: gentler), 'organ', 'bass' or 'piano'. */
 export function droneSoundPref() {
-  const v = readPref('lce.droneSound', 'organ');
-  return ['organ', 'pad', 'bass', 'piano'].includes(v) ? v : 'organ';
+  const v = readPref('lce.droneSound', 'pad');
+  return ['organ', 'pad', 'bass', 'piano'].includes(v) ? v : 'pad';
 }
 
 const DRONE_DEFAULT = Object.freeze({ mode: 'bass', note: 'C' });

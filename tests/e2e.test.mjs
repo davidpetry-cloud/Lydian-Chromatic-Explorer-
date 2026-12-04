@@ -544,20 +544,21 @@ test('scale runs play in octave 3, inside the on-screen keyboard (C3–B4)', asy
   await page.close();
 });
 
-test('Drone sound: organ by default, four choices, and the drone says which', async () => {
+test('Drone sound: synth pad by default, four choices, and the drone says which', async () => {
   const { page } = await open();
-  assert.equal(await page.inputValue('#drone-sound'), 'organ');
+  assert.equal(await page.inputValue('#drone-sound'), 'pad');
   const labels = await page.$$eval('#drone-sound option', (os) => os.map((o) => o.textContent));
   assert.deepEqual(labels, ['Organ', 'Synth pad', 'Upright bass', 'Piano']);
   await page.click('#drone');
   await playing(page);
-  assert.match(await page.textContent('#now-playing'), /Drone on C, the bass note, organ/);
+  assert.match(await page.textContent('#now-playing'), /Drone on C, the bass note, synth pad/);
   await page.click('#stop');
   await page.close();
 });
 
 test('changing the drone sound mid-drone switches cleanly, leaving no organ ringing', async () => {
   const { page } = await open();
+  await page.selectOption('#drone-sound', 'organ');
   await page.click('#drone');
   await playing(page);
   await page.selectOption('#drone-sound', 'pad');
@@ -574,21 +575,21 @@ test('changing the drone sound mid-drone switches cleanly, leaving no organ ring
 
 test('the scale run and Gravity use the chosen drone sound, and the choice is remembered', async () => {
   const { page } = await open();
-  await page.selectOption('#drone-sound', 'pad');
+  await page.selectOption('#drone-sound', 'organ');
   await page.check('#hold-tonic'); // off by default since 2026-12-04
   await page.click('#play-scale');
   await playing(page);
   const scaleSound = await page.evaluate(async () => (await import('/js/main.js')).app.transport.current().droneSound);
-  assert.equal(scaleSound, 'pad');
+  assert.equal(scaleSound, 'organ');
   await page.click('#tab-gravity');
   await page.locator('#gravity-circle .gnode[data-rank="3"]').click();
   await page.waitForFunction(() => /Drone on C/.test(document.getElementById('gravity-status').textContent));
   const gravitySound = await page.evaluate(async () => (await import('/js/main.js')).app.transport.current().droneSound);
-  assert.equal(gravitySound, 'pad');
+  assert.equal(gravitySound, 'organ');
   await page.click('#gravity-stop');
   await page.reload();
   await page.waitForFunction(() => document.getElementById('tonic')?.textContent.length > 0);
-  assert.equal(await page.inputValue('#drone-sound'), 'pad');
+  assert.equal(await page.inputValue('#drone-sound'), 'organ');
   await page.close();
 });
 
