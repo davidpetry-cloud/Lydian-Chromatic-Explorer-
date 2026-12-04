@@ -1,6 +1,6 @@
 # Progress bookmark
 
-Last updated: 2026-12-04 (after #26: Lydian chords Clyd, Clyd7 with two homes, Clydmaj7; drone soft start from silence only).
+Last updated: 2026-12-04 (after #26 and a tidy-up: README brought up to date, old working files cleared; nothing open).
 stands, so any future session (or person) can pick up from here.
 
 ## Live

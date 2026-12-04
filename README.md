@@ -8,8 +8,9 @@ Concept of Tonal Organization*.
 
 - **Practice:** pick or type a chord (`Cmaj7`, `Dm7`, `G7`, `B♭6`…) to see
   its Lydian tonic and parent scale. All seven principal scales are laid out
-  from ingoing to outgoing. Play any of them, with or without the tonic
-  held underneath, or loop the chord or a drone. Got a MIDI keyboard?
+  from ingoing to outgoing. Play any of them, with or without the drone
+  held underneath, or loop the chord (in the voicing you pick) or a drone.
+  Slide or type the tempo (88 bpm to start). Got a MIDI keyboard?
   Press **Connect MIDI keyboard** and just hold the chord (Chrome, Edge or
   Firefox; Safari doesn't support MIDI).
 - **Gravity:** the twelve tones placed round the circle of fifths and
@@ -24,8 +25,14 @@ Concept of Tonal Organization*.
 Type slash chords (`Cmaj7/E`, `Dm7/G`) to choose the bass note; the drone
 plays that bass note by default (or the Lydian tonic, the root, or any note).
 
+Sus chords (`Csus4`, `Csus2`, `C7sus4`, `C7sus2`) have no single parent
+scale: the app lists every Lydian scale that holds them, from ingoing to
+outgoing, and a **Hear from** button picks the one you hear. David's Lydian
+chords (`Clyd` = C F♯ G, `Clyd7` = C F♯ B♭, `Clydmaj7` = C F♯ G B) sit at
+home in Lydian, and Clyd7 has two homes to hear it from.
+
 The **Voicings** card plays your chord in sourced piano voicings (close,
-drop 2, drop 3, quartal, cluster, rootless A and B), each with a Play/Stop
+drop 2, drop 3, drop 2 & 4, spread, quartal, cluster, rootless A and B), each with a Play/Stop
 toggle and a tonal-gravity reading counted from your drone note, so the same
 chord can be heard from another centre (D-7 over G: G Mixolydian).
 Type a **next chord** under the voicings to hear how a voicing moves into it,
@@ -35,8 +42,10 @@ chord's own drone note.
 
 The sound is a recorded grand piano (the Salamander Grand Piano, CC BY 3.0).
 The drone has its own sound: synth pad (default), organ, upright bass
-(VSCO 2 Community Edition, CC0) or piano. Drones, chord loops and scale runs
-fade out after 2 bars, or whatever you choose under **Stop after**.
+(VSCO 2 Community Edition, CC0) or piano. A held drone swells in gently.
+Drones, chord loops and scale runs fade out after 2 bars, or whatever you
+choose under **Stop after**. While anything plays, a Stop bar stays at the
+bottom of the screen, and **Esc** stops all sound.
 
 Every sound is also shown on screen and named in text, everything works
 from the keyboard, and the app works on a phone.
