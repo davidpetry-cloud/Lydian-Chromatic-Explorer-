@@ -555,3 +555,15 @@ test('dronePref rejects an "other" note that is not a note', async () => {
     assert.deepEqual(dronePref(), { mode: 'bass', note: 'C' });
   });
 });
+
+test('loopVoicingPref defaults to Close and ignores junk', async () => {
+  const { loopVoicingPref } = await import('../public/js/prefs.js');
+  const box = {};
+  withStorage({ getItem: (k) => box[k] ?? null, setItem: (k, v) => { box[k] = v; } }, () => {
+    assert.equal(loopVoicingPref(['close', 'drop2']), 'close');
+    box['lce.loopVoicing'] = '"drop2"';
+    assert.equal(loopVoicingPref(['close', 'drop2']), 'drop2');
+    box['lce.loopVoicing'] = '"banana"';
+    assert.equal(loopVoicingPref(['close', 'drop2']), 'close');
+  });
+});

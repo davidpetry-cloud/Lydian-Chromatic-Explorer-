@@ -15,6 +15,12 @@ export function volumePref() {
   return Number.isFinite(v) ? Math.min(100, Math.max(0, Math.round(v))) : 70;
 }
 
+/** The saved Chord loop voicing: one of the given voicing ids, else 'close' (the default). */
+export function loopVoicingPref(ids) {
+  const v = readPref('lce.loopVoicing', 'close');
+  return ids.includes(v) ? v : 'close';
+}
+
 /** "Stop after" choices in bars; 0 means until Stop is pressed. */
 export const STOP_AFTER_CHOICES = Object.freeze([2, 4, 6, 8, 0]);
 

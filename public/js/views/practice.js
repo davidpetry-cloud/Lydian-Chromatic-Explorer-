@@ -10,7 +10,8 @@ import { mountChordInput } from '../input/chord-input.js';
 import { createKeyboard } from './keyboard.js';
 import { mountVoicings } from './voicings.js';
 import { createFlashGate } from './flash-gate.js';
-import { writePref, volumePref, dronePref, describeLimit } from '../prefs.js';
+import { writePref, volumePref, dronePref, describeLimit, loopVoicingPref } from '../prefs.js';
+import { VOICINGS, voiceAs } from '../theory/voicings.js';
 import { resolveDrone } from '../audio/drone.js';
 import { INSTRUMENTS, DRONE_SOUNDS, BASS_FALLBACK_WORDS, droneMidis as droneMidisFor } from '../audio/instruments.js';
 import { parseNote } from '../theory/notes.js';
@@ -109,7 +110,24 @@ export function mountPractice({ app, announce, initialText }) {
     const from = rooted ? ` from ${root}${rooted.name ? ` (${root} ${rooted.name})` : ''}` : '';
     return `${scaleLabel()}${from}, ${DIRECTION_WORD[$('direction').value]}, ${bpm} bpm`;
   }
-  const chordLoopLabel = (bpm) => `${state.chord.symbol} chord loop, ${bpm} bpm`;
+  // Chord loop plays the voicing picked beside it (Close by default, David);
+  // one that doesn't fit the chord plays Close and says so.
+  const LOOP_VOICINGS = VOICINGS.filter((v) => v.status === 'verified');
+  function loopVoicing() {
+    const v = LOOP_VOICINGS.find((x) => x.id === $('loop-voicing').value) ?? LOOP_VOICINGS[0];
+    const centre = droneNote();
+    const midis = voiceAs(v.id, state.chord, { centre });
+    if (midis) return { midis, words: v.name };
+    return { midis: voiceAs('close', state.chord, { centre }), words: `Close (${v.name} doesn’t fit ${state.chord.symbol})` };
+  }
+  function markLoopVoicings() {
+    for (const o of $('loop-voicing').options) {
+      const v = LOOP_VOICINGS.find((x) => x.id === o.value);
+      const fits = voiceAs(v.id, state.chord, { centre: droneNote() });
+      o.textContent = v.id === 'close' ? 'Close (default)' : fits ? v.name : `${v.name} (not for ${state.chord.symbol})`;
+    }
+  }
+  const chordLoopLabel = (bpm) => `${state.chord.symbol} chord loop, ${loopVoicing().words}, ${bpm} bpm`;
 
   function playScale() {
     const bpm = state.bpm;
@@ -124,8 +142,8 @@ export function mountPractice({ app, announce, initialText }) {
   }
 
   function playChordLoop() {
-    // The bass note sounds lowest (octave 2), the chord above it.
-    const tones = [36 + pc(state.chord.bass), ...ascendingMidis(chordNotes(state.chord), 3).slice(0, -1)];
+    // The bass note sounds lowest (octave 2), the picked voicing above it.
+    const tones = [36 + pc(state.chord.bass), ...loopVoicing().midis];
     const label = chordLoopLabel(state.bpm);
     // Struck once a bar and held, like a pianist comping on the downbeat.
     start({ kind: 'chordLoop', steps: [tones], durations: [4], bpm: state.bpm, loop: true, label });
@@ -266,6 +284,7 @@ export function mountPractice({ app, announce, initialText }) {
     $('bass-note').textContent = inParent ? ''
       : `The bass ${noteName(chord.bass)} isn't in ${$('parent-name').textContent}: it sounds as a pedal under this chord. Sources don't settle how Russell analyses that, so the parent shown is the chord's own.`;
     renderSus(chord, tones);
+    markLoopVoicings();
     renderGravity();
     state.scaleId = state.analysis.parentScale;
     renderLadder(tones);
@@ -384,6 +403,13 @@ export function mountPractice({ app, announce, initialText }) {
     stepDroneFor: (chord) => ($('hold-tonic').checked
       ? droneMidisFor(app.droneSound, pc(resolveDrone(droneChoice(), chord, lydianAnalysis(chord).tonic)))
       : null),
+  });
+
+  for (const v of LOOP_VOICINGS) $('loop-voicing').add(new Option(v.name, v.id));
+  $('loop-voicing').value = loopVoicingPref(LOOP_VOICINGS.map((v) => v.id));
+  $('loop-voicing').addEventListener('change', () => {
+    writePref('lce.loopVoicing', $('loop-voicing').value);
+    if (ours() && app.transport.current().kind === 'chordLoop') playChordLoop();
   });
 
   const chordInput = mountChordInput({

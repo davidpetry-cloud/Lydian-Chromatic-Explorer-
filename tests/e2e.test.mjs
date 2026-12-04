@@ -43,6 +43,55 @@ test('the app carries its maker’s name: in the header, the footer and the page
   await page.close();
 });
 
+const loopNow = (page) => page.evaluate(async () => {
+  const c = (await import('/js/main.js')).app.transport.current();
+  return c && { kind: c.kind, notes: c.steps[0], label: c.label };
+});
+
+test('Chord loop plays the picked voicing (Close by default) and remembers the pick', async () => {
+  const { page, problems } = await open();
+  assert.equal(await page.inputValue('#loop-voicing'), 'close');
+  assert.equal(await page.$eval('#loop-voicing', (s) => s.selectedOptions[0].textContent), 'Close (default)');
+  await page.click('#chord-loop');
+  await playing(page);
+  let p = await loopNow(page);
+  assert.deepEqual(p.notes, [36, 59, 60, 64, 67], 'the bass, then the Close voicing');
+  assert.match(p.label, /Cmaj7 chord loop, Close, \d+ bpm/);
+  await page.selectOption('#loop-voicing', 'drop2');
+  await page.waitForFunction(() => /Drop 2/.test(document.getElementById('now-playing').textContent));
+  p = await loopNow(page);
+  const drop2 = await page.evaluate(async () => {
+    const { voiceAs } = await import('/js/theory/voicings.js');
+    const { parseChord } = await import('/js/theory/chords.js');
+    return voiceAs('drop2', parseChord('Cmaj7'));
+  });
+  assert.deepEqual(p.notes, [36, ...drop2]);
+  await page.click('#stop');
+  await page.reload();
+  assert.equal(await page.inputValue('#loop-voicing'), 'drop2', 'remembered');
+  assert.deepEqual(problems, []);
+  await page.close();
+});
+
+test('a loop voicing that does not fit the chord plays Close and says so', async () => {
+  const { page } = await open();
+  await page.selectOption('#loop-voicing', 'rootlessA');
+  await enterChord(page, 'Csus4');
+  await page.waitForFunction(() => /Rootless A \(not for Csus4\)/.test(document.getElementById('loop-voicing').textContent));
+  await page.click('#chord-loop');
+  await playing(page);
+  const p = await loopNow(page);
+  assert.match(p.label, /Csus4 chord loop, Close \(Rootless A doesn’t fit Csus4\)/);
+  const close = await page.evaluate(async () => {
+    const { voiceAs } = await import('/js/theory/voicings.js');
+    const { parseChord } = await import('/js/theory/chords.js');
+    return voiceAs('close', parseChord('Csus4'));
+  });
+  assert.deepEqual(p.notes.slice(1), close);
+  await page.click('#stop');
+  await page.close();
+});
+
 test('the app loads cleanly under the CSP', async () => {
   const { page, problems } = await open();
   assert.deepEqual(problems, []);
