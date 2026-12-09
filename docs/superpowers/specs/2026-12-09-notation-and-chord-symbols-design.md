@@ -31,6 +31,34 @@ writing chord symbols across the app.
 5. **Our own notation code,** not a library (David: "should I just design
    a staff creator for this app?").
 
+## Tonal gravity, vertically and horizontally (David, 2026-12-09)
+
+David: "the idea is to have the user have the ability to see the tonal
+gravity harmonically (vertically) and also from a linear point of view
+(horizontal)." So the staff carries gravity, not just pitches:
+
+- **Vertical (harmonic):** each voicing's stacked chord shows every note's
+  gravity rank beside its notehead, on the right, so you read the chord's
+  ingoing and outgoing tones from bottom to top. This is the row's existing
+  "ranks 1 · 2 · 10 · 9" made visible note by note.
+- **Horizontal (linear):** each scale card on Practice gets a one-line
+  grand staff of its mode, starting from the chord's root, as a row of
+  whole notes with each note's gravity rank under it.
+  - The chord's own tones are marked (a filled ring around the notehead
+    and "chord tone" in the accessible name), so you see where the
+    harmony sits inside the line.
+  - It is the same notes as the card's "From D: D E F G A B C" text, the
+    same spelling, and behind the same "Show notation" switch.
+- **Ranks are numbers, never colour alone.** A gentle tint (darker for
+  ingoing, lighter for outgoing, from the app's tokens) may sit behind
+  the numbers, but the number always carries the meaning.
+- **Screen readers** hear each note with its rank, e.g. "D, rank 1; A,
+  rank 2; C, rank 10; F, rank 9".
+- **Layout direction (for the later layout redesign):** vertical (the
+  voicings) and horizontal (the scale lines) become the two halves of
+  Practice, both close to the keyboard. This design doesn't move cards
+  yet.
+
 ## What the player sees
 
 ```
@@ -129,8 +157,9 @@ writing chord symbols across the app.
 ## Non-goals
 
 - Writing notes on the staff (the staff editor) — later.
-- Rhythm, bars, key signatures, scale runs on the staff — later, built on
-  this component.
+- Rhythm, bars, key signatures, and animated playback on the staff —
+  later, built on this component. (Scale lines are now in scope, as
+  whole notes with ranks.)
 - Changing how chords are typed or recognised.
 
 ## Anti-goals
