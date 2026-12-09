@@ -149,6 +149,77 @@ writing chord symbols across the app.
 - `npm test` before each commit. The accessibility-review and
   security-review skills run before merging, since this adds new UI.
 
+## Settled after the builder check (my calls, for David to check)
+
+1. **Where the standard name lives:** a new display name, not a changed
+   `chord.symbol`.
+   - `chordName(chord)` (and `chord.display`) gives "C–7".
+   - `chord.symbol` stays the typed form, so the chord field never changes
+     what you typed, change detection is untouched, and the existing tests
+     stay a regression net.
+   - Everything shown to people uses the display name.
+2. **Displayed names can be typed back:** the parser also accepts every
+   displayed form (en dash –, Δ, ø, °, and the parenthesised alterations
+   such as 7(♯9) and Δ7(♯11)), so copying a name from the app into the
+   field works.
+3. **Sources and fallback:**
+   - Each symbol row gets two agreeing sources in `docs/theory-sources.md`
+     before it ships in jazz style.
+   - A row without them uses the lead-sheet spelling, and the Reference
+     table's note for that chord type says "shown in lead-sheet style:
+     sources differ", so the app says so, as CLAUDE.md asks.
+   - 7alt stays "C7alt". The Lydian major 7 follows the style as
+     "ClydΔ7"; Clyd and Clyd7 are unchanged.
+4. **Screen readers:** a second formatter, `spokenChord(chord)`, gives
+   "C minor 7", "C major 7, sharp 11", "C half-diminished 7" and so on.
+   - It is used for every accessible name, the staff images and the live
+     announcements, because Δ, –, ø and ° are read unreliably.
+   - Visible text uses the symbols. The app's fonts are checked for Δ, ø
+     and °; if one is missing, the system font fallback is acceptable.
+5. **Spelling the staff:**
+   - The spelling that voicings.js and lead.js each do today moves into one
+     shared helper. It returns spelled notes with octaves for a list of MIDI
+     numbers, and both the row text and the staff use it, so they can't
+     disagree.
+   - A spelled note's octave follows its letter (B♯3 sounds as MIDI 60;
+     C♭5 as MIDI 71).
+6. **On the staff:**
+   - The octave-2 bass is drawn as its own whole note on the bass staff,
+     even when a voicing note has the same letter in another octave.
+   - Lead rows draw each chord with its own bass.
+   - Ledger lines handle C2 to G5. There are no 8va signs for now.
+7. **One switch:** "Show notation" in the Voicings card header controls
+   every staff, voicings and leads alike, saved as `lce.showNotation` via
+   `prefs.js`.
+   - Only Voicings and Into a next chord get staves; other views just use
+     the standard names.
+   - Turning it on or off makes no announcement; the switch's pressed state
+     says it. With the switch off, the layout is as today.
+8. **Bravura:**
+   - It is fetched only through allowed channels: the package registry, or
+     Steinberg's public repository.
+   - It is subset by hand to the glyphs needed: G and F clefs, the whole
+     notehead, and the sharp, flat, natural, double-sharp and double-flat
+     signs. The subset is committed with its OFL licence text and a
+     THIRD-PARTY-NOTICES entry.
+   - The glyphs are drawn as SVG `<text>` from that font, and the tests
+     wait for the font to load.
+   - If no licensed copy can be obtained that way, the symbols are drawn as
+     original SVG paths instead, and I'll tell David.
+9. **Size:**
+   - Lead rows put the two chords side by side and fit 320 px without any
+     scrolling, inside the staff or on the page.
+   - The staff image has `role="img"` and a text name, and the note names
+     stay visible.
+   - Playing state stays on the row (as now); the staff doesn't animate.
+10. **Tests and docs:**
+    - The existing symbol tests stay as typed-form checks. A table-driven
+      test covers every chord type's display and spoken names.
+    - The Reference table shows the display name in its example column;
+      the type labels are unchanged.
+    - No `_headers` change. `SECURITY.md` gains a line about the
+      self-hosted notation font.
+
 ## Left to the builder
 
 - Exact staff size, spacing and where the switch sits in the card header.
