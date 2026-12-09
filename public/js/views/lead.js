@@ -4,11 +4,11 @@
 // tonal gravity; the words describe, never prescribe. Play toggles a loop of
 // the two chords, a bar each, with the drone following each chord.
 import { noteName, pc } from '../theory/notes.js';
-import { chordNotes, chordName, lydianAnalysis, parseChord } from '../theory/chords.js';
+import { chordName, parseChord } from '../theory/chords.js';
+import { spellerFor } from '../theory/spelling.js';
 import { WAYS, smoothInto, planeInto, compareVoices, describeMoves } from '../theory/voiceleading.js';
 
 const $ = (id) => document.getElementById(id);
-const SHARPS = ['C', 'C♯', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'];
 const make = (tag, cls, text) => {
   const el = document.createElement(tag);
   if (cls) el.className = cls;
@@ -17,10 +17,7 @@ const make = (tag, cls, text) => {
 };
 
 // Spell a MIDI note as this chord (or its parent scale) spells it.
-function speller(chord, centre) {
-  const known = [...chordNotes(chord), ...lydianAnalysis(chord, { centre }).parentNotes];
-  return (m) => { const n = known.find((x) => pc(x) === ((m % 12) + 12) % 12); return n ? noteName(n) : SHARPS[((m % 12) + 12) % 12]; };
-}
+const speller = (chord, centre) => { const spell = spellerFor(chord, centre); return (m) => noteName(spell(m)); };
 
 export function mountLead({ app, getChord, getVoicings, getCentreFor, stepDroneFor, getBpm, start, sourceRefs }) {
   let next = null;

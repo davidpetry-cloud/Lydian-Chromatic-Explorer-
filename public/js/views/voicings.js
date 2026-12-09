@@ -8,9 +8,9 @@ import { VOICINGS, voicingsFor } from '../theory/voicings.js';
 import { gravityReading } from '../theory/reading.js';
 import { SOURCES } from '../data/sources.js';
 import { mountLead } from './lead.js';
+import { spellerFor } from '../theory/spelling.js';
 
 const $ = (id) => document.getElementById(id);
-const SHARPS = ['C', 'C♯', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'];
 
 const make = (tag, cls, text) => {
   const el = document.createElement(tag);
@@ -31,10 +31,8 @@ export function mountVoicings({ app, getChord, getCentre, start, droneFor, getBp
     const centre = getCentre();
     const parentNotes = lydianAnalysis(chord, { centre }).parentNotes;
     const tones = chordNotes(chord);
-    const spell = (m) => {
-      const known = [...tones, ...parentNotes].find((n) => pc(n) === m % 12);
-      return known ? noteName(known) : SHARPS[m % 12];
-    };
+    const speller = spellerFor(chord, centre);
+    const spell = (m) => noteName(speller(m));
     list = voicingsFor(chord, { centre });
     $('h-voicings').textContent = `Voicings of ${chordName(chord)}`;
     const colour = gravityReading([pc(centre) + 60], centre, parentNotes, tones).colour;
