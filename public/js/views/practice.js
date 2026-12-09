@@ -5,7 +5,7 @@ import { noteName, spokenName, pc, ascendingMidis, degreeLabel } from '../theory
 import { scaleById, scaleNotes } from '../theory/scales.js';
 import { modeFrom } from '../theory/modes.js';
 import { gravityRank } from '../theory/gravity.js';
-import { QUALITIES, chordNotes, lydianAnalysis } from '../theory/chords.js';
+import { QUALITIES, chordNotes, chordName, spokenChord, lydianAnalysis } from '../theory/chords.js';
 import { mountChordInput } from '../input/chord-input.js';
 import { createKeyboard } from './keyboard.js';
 import { mountVoicings } from './voicings.js';
@@ -118,16 +118,16 @@ export function mountPractice({ app, announce, initialText }) {
     const centre = droneNote();
     const midis = voiceAs(v.id, state.chord, { centre });
     if (midis) return { midis, words: v.name };
-    return { midis: voiceAs('close', state.chord, { centre }), words: `Close (${v.name} doesn’t fit ${state.chord.symbol})` };
+    return { midis: voiceAs('close', state.chord, { centre }), words: `Close (${v.name} doesn’t fit ${chordName(state.chord)})` };
   }
   function markLoopVoicings() {
     for (const o of $('loop-voicing').options) {
       const v = LOOP_VOICINGS.find((x) => x.id === o.value);
       const fits = voiceAs(v.id, state.chord, { centre: droneNote() });
-      o.textContent = v.id === 'close' ? 'Close (default)' : fits ? v.name : `${v.name} (not for ${state.chord.symbol})`;
+      o.textContent = v.id === 'close' ? 'Close (default)' : fits ? v.name : `${v.name} (not for ${chordName(state.chord)})`;
     }
   }
-  const chordLoopLabel = (bpm) => `${state.chord.symbol} chord loop, ${loopVoicing().words}, ${bpm} bpm`;
+  const chordLoopLabel = (bpm) => `${chordName(state.chord)} chord loop, ${loopVoicing().words}, ${bpm} bpm`;
 
   function playScale() {
     const bpm = state.bpm;
@@ -249,8 +249,8 @@ export function mountPractice({ app, announce, initialText }) {
     // A chord with named homes (Clyd7) lists them; a sus chord lists every Lydian tonic.
     const readings = a.homes ? [] : susReadings(chord);
     $('sus-readings').textContent = a.homes
-      ? `${chord.symbol} (${names(tones)}) has two homes.`
-      : `${chord.symbol} (${names(tones)}) has no single parent scale.${readings.length ? ` Also read as: ${readings.join(' · ')}.` : ''}`;
+      ? `${chordName(chord)} (${names(tones)}) has two homes.`
+      : `${chordName(chord)} (${names(tones)}) has no single parent scale.${readings.length ? ` Also read as: ${readings.join(' · ')}.` : ''}`;
     $('sus-tonics-label').textContent = a.homes
       ? 'Its homes. Pick one to hear the chord from it (this sets the drone):'
       : 'Lydian tonics that hold it, from ingoing to outgoing. Pick one to hear the chord from it (this sets the drone):';
@@ -282,7 +282,7 @@ export function mountPractice({ app, announce, initialText }) {
     const tones = chordNotes(chord);
     $('tonic').textContent = noteName(state.analysis.tonic);
     $('tonic-spoken').textContent = spokenName(state.analysis.tonic);
-    $('chord-name').textContent = `for ${chord.symbol} (${QUALITIES[chord.quality].label}: ${names(tones)})`;
+    $('chord-name').textContent = `for ${chordName(chord)} (${QUALITIES[chord.quality].label}: ${names(tones)})`;
     $('parent-name').textContent = `${noteName(state.analysis.tonic)} ${scaleById(state.analysis.parentScale).name}`;
     $('parent-notes').textContent = names(state.analysis.parentNotes);
     // Say so when the bass sits outside the parent scale (a pedal like D/C):
@@ -298,7 +298,7 @@ export function mountPractice({ app, announce, initialText }) {
     selectScale(state.scaleId);
     voicings.refresh();
     app.events.dispatchEvent(new CustomEvent('tonic', { detail: state.analysis.tonic }));
-    const message = `${chord.symbol}: Lydian tonic ${noteName(state.analysis.tonic)}, parent scale ${$('parent-name').textContent}.`;
+    const message = `${spokenChord(chord)}: Lydian tonic ${spokenName(state.analysis.tonic)}, parent scale ${$('parent-name').textContent}.`;
     // Only Practice's own sound restarts with the chord; while another view plays, announce now.
     if (!firstChord && ours()) { pendingChordMessage = message; restartIfPlaying(); }
     else if (!firstChord) announce(message);

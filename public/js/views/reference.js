@@ -2,7 +2,7 @@
 // the chords still waiting on sources, and the source list.
 import { GLOSSARY } from '../data/glossary.js';
 import { SOURCES } from '../data/sources.js';
-import { QUALITIES, SUPPORTED_QUALITIES, parseChord, lydianAnalysis } from '../theory/chords.js';
+import { QUALITIES, SUPPORTED_QUALITIES, parseChord, chordName, lydianAnalysis } from '../theory/chords.js';
 import { scaleById } from '../theory/scales.js';
 import { noteName, degreeLabel } from '../theory/notes.js';
 
@@ -56,10 +56,11 @@ export function mountReference() {
     const tonicCell = q.noSingleParent ? `No single parent: ${a.tonics.map(noteName).join(' · ')}`
       : `${noteName(a.tonic)} (${TONIC_WORDS[q.tonicDegree] ?? degreeLabel(q.tonicDegree)})`;
     const scaleCell = q.noSingleParent ? `${scaleById(q.parentScale).name} (no single tonic)` : scaleById(q.parentScale).name;
-    for (const text of [q.label, chord.symbol, tonicCell, scaleCell, q.note ?? '']) tr.append(make('td', { text }));
+    const note = [q.note, q.symbolNote].filter(Boolean).join(' ');
+    for (const text of [q.label, chordName(chord), tonicCell, scaleCell, note]) tr.append(make('td', { text }));
     tbody.append(tr);
     const extra = q.noSingleParent ? ['sus', 'suspended', 'no single parent', ...a.tonics.map(noteName)] : [];
-    return { node: tr, haystack: fold([q.label, chord.symbol, ...q.aliases, scaleCell, q.note ?? '', 'chord', ...extra].join(' ')) };
+    return { node: tr, haystack: fold([q.label, chord.symbol, chordName(chord), ...q.aliases, scaleCell, note, 'chord', ...extra].join(' ')) };
   });
 
   const pending = document.getElementById('pending-list');

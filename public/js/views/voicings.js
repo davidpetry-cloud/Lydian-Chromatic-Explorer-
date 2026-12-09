@@ -3,7 +3,7 @@
 // note (the player's centre), and a Play/Stop toggle. Playing a voicing
 // strikes it each bar until pressed again (or until "Stop after").
 import { noteName, pc } from '../theory/notes.js';
-import { chordNotes, lydianAnalysis } from '../theory/chords.js';
+import { chordNotes, chordName, lydianAnalysis } from '../theory/chords.js';
 import { VOICINGS, voicingsFor } from '../theory/voicings.js';
 import { gravityReading } from '../theory/reading.js';
 import { SOURCES } from '../data/sources.js';
@@ -36,7 +36,7 @@ export function mountVoicings({ app, getChord, getCentre, start, droneFor, getBp
       return known ? noteName(known) : SHARPS[m % 12];
     };
     list = voicingsFor(chord, { centre });
-    $('h-voicings').textContent = `Voicings of ${chord.symbol}`;
+    $('h-voicings').textContent = `Voicings of ${chordName(chord)}`;
     const colour = gravityReading([pc(centre) + 60], centre, parentNotes, tones).colour;
     $('voicings-heard').textContent = `Ranks are counted from your drone note, ${noteName(centre)}${colour ? `; heard from ${noteName(centre)}, the parent scale sounds as ${colour}` : ''}. Change “Drone on” to hear the chord from another centre.`;
     // Rows are rebuilt for the new chord: keep focus on the same voicing's button.
@@ -79,14 +79,14 @@ export function mountVoicings({ app, getChord, getCentre, start, droneFor, getBp
   function patternFor(id) {
     const v = list.find((x) => x.id === id);
     if (!v?.midis) return null;
-    return { kind: 'voicing', voicingId: id, steps: [[bass(), ...v.midis]], durations: [4], loop: true, bpm: getBpm(), label: `${v.name} of ${getChord().symbol}`, ...droneFor() };
+    return { kind: 'voicing', voicingId: id, steps: [[bass(), ...v.midis]], durations: [4], loop: true, bpm: getBpm(), label: `${v.name} of ${chordName(getChord())}`, ...droneFor() };
   }
 
   function patternForAll() {
     const playable = list.filter((v) => v.midis);
     return {
       kind: 'voicings', voicingIds: playable.map((v) => v.id), steps: playable.map((v) => [bass(), ...v.midis]),
-      durations: playable.map(() => 4), loop: true, bpm: getBpm(), label: `Every voicing of ${getChord().symbol}`, ...droneFor(),
+      durations: playable.map(() => 4), loop: true, bpm: getBpm(), label: `Every voicing of ${chordName(getChord())}`, ...droneFor(),
     };
   }
 

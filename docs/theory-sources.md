@@ -262,6 +262,55 @@ chord (see the Chart A section).
   bass reads Csus4/G. 7sus4 and 7sus2 may leave out their 5th (C D B♭ is
   C7sus2).
 
+## Chord symbols: jazz style (2026-12-09)
+
+David chose the Berklee / jazz-symbol style "if possible; if not, lead
+sheet / Real Book". Each family ships in jazz style only where two sources
+agree; where sources disagree the app says so. Pages read in full:
+
+- **Hutchinson**, *Music Theory for the 21st-Century Classroom*, §31.1
+  "Jazz Chord Basics" and §6.2 "Lead Sheet Symbols" (University of Puget
+  Sound): "maj" or Δ; "m" or –; ø7 = m7(♭5); + for augmented (C+, C+7);
+  parentheses for altered tones, C7(♭9); ° for diminished.
+- **Gotham et al.**, *Open Music Theory* 2e, §6.2 "Chord Symbols"
+  (LibreTexts): "altered extensions often placed in parentheses, so that a
+  performer can easily see that the accidental is to be applied to the
+  extension"; symbols "were never completely standardized".
+- **David Feurzeig**, "Introduction to lead-sheet chord symbols",
+  University of Vermont handout: Δ7 for major 7 (CΔ7); – for minor (C–7);
+  "dim7 or o7" (C°7), with C° strictly the triad; C+7; C–Δ7 for
+  minor-major 7. On half-diminished: "the notation ø7 is a rare exception,
+  not the norm"; he writes C–7♭5.
+- **Samuel Gingher**, "Lead Sheet Literacy in the Group Piano Lab", MTNA
+  handout (East Carolina University, 2026), following Brandt and Roemer's
+  *Standardized Chord Symbol Notation*: CMA7 (the triangle "carries two
+  contradictory meanings in the wild: major seventh, and
+  half-diminished"); CMI7(♭5); C+; C° for the diminished seventh; changes
+  "go in parentheses".
+- *The Berklee Book of Jazz Harmony* (Mulholland & Hojnacki, Berklee
+  Press 2013): –7 and °7. Cited, not read in full here.
+- The Open Music Theory lead-sheet handout (openmusictheory.github.io):
+  ø and °7.
+
+| Family | Shown as | Agree | Differ |
+|---|---|---|---|
+| Major 7 (and 9, 13, ♯11, ♯5) | CΔ7, CΔ9, CΔ13, CΔ7(♯11), CΔ7(♯5) | Hutchinson, Feurzeig | Gingher / Brandt & Roemer prefer CMA7: Δ is ambiguous |
+| Minor (triad, 6, 7, 9, 11, 13) | C–, C–6, C–7, C–9, C–11, C–13 | Hutchinson, Feurzeig, Berklee | — |
+| Minor-major 7 | C–Δ7 | Feurzeig, Hutchinson (– and Δ) | Gingher: CMI(MA7) |
+| Half-diminished | C–7(♭5) | Feurzeig (C–7♭5), Gingher (CMI7(♭5)), Hutchinson (ø7 = m7(♭5)) | Hutchinson and the OMT handout also use Cø7; Feurzeig and Gingher call ø non-standard |
+| Diminished 7 | C°7 | Feurzeig, OMT handout, Berklee | Gingher writes C° alone for the seventh chord |
+| Diminished triad | C° | Hutchinson §6.2, Feurzeig | Gingher: CMI(♭5) |
+| Augmented, augmented 7 | C+, C+7 | Hutchinson, Feurzeig (and Gingher for C+) | — |
+| Altered tensions | C7(♭9), C7(♯9), C7(♯11) | Hutchinson, Gotham et al., Gingher | Feurzeig writes some without parentheses |
+
+- **Half-diminished is the one change from David's proposal (Cø7).**
+  Four sources split two and two on ø, while all four accept the
+  minor-7-flat-5 spelling, so the app shows C–7(♭5) and Reference notes
+  "also written Cø7; sources differ". Typing Cø7 still works.
+- **Minor-major 7** is shown C–Δ7, as Feurzeig writes it, not the
+  proposed C–(Δ7); both can be typed.
+- Every displayed name can be typed back into the chord field.
+
 ## Sources differ, or not enough found
 
 These ship as `pending`: the app refuses them and lists them in Reference.
