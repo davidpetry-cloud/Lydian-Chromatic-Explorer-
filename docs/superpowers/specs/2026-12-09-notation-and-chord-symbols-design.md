@@ -1,0 +1,158 @@
+# Grand-staff notation and standard chord symbols: design
+
+Asked for by David on 2026-12-09. This design has two parts that ship
+together: the voicings shown on a grand staff, and one standard way of
+writing chord symbols across the app.
+
+## Intent and why
+
+- **Notation:** "the voicings of the drop 2 and other voicings should have
+  the ability to be read using a grand staff (treble and bass clefs)."
+  Pianists and arrangers read voicings as notation. A staff shows at a
+  glance what drop 2, a spread or a cluster does to the spacing, which the
+  note names alone don't.
+- **Chord symbols:** "create nomenclature that is standard for chord
+  changes such as C7, G7#9". Today the app echoes whatever was typed, so
+  one chord can appear as "G7#9" in one place and "G7♯9" in another. David
+  chose the **Berklee / jazz-symbol style** "if possible; if not, lead
+  sheet / Real Book".
+
+## Decided by David (2026-12-09)
+
+1. **Show only.** The staff displays notes; players don't write on it (no
+   staff editor yet).
+2. **Split by pitch.** Middle C (C4) and above go on the treble staff;
+   below middle C goes on the bass staff. The chord's octave-2 bass note
+   is always on the bass staff.
+3. **Behind a "Show notation" switch.** Off by default and remembered,
+   like the other settings.
+4. **The jazz-symbol style** for chord symbols, where two sources agree;
+   otherwise the lead-sheet style for that chord, saying so.
+5. **Our own notation code,** not a library (David: "should I just design
+   a staff creator for this app?").
+
+## What the player sees
+
+```
+ Voicings of D–7 … [ ] Show notation          ← the switch, in the card header
+
+ Drop 2                         [▶ Play]
+ ┌ 𝄞 ═══════o═══  ┐            D A C F over D
+ │ 𝄢 ══o══o═════  │            ranks 1·2·10·9 …
+ └ (bass D2)      ┘
+```
+
+- With the switch on, each voicing row and each "Into a next chord" row
+  shows a small grand staff beside its note names.
+  - Each voicing is one stacked chord of whole notes.
+  - Each lead row shows two chords side by side, the current and the next,
+    so every voice's move can be followed by eye.
+  - The note names stay as text beside the staff.
+- **Spelling:** notes are spelled exactly as the row's text spells them
+  (the chord's own spelling, the parent scale's for extra notes).
+- **Placement:**
+  - Accidentals sit to the left, offset into columns so they never
+    collide.
+  - Seconds (a cluster's neighbouring notes) put their noteheads on
+    opposite sides of the stem line, the standard engraving rule.
+  - Ledger lines are drawn as needed.
+- **Above the staff:** the chord symbol in the new standard style.
+- **Accessibility:**
+  - Each staff is an image with a text name listing its notes, low to high,
+    by staff, e.g. "Bass staff: D2, D3, A3. Treble staff: C4, F4."
+  - The visible note names remain, so nothing depends on reading
+    notation.
+  - Contrast and colours use the app's tokens, in both light and dark
+    themes.
+- **Small screens:** the staff sits above the note names and fits a
+  320 px screen without sideways scrolling.
+
+## Chord symbols (nomenclature)
+
+- **One display spelling per chord type,** used everywhere a chord is
+  named: card headings, the staff, Reference, the loop, lead and Now
+  playing labels, MIDI results and announcements.
+- **Typing doesn't change.** Every spelling the app accepts today still
+  parses (`G7#9`, `Gmaj7`, `Gm7b5`, `Gø`, `Gdim7`…). Only the displayed
+  name is standardised.
+- **Proposed jazz-symbol spellings** (C as the example; each needs two
+  agreeing sources in `docs/theory-sources.md`):
+
+| Type | Shown as | First sources found |
+|---|---|---|
+| major 7 / 9 / 13, maj7♯11, maj7♯5 | CΔ7, CΔ9, CΔ13, CΔ7(♯11), CΔ7(♯5) | Hutchinson §31.1 ("maj" or Δ); jazz charts |
+| minor 7 / 9 / 11 / 13, m6, m(maj7), minor | C–7, C–9, C–11, C–13, C–6, C–(Δ7), C– | Hutchinson §31.1 ("m" or –); Berklee Book of Jazz Harmony (–7) |
+| half-diminished | Cø7 | Hutchinson §31.1 (ø7 = m7(♭5)); OMT handout (ø) |
+| diminished 7, diminished | C°7, C° | OMT handout (°7); Berklee Book of Jazz Harmony (°7) |
+| augmented, 7♯5 | C+, C+7 | Hutchinson §31.1 (+, C+7) |
+| altered tones | C7(♭9), C7(♯9), C7(♯11) | Hutchinson §31.1 (parentheses) |
+| unchanged | C, C7, C9, C13, C6, C6/9, Cadd9, C7alt, Csus4, Csus2, C7sus4, C7sus2, slash chords | the same in both styles |
+| David's Lydian chords | Clyd, Clyd7, ClydΔ7 | David's names, kept |
+
+- **Fallback:** a row that can't reach two agreeing sources uses the
+  lead-sheet spelling (Cmaj7, Cm7, Cm7(♭5), Cdim7), and the sources doc
+  says so.
+- **Accidentals** in symbols always use ♯ and ♭, never # and b.
+
+## The notation component (how)
+
+- A pure layout module, `public/js/theory/staff.js` (or `notation/`):
+  - **Input:** notes (spelled Notes with an octave) and an optional chord
+    symbol.
+  - **Output:** positions (staff, step, accidental column, notehead side,
+    ledger lines).
+  - It has no DOM, so it can be unit-tested.
+- A view module that draws that layout as SVG with `createElementNS`.
+  There is no `innerHTML`, no inline styles (classes styled in `app.css`)
+  and no inline script.
+- **Symbols:** clefs, noteheads and accidentals come from **Bravura**
+  (SMuFL), the standard free notation font (SIL Open Font License).
+  - It is self-hosted in `public/fonts/`, which `font-src 'self'` already
+    allows.
+  - A subset holding only the glyphs needed keeps it small.
+  - It is recorded in `THIRD-PARTY-NOTICES.md`.
+  - *My call:* if the subset can't be made cleanly, a hand-drawn clef in
+    SVG paths is the fallback.
+- **Pitch → staff step** is computed from the spelled note (letter +
+  octave), never hand-written.
+
+## Approaches considered
+
+- **Our own SVG renderer + Bravura** (chosen). It is small, fits the
+  strict security policy, uses the app's tokens and grows with the app
+  (leads, then scale runs, then a future score writer).
+- **A notation library (VexFlow, abcjs):** capable, but much larger for a
+  single chord, and it adds third-party code to keep pinned and patched.
+- **The Play Sheet Music connector:** useful for previewing during design,
+  but it isn't part of the app.
+
+## Non-goals
+
+- Writing notes on the staff (the staff editor) — later.
+- Rhythm, bars, key signatures, scale runs on the staff — later, built on
+  this component.
+- Changing how chords are typed or recognised.
+
+## Anti-goals
+
+- A notation picture that a screen-reader user can't get the notes from.
+- A symbol style that no source supports.
+- Third-party code, or any request off the site.
+
+## Constraints
+
+- All of `CLAUDE.md` applies:
+  - strict CSP; no inline code or styles; tokens only
+  - `localStorage` only via `prefs.js`
+  - a source per theory row; textbooks first
+  - WCAG 2.2 AA; 320 px reflow
+- `npm test` before each commit. The accessibility-review and
+  security-review skills run before merging, since this adds new UI.
+
+## Left to the builder
+
+- Exact staff size, spacing and where the switch sits in the card header.
+- The Bravura subset method.
+- Test details: layout unit tests for ledger lines, seconds, accidental
+  columns and the split at middle C, plus e2e tests for the switch, the
+  text names and 320 px.
