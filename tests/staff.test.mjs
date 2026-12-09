@@ -1,0 +1,65 @@
+// Staff layout (theory/staff.js): pure positions for the grand staff, no DOM.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { parseNote } from '../public/js/theory/notes.js';
+import { spellMidi } from '../public/js/theory/spelling.js';
+import { staffStep, STAFF_LINES, layoutChord, layoutLine } from '../public/js/theory/staff.js';
+
+// A spelled note from "B#3"-style text and its MIDI number.
+const s = (text, midi) => spellMidi(midi, [parseNote(text.slice(0, -1))]);
+const at = (layout, staff) => layout[staff].map((p) => [p.note.letter + p.note.octave, p.step]);
+
+test('staff steps count letters from middle C', () => {
+  assert.equal(staffStep(s('C4', 60)), 0);
+  assert.equal(staffStep(s('D4', 62)), 1);
+  assert.equal(staffStep(s('B3', 59)), -1);
+  assert.equal(staffStep(s('A5', 81)), 12);
+  assert.equal(staffStep(s('C2', 36)), -14);
+  assert.deepEqual(STAFF_LINES, { treble: [2, 4, 6, 8, 10], bass: [-10, -8, -6, -4, -2] });
+});
+
+test('notes split by pitch at middle C, placed by their letter', () => {
+  const l = layoutChord([s('D2', 38), s('A3', 57), s('B#3', 60), s('F4', 65)]);
+  assert.deepEqual(at(l, 'bass'), [['D2', -13], ['A3', -2]]);
+  assert.deepEqual(at(l, 'treble'), [['B3', -1], ['F4', 3]]);
+  const bSharp = l.treble[0];
+  assert.equal(bSharp.note.acc, 1);
+  assert.deepEqual(bSharp.ledgers, [0], 'B♯3 hangs below the middle-C ledger line');
+  const cFlat = layoutChord([s('Cb4', 59)]).bass[0];
+  assert.equal(cFlat.step, 0);
+  assert.deepEqual(cFlat.ledgers, [0], 'C♭4 sits on the middle-C ledger above the bass staff');
+});
+
+test('ledger lines are drawn as needed', () => {
+  const ledgers = (text, midi) => { const l = layoutChord([s(text, midi)]); return [...l.treble, ...l.bass][0].ledgers; };
+  assert.deepEqual(ledgers('C4', 60), [0]);
+  assert.deepEqual(ledgers('A5', 81), [12]);
+  assert.deepEqual(ledgers('C6', 84), [12, 14]);
+  assert.deepEqual(ledgers('C2', 36), [-12, -14]);
+  assert.deepEqual(ledgers('E2', 40), [-12]);
+  assert.deepEqual(ledgers('D3', 50), []);
+  assert.deepEqual(ledgers('G4', 67), []);
+});
+
+test('seconds put their noteheads on alternate sides', () => {
+  const l = layoutChord([s('C4', 60), s('D4', 62), s('E4', 64), s('G4', 67)]);
+  assert.deepEqual(l.treble.map((p) => p.side), [0, 1, 0, 0]);
+});
+
+test('accidentals take columns so they never collide', () => {
+  const close = layoutChord([s('Eb4', 63), s('Bb4', 70)]).treble;
+  assert.deepEqual(close.map((p) => p.accColumn), [1, 0], 'a fifth apart: the top note’s sign is nearest');
+  const wide = layoutChord([s('Db4', 61), s('Bb4', 70)]).treble;
+  assert.deepEqual(wide.map((p) => p.accColumn), [0, 0], 'a sixth or more apart: they share a column');
+  const plain = layoutChord([s('C4', 60), s('F#4', 66)]).treble;
+  assert.deepEqual(plain.map((p) => p.accColumn), [null, 0]);
+});
+
+test('a line keeps its order, one column per note', () => {
+  const notes = [['D4', 62], ['E4', 64], ['F4', 65], ['G4', 67], ['A4', 69], ['B4', 71], ['C5', 72]].map(([t, m]) => s(t, m));
+  const line = layoutLine(notes);
+  assert.deepEqual(line.map((p) => p.column), [0, 1, 2, 3, 4, 5, 6]);
+  assert.ok(line.every((p) => p.staff === 'treble'));
+  assert.deepEqual(line.map((p) => p.step), [1, 2, 3, 4, 5, 6, 7]);
+  assert.ok(line.every((p) => p.side === 0 && (p.accColumn === null || p.accColumn === 0)));
+});
