@@ -1,6 +1,6 @@
 # Progress bookmark
 
-Last updated: 2026-12-04 (after #26 and a tidy-up: README brought up to date, old working files cleared; nothing open).
+Last updated: 2026-12-10 (notation build finished and reviewed in PR #29; waiting for David's merge).
 stands, so any future session (or person) can pick up from here.
 
 ## Live
@@ -122,6 +122,21 @@ stands, so any future session (or person) can pick up from here.
   Gravity tones play over a tonic drone.
 
 ## Next step
+
+0. **Grand-staff notation + jazz chord names: built and reviewed**, in
+   draft PR [#29](https://github.com/davidpetry-cloud/Lydian-Chromatic-Explorer-/pull/29).
+   All 380 tests pass; review fixes are in. Waiting for David to say "merge it".
+   - Rulings for David: half-diminished shown C–7(♭5) (ø7 noted); minor-major
+     C–Δ7; Bravura renamed "LCE Notation"; labels speak names in words;
+     ranks recount on a drone change; **scale lines show the treble staff
+     alone** when no note needs the bass clef (the spec said grand staff).
+   - Deferred minors: source forms like "C–7♭5" and "CΔ7♯11" aren't typeable
+     (normalise ♭/♯ in `asShown`), and the sources doc wrongly says C–(Δ7)
+     is; the 32 px glyph size is a literal; the 320 px test uses only the
+     easy pair.
+   - Next design: the Practice layout (vertical voicings and horizontal
+     scale lines as two halves, near the keyboard; scale lines currently
+     sit under their cards, not inside).
 
 1. **GitHub About section (David to paste):** settings writes are blocked
    from Claude's session. Description: "Pick a chord, find its Lydian tonic,

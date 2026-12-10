@@ -16,6 +16,15 @@ licence text for each family is in `public/fonts/`.
 | DM Mono | The DM Mono Project Authors | `public/fonts/OFL-dm-mono.txt` |
 | Cormorant Garamond | The Cormorant Project Authors | `public/fonts/OFL-cormorant-garamond.txt` |
 
+## Notation font: SIL Open Font License 1.1
+
+`public/fonts/lce-notation.woff2` is a subset of **Bravura** (Steinberg
+Media Technologies GmbH), holding only the clefs, whole notehead and
+accidentals the staff uses. "Bravura" is a Reserved Font Name, so the
+subset is renamed "LCE Notation". Licence: `public/fonts/OFL-bravura.txt`.
+SHA-256 of the shipped subset: `93dc9226fe93a7c995bb768944647307b4b2b1c3fbd2e61701e08464f1a62da2`.
+https://github.com/steinbergmedia/bravura
+
 ## Piano recordings: Creative Commons Attribution 3.0
 
 `public/audio/piano/*.mp3` are from the **Salamander Grand Piano V3** by

@@ -57,7 +57,7 @@ test('Chord loop plays the picked voicing (Close by default) and remembers the p
   await playing(page);
   let p = await loopNow(page);
   assert.deepEqual(p.notes, [36, 59, 60, 64, 67], 'the bass, then the Close voicing');
-  assert.match(p.label, /Cmaj7 chord loop, Close, \d+ bpm/);
+  assert.match(p.label, /CΔ7 chord loop, Close, \d+ bpm/);
   await page.selectOption('#loop-voicing', 'drop2');
   await page.waitForFunction(() => /Drop 2/.test(document.getElementById('now-playing').textContent));
   p = await loopNow(page);
@@ -272,6 +272,19 @@ test('the app works when storage is blocked', async () => {
   await page.close();
 });
 
+test('Show notation works when storage is blocked', async () => {
+  const { page, problems } = await open('/', {
+    init: () => { Object.defineProperty(window, 'localStorage', { get() { throw new Error('blocked'); } }); },
+  });
+  await page.click('#show-notation');
+  assert.equal(await page.getAttribute('#show-notation', 'aria-pressed'), 'true');
+  assert.ok(await page.locator('#voicings svg.staff').count() > 0, 'staves drawn without storage');
+  await page.click('#show-notation');
+  assert.equal(await page.locator('#voicings svg.staff').count(), 0, 'and hidden again');
+  assert.deepEqual(problems, []);
+  await page.close();
+});
+
 test('a corrupt saved chord falls back to Cmaj7', async () => {
   const { page } = await open('/', { init: () => { try { localStorage.setItem('lce.chord', '"zzz"'); } catch {} } });
   assert.equal(await page.inputValue('#chord-text'), 'Cmaj7');
@@ -413,7 +426,7 @@ test('a sus chord is heard from the drone note when it is one of its Lydian toni
   await page.selectOption('#drone-other', 'Bb');
   await page.waitForFunction(() => /B♭ Lydian/.test(document.getElementById('parent-name').textContent));
   assert.match(await page.textContent('#voicings-heard'), /B♭/);
-  await page.selectOption('#drone-other', 'D');
+  await page.selectOption('#drone-other', 'G');
   await page.waitForFunction(() => /^F Lydian/.test(document.getElementById('parent-name').textContent));
   await page.close();
 });
@@ -480,7 +493,7 @@ test('Hear from is announced even while another view is playing', async () => {
     app.transport.play({ kind: 'drone', owner: 'gravity', steps: [[60]], durations: [4], loop: true, bpm: 80, label: 'Gravity test' });
   });
   await page.locator('#sus-tonics button', { hasText: 'B♭' }).click();
-  await page.waitForFunction(() => /Csus4: Lydian tonic B♭/.test(document.getElementById('live').textContent), null, { timeout: 3000 });
+  await page.waitForFunction(() => /C sus 4: Lydian tonic B flat/.test(document.getElementById('live').textContent), null, { timeout: 3000 });
   await page.evaluate(async () => (await import('/js/main.js')).app.transport.stop('user'));
   await page.close();
 });
@@ -518,7 +531,7 @@ test('the chord table lists verified chords and the book citation is there', asy
   assert.ok(await page.locator('#chord-table tbody tr').count() >= 12);
   const sharp9 = page.locator('#chord-table tbody tr', { hasText: '7♯9' });
   assert.match(await sharp9.textContent(), /Auxiliary Diminished.*Lydian Diminished/s);
-  assert.match(await page.textContent('#chord-table'), /Cm7b5\s*G♭ \(a tritone above the root\)/);
+  assert.match(await page.textContent('#chord-table'), /C–7\(♭5\)\s*G♭ \(a tritone above the root\)/);
   assert.equal(await page.locator('#pending-list li').count(), 0);
   assert.equal(await page.isHidden('#h-pending'), true, 'nothing waits for sources, so the heading is hidden');
   const sus4 = page.locator('#chord-table tbody tr', { hasText: 'Csus4' });
@@ -526,7 +539,7 @@ test('the chord table lists verified chords and the book citation is there', asy
   assert.match(await sus4.textContent(), /Lydian \(no single tonic\)/);
   await page.fill('#ref-search', 'suspended');
   assert.equal(await page.locator('#chord-table tbody tr:not([hidden])').count(), 4);
-  assert.match(await page.textContent('#chord-table'), /Dm7|Cm7/);
+  assert.match(await page.textContent('#chord-table'), /D–7|C–7/);
   assert.match(await page.textContent('#sources-list'), /Concept Publishing, 2001/);
   await page.close();
 });
@@ -773,9 +786,163 @@ const now = (page) => page.evaluate(async () => {
 });
 const row = (page, name) => page.locator('#voicings li', { has: page.locator('.voicing-name', { hasText: new RegExp(`^${name}$`) }) });
 
+test('chord names are shown in jazz style, and read aloud in words', async () => {
+  const { page, problems } = await open();
+  await enterChord(page, 'Dm7');
+  assert.equal(await page.textContent('#h-voicings'), 'Voicings of D–7');
+  assert.match(await page.textContent('#chord-name'), /for D–7 /);
+  assert.match(await page.textContent('#live'), /D minor 7: Lydian tonic F,/);
+  assert.deepEqual(problems, []);
+  await page.close();
+});
+
+// Grand-staff notation (docs/superpowers/specs/2026-12-09-notation-and-chord-symbols-design.md).
+async function notationOn(page) {
+  await page.click('#show-notation');
+  await page.waitForFunction(() => document.querySelector('#voicings svg.staff'));
+  await page.evaluate(() => document.fonts.ready);
+}
+
+test('notation is off by default, turns on from its switch, and is remembered', async () => {
+  const { page, problems } = await open();
+  assert.equal(await page.getAttribute('#show-notation', 'aria-pressed'), 'false');
+  assert.equal(await page.locator('#voicings svg.staff').count(), 0);
+  await notationOn(page);
+  assert.equal(await page.getAttribute('#show-notation', 'aria-pressed'), 'true');
+  const playable = await page.locator('#voicings li:has(button.voicing-play)').count();
+  assert.equal(await page.locator('#voicings li svg.staff[role="img"]').count(), playable);
+  await page.reload();
+  await page.waitForFunction(() => document.querySelector('#voicings svg.staff'));
+  assert.equal(await page.getAttribute('#show-notation', 'aria-pressed'), 'true');
+  assert.deepEqual(problems, []);
+  await page.close();
+});
+
+test('a voicing’s staff names its notes, staff by staff, with their ranks', async () => {
+  const { page, problems } = await open();
+  await enterChord(page, 'Dm7');
+  await notationOn(page);
+  const staff = row(page, 'Drop 2').locator('svg.staff');
+  const label = await staff.getAttribute('aria-label');
+  assert.match(label, /^Bass staff: D2 rank \d+/);
+  assert.match(label, /Treble staff: .*rank \d+/);
+  const notes = (await row(page, 'Drop 2').locator('.voicing-notes').textContent()).split(' over ')[0].split(' ').length;
+  assert.equal(await staff.locator('.staff-rank').count(), notes + 1, 'one rank per voicing note, plus the bass');
+  assert.equal(await staff.locator('.staff-symbol').textContent(), 'D–7');
+  assert.deepEqual(problems, []);
+  await page.close();
+});
+
+test('a slash chord keeps its bass on the bass staff', async () => {
+  const { page, problems } = await open();
+  await enterChord(page, 'Dm7/G');
+  await notationOn(page);
+  assert.match(await row(page, 'Close').locator('svg.staff').getAttribute('aria-label'), /^Bass staff: G2 rank/);
+  assert.deepEqual(problems, []);
+  await page.close();
+});
+
+test('scale cards show the mode as a line, with ranks and the chord tones ringed', async () => {
+  const { page, problems } = await open();
+  await enterChord(page, 'Dm7');
+  await notationOn(page);
+  const first = page.locator('#ladder li').first();
+  assert.equal(await first.locator('button svg').count(), 0, 'the line sits beside the card’s button, not inside it');
+  const line = first.locator('svg.staff-line-view');
+  const label = await line.getAttribute('aria-label');
+  assert.match(label, /^D3|^D4/, 'the line starts on the chord root');
+  assert.equal((label.match(/rank \d+/g) || []).length, 7);
+  assert.equal(await line.locator('.staff-ring').count(), 4, 'D F A C are ringed');
+  assert.match(label, /chord tone/);
+  assert.deepEqual(problems, []);
+  await page.close();
+});
+
+test('a scale line in the treble clef draws the treble staff alone, ranks close under it', async () => {
+  const { page, problems } = await open();
+  await enterChord(page, 'Dm7');
+  await notationOn(page);
+  const line = page.locator('#ladder li').first().locator('svg.staff-line-view');
+  assert.equal(await line.locator('.staff-lines line:not(.staff-brace)').count(), 5, 'five lines: no empty bass staff');
+  assert.equal(await line.locator('.staff-clef').count(), 1, 'one clef');
+  const gap = await line.evaluate((svg) => {
+    const heads = [...svg.querySelectorAll('.staff-glyph:not(.staff-clef)')].map((t) => t.getBoundingClientRect().bottom);
+    const rank = svg.querySelector('.staff-rank').getBoundingClientRect().top;
+    return rank - Math.max(...heads);
+  });
+  assert.ok(gap < 30, `ranks sit within 30 px of the lowest note (gap ${gap})`);
+  assert.deepEqual(problems, []);
+  await page.close();
+});
+
+test('staves draw at their own size, with ranks at least 12 px, and never stretch to fill a wide column', async () => {
+  const { page, problems } = await open();
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await enterChord(page, 'Dm7');
+  await notationOn(page);
+  const sizes = await page.evaluate(() => [...document.querySelectorAll('svg.staff, svg.staff-line-view')].map((svg) => {
+    const vb = svg.viewBox.baseVal;
+    const rank = svg.querySelector('.staff-rank');
+    return { scale: svg.getBoundingClientRect().width / vb.width, rankPx: rank.getBoundingClientRect().height };
+  }));
+  assert.ok(sizes.length > 8);
+  for (const s of sizes) {
+    assert.ok(s.scale <= 1.01, `drawn at its own size, not stretched (scale ${s.scale.toFixed(2)})`);
+    assert.ok(s.rankPx >= 11.5, `ranks readable (${s.rankPx.toFixed(1)} px)`);
+  }
+  assert.deepEqual(problems, []);
+  await page.close();
+});
+
+test('changing the drone note recounts the scale cards’ ranks', async () => {
+  const { page, problems } = await open();
+  await enterChord(page, 'Dm7');
+  await notationOn(page);
+  const label = () => page.locator('#ladder li').first().locator('svg.staff-line-view').getAttribute('aria-label');
+  const before = await label();
+  await page.selectOption('#drone-on', 'other');
+  await page.selectOption('#drone-other', 'G');
+  await page.waitForFunction((b) => document.querySelector('#ladder li svg.staff-line-view')?.getAttribute('aria-label') !== b, before);
+  assert.match(before, /^D4 rank 1,/, 'heard from the bass D, the root is home');
+  assert.match(await label(), /^D4 rank 2,/, 'heard from G, D is the fifth: rank 2');
+  assert.deepEqual(problems, []);
+  await page.close();
+});
+
+test('a lead row with notation fits a 320 px screen', async () => {
+  const { page, problems } = await open();
+  await page.setViewportSize({ width: 320, height: 800 });
+  await notationOn(page);
+  await page.fill('#next-chord', 'G7');
+  await page.press('#next-chord', 'Enter');
+  await page.waitForFunction(() => document.querySelector('#leads svg.staff'));
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= 320), 'no sideways scroll');
+  const fits = await page.evaluate(() => [...document.querySelectorAll('#leads svg.staff, #voicings svg.staff, #ladder svg.staff-line-view')]
+    .every((svg) => svg.getBoundingClientRect().width <= svg.parentElement.getBoundingClientRect().width + 0.5));
+  assert.ok(fits, 'every staff fits its row');
+  assert.match(await page.locator('#leads svg.staff').first().getAttribute('aria-label'), /^From C major 7: Bass staff.*To G 7: Bass staff/);
+  assert.deepEqual(problems, []);
+  await page.close();
+});
+
+test('turning notation on keeps the sound playing and the focus on the switch', async () => {
+  const { page, problems } = await open();
+  await page.selectOption('#stop-after', '0');
+  await row(page, 'Close').locator('button').click();
+  await playing(page);
+  await page.focus('#show-notation');
+  await page.keyboard.press('Enter');
+  await page.waitForFunction(() => document.querySelector('#voicings svg.staff'));
+  assert.ok(await page.evaluate(async () => (await import('/js/main.js')).app.transport.isPlaying()));
+  assert.equal(await page.evaluate(() => document.activeElement.id), 'show-notation');
+  await page.click('#stop');
+  assert.deepEqual(problems, []);
+  await page.close();
+});
+
 test('Voicings card: each sourced voicing of the chord, its notes, and the centre it is heard from', async () => {
   const { page, problems } = await open();
-  assert.equal(await page.textContent('#h-voicings'), 'Voicings of Cmaj7');
+  assert.equal(await page.textContent('#h-voicings'), 'Voicings of CΔ7');
   assert.equal(await page.locator('#voicings li').count(), 9);
   assert.match(await row(page, 'Close').textContent(), /B C E G over C/);
   assert.match(await row(page, 'Spread').textContent(), /C B E A D over C/);
@@ -792,14 +959,14 @@ test('a voicing plays and stops from the same button; another switches to it', a
   const drop2 = row(page, 'Drop 2').locator('button');
   await drop2.click();
   await playing(page);
-  assert.deepEqual(await now(page), { kind: 'voicing', voicingId: 'drop2', voicingIds: undefined, label: 'Drop 2 of Cmaj7' });
+  assert.deepEqual(await now(page), { kind: 'voicing', voicingId: 'drop2', voicingIds: undefined, label: 'Drop 2 of CΔ7' });
   assert.equal(await drop2.getAttribute('aria-pressed'), 'true');
   // A toggle keeps its name; its state is aria-pressed (and the row's aria-current).
   assert.equal(await drop2.getAttribute('aria-label'), 'Play drop 2');
   assert.match(await drop2.textContent(), /Play/);
   assert.equal(await row(page, 'Drop 2').getAttribute('aria-current'), 'true');
   await row(page, 'Close').locator('button').click();
-  await page.waitForFunction(() => /Close of Cmaj7/.test(document.getElementById('now-playing').textContent));
+  await page.waitForFunction(() => /Close of CΔ7/.test(document.getElementById('now-playing').textContent));
   assert.equal(await drop2.getAttribute('aria-pressed'), 'false');
   assert.equal(await row(page, 'Close').locator('button').getAttribute('aria-pressed'), 'true');
   await row(page, 'Close').locator('button').click();
@@ -824,7 +991,7 @@ test('if the playing voicing does not fit the new chord, Close plays and the cho
   await playing(page);
   await enterChord(page, 'C6');
   await page.waitForFunction(() => /Close of C6/.test(document.getElementById('now-playing').textContent));
-  await page.waitForFunction(() => /C6: Lydian tonic/.test(document.getElementById('live').textContent));
+  await page.waitForFunction(() => /C 6: Lydian tonic/.test(document.getElementById('live').textContent));
   await page.click('#stop');
   await page.close();
 });
@@ -955,7 +1122,7 @@ test('a MIDI chord change keeps focus without scrolling the page', async () => {
     const { parseChord } = await import('/js/theory/chords.js');
     app.practice.setChord(parseChord('Dm7'), 'midi');
   });
-  await page.waitForFunction(() => document.getElementById('h-voicings').textContent === 'Voicings of Dm7');
+  await page.waitForFunction(() => document.getElementById('h-voicings').textContent === 'Voicings of D–7');
   // Content above may change height (the browser's scroll anchoring keeps the view steady);
   // what mustn't happen is the page being pulled up to the focused button.
   const after = await page.evaluate(() => window.scrollY);
@@ -978,12 +1145,12 @@ test('a chord change keeps focus on the same voicing’s button', async () => {
   const { page } = await open();
   await row(page, 'Drop 2').locator('button').focus();
   await page.evaluate(() => { const t = document.getElementById('chord-text'); t.value = 'Dm7'; t.dispatchEvent(new Event('input')); });
-  await page.waitForFunction(() => document.getElementById('h-voicings').textContent === 'Voicings of Dm7');
+  await page.waitForFunction(() => document.getElementById('h-voicings').textContent === 'Voicings of D–7');
   assert.equal(await page.evaluate(() => document.activeElement?.getAttribute('aria-label')), 'Play drop 2');
   await nextChord(page, 'G7');
   await lead(page, 'Same shape').locator('button').focus();
   await page.evaluate(() => { const t = document.getElementById('chord-text'); t.value = 'Em7'; t.dispatchEvent(new Event('input')); });
-  await page.waitForFunction(() => document.getElementById('h-voicings').textContent === 'Voicings of Em7');
+  await page.waitForFunction(() => document.getElementById('h-voicings').textContent === 'Voicings of E–7');
   assert.equal(await page.evaluate(() => document.activeElement?.getAttribute('aria-label')), 'Play same shape lead');
   await page.close();
 });
@@ -1391,7 +1558,7 @@ test('Learn: six sections, each example plays and shows where it is', async () =
   assert.equal(await page.locator('#view-learn h2').count(), 6);
   const section = page.locator('#learn-horizontal');
   await section.locator('.learn-play').click();
-  await page.waitForFunction(() => /Dm7/.test(document.querySelector('#learn-horizontal .learn-now').textContent));
+  await page.waitForFunction(() => /D–7/.test(document.querySelector('#learn-horizontal .learn-now').textContent));
   await page.waitForFunction(() => document.querySelectorAll('#learn-horizontal [aria-current="true"]').length === 1);
   await section.locator('.learn-stop').click();
   await page.waitForFunction(() => document.getElementById('live').textContent === 'Stopped');
@@ -1405,7 +1572,7 @@ test('Learn: an example replaces whatever Practice was playing', async () => {
   await page.click('#play-scale');
   await page.click('#tab-learn');
   await page.locator('#learn-vertical .learn-play').click();
-  await page.waitForFunction(() => /Cm7/.test(document.querySelector('#learn-vertical .learn-now').textContent));
+  await page.waitForFunction(() => /C–7/.test(document.querySelector('#learn-vertical .learn-now').textContent));
   await page.click('#tab-practice');
   assert.equal(await page.getAttribute('#play-scale', 'aria-pressed'), 'false');
   await page.click('#stop');
@@ -1488,7 +1655,7 @@ test('MIDI: hold a chord on the keyboard and it becomes the chord', async () => 
   await page.evaluate(() => window.__midi.play([62, 65, 69, 72]));
   await page.waitForFunction(() => document.getElementById('chord-text').value === 'Dm7');
   assert.match(await page.textContent('#tonic'), /F/);
-  assert.match(await page.textContent('#midi-heard'), /Dm7/);
+  assert.match(await page.textContent('#midi-heard'), /D–7/);
   await page.evaluate(() => window.__midi.release());
   await page.waitForTimeout(300);
   assert.equal(await page.inputValue('#chord-text'), 'Dm7');
@@ -1526,7 +1693,7 @@ test('MIDI: one clear announcement per chord, and the heard line is not a second
   await page.click('#play-scale');
   await playing(page);
   await page.evaluate(() => window.__midi.play([55, 59, 62, 65]));
-  await page.waitForFunction(() => /G7: Lydian tonic F/.test(document.getElementById('live').textContent));
+  await page.waitForFunction(() => /G 7: Lydian tonic F/.test(document.getElementById('live').textContent));
   assert.match(await page.textContent('#live'), /Playing F Lydian/);
   await page.evaluate(() => window.__midi.play([60, 62, 64, 65]));
   await page.waitForFunction(() => /isn't a chord I know yet/.test(document.getElementById('live').textContent));

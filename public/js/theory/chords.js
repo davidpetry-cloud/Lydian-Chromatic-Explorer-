@@ -6,7 +6,7 @@
 // Where Russell's Chart A lists a chord in more than one scale, the app uses
 // the most ingoing one (nearest plain Lydian), as it does for dominant 7,
 // and says so in `note`; the other homes still appear in the scale ladder.
-import { parseNote, transpose, pc, noteName } from './notes.js';
+import { parseNote, transpose, pc, noteName, spokenName } from './notes.js';
 import { scaleNotes } from './scales.js';
 import { rankScales } from './gravity.js';
 import { lydianTonicsFor } from './sus.js';
@@ -85,11 +85,50 @@ const ROWS = [
     `${NO_SINGLE_PARENT} Neither source names 7sus2: it is their sus2 (a 2nd in place of the 3rd) on a dominant 7th.`, SUS),
 ];
 
-export const QUALITIES = Object.freeze(Object.fromEntries(ROWS.map((r) => [r.id, r])));
+// How each chord type is shown and spoken: the jazz-symbol style David
+// chose, where two sources agree (docs/theory-sources.md, "Chord symbols").
+// [display, spoken, note where sources differ]
+const DELTA = 'Some books write MA7 instead of Δ: sources differ on the triangle.';
+const NAMES = {
+  maj: ['', 'major'], maj7: ['Δ7', 'major 7', DELTA], maj9: ['Δ9', 'major 9', DELTA], maj13: ['Δ13', 'major 13', DELTA],
+  maj7s11: ['Δ7(♯11)', 'major 7, sharp 11', DELTA], maj7s5: ['Δ7(♯5)', 'major 7, sharp 5', DELTA],
+  m: ['–', 'minor'], m6: ['–6', 'minor 6'], m7: ['–7', 'minor 7'], m9: ['–9', 'minor 9'], m11: ['–11', 'minor 11'], m13: ['–13', 'minor 13'],
+  mmaj7: ['–Δ7', 'minor, major 7'], m7b5: ['–7(♭5)', 'half-diminished 7', 'Also written ø7: sources differ on the slashed circle.'],
+  dim: ['°', 'diminished'], dim7: ['°7', 'diminished 7'], aug: ['+', 'augmented'], '7s5': ['+7', 'augmented 7'],
+  '7b9': ['7(♭9)', '7, flat 9'], '7s9': ['7(♯9)', '7, sharp 9'], '7s11': ['7(♯11)', '7, sharp 11'],
+  6: ['6', '6'], 69: ['6/9', '6 9'], 7: ['7', '7'], 9: ['9', '9'], 13: ['13', '13'], add9: ['add9', 'add 9'], '7alt': ['7alt', '7 altered'],
+  sus4: ['sus4', 'sus 4'], sus2: ['sus2', 'sus 2'], '7sus4': ['7sus4', '7 sus 4'], '7sus2': ['7sus2', '7 sus 2'],
+  lyd: ['lyd', 'Lydian'], lyd7: ['lyd7', 'Lydian 7'], lydmaj7: ['lydΔ7', 'Lydian major 7'],
+};
+const named = (r) => {
+  const [display, spoken, symbolNote = null] = NAMES[r.id] ?? [r.aliases[0], r.label];
+  const aliases = r.aliases.includes(display) ? r.aliases : [...r.aliases, display];
+  return Object.freeze({ ...r, aliases: Object.freeze(aliases), display, spoken, symbolNote });
+};
+
+export const QUALITIES = Object.freeze(Object.fromEntries(ROWS.map((r) => [r.id, named(r)])));
 
 export const SUPPORTED_QUALITIES = Object.freeze(ROWS.filter((r) => r.status === 'verified').map((r) => r.id));
 
-const ALIAS_TO_ID = new Map(ROWS.flatMap((r) => r.aliases.map((a) => [a, r.id])));
+const ALIAS_TO_ID = new Map(Object.values(QUALITIES).flatMap((r) => r.aliases.map((a) => [a, r.id])));
+// A name as the app shows it, typed with a minus sign or ASCII accidentals:
+// C−7, C–7, C7(#9) all read like the shown C–7 and C7(♯9).
+const asShown = (text) => text.replace(/−/g, '–').replace(/^-/, '–').replace(/#(?=\d)/g, '♯').replace(/b(?=\d)/g, '♭');
+const qualityId = (text) => ALIAS_TO_ID.get(text) ?? ALIAS_TO_ID.get(asShown(text));
+
+const hasBass = (c) => Boolean(c.bass) && (c.bass.letter !== c.root.letter || c.bass.acc !== c.root.acc);
+
+/** The chord as the app shows it, in jazz style: "D–7/G". */
+export function chordName(chord) {
+  const slash = hasBass(chord) ? `/${noteName(chord.bass)}` : '';
+  return noteName(chord.root) + QUALITIES[chord.quality].display + slash;
+}
+
+/** The chord for screen readers, which read Δ, – and ° unreliably: "D minor 7, over G". */
+export function spokenChord(chord) {
+  const slash = hasBass(chord) ? `, over ${spokenName(chord.bass)}` : '';
+  return `${spokenName(chord.root)} ${QUALITIES[chord.quality].spoken}${slash}`;
+}
 const ROOT_RE = /^([A-Za-z])([#♯x𝄪b♭𝄫]*)(.*)$/u;
 
 export function chordNotes(chord) {
@@ -161,13 +200,13 @@ export function parseChord(text, { allowPending = false } = {}) {
   // type first, because 6/9 has a slash of its own.
   let qualityText = rest;
   let bass = root;
-  if (!ALIAS_TO_ID.has(rest) && rest.includes('/')) {
+  if (!qualityId(rest) && rest.includes('/')) {
     const at = rest.lastIndexOf('/');
     qualityText = rest.slice(0, at);
     bass = parseNote(rest.slice(at + 1));
     if (!bass) return { error: `I don't know “${rest.slice(at + 1)}” as a bass note. Try A to G, with # or b.` };
   }
-  const id = ALIAS_TO_ID.get(qualityText);
+  const id = qualityId(qualityText);
   const quality = id && QUALITIES[id];
   if (!quality || !(quality.tonicDegree || quality.noSingleParent) || (quality.status !== 'verified' && !allowPending)) {
     return { error: `“${input}” isn't a chord I know yet. See Reference for the list.` };

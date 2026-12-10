@@ -1,4 +1,6 @@
-/* Self-hosted web fonts: DM Mono, Cormorant Garamond, Outfit.
+/* Self-hosted web fonts: DM Mono, Cormorant Garamond, Outfit, and LCE Notation
+   (a subset of Steinberg's Bravura music font, renamed as its OFL requires;
+   licence: OFL-bravura.txt).
    From Google Fonts, latin and latin-ext subsets only. Serving them from this
    site means visitors' browsers make no request to Google. Licences: OFL-*.txt
    in this folder (SIL Open Font License 1.1). A browser only downloads the
@@ -255,4 +257,13 @@
   font-display: swap;
   src: url(./outfit-300-700-latin.woff2) format('woff2');
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* Music notation: clefs, whole note, accidentals (SMuFL code points). */
+@font-face {
+  font-family: 'LCE Notation';
+  font-style: normal;
+  font-weight: 400;
+  font-display: block;
+  src: url(./lce-notation.woff2) format('woff2');
+  unicode-range: U+E050, U+E062, U+E0A2, U+E260-E264;
 }

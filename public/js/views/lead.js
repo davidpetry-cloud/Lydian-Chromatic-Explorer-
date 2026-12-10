@@ -4,11 +4,13 @@
 // tonal gravity; the words describe, never prescribe. Play toggles a loop of
 // the two chords, a bar each, with the drone following each chord.
 import { noteName, pc } from '../theory/notes.js';
-import { chordNotes, lydianAnalysis, parseChord } from '../theory/chords.js';
+import { chordName, parseChord } from '../theory/chords.js';
+import { spellerFor } from '../theory/spelling.js';
+import { drawStaff, staffChord } from './staff-view.js';
+import { notationOn } from './notation-state.js';
 import { WAYS, smoothInto, planeInto, compareVoices, describeMoves } from '../theory/voiceleading.js';
 
 const $ = (id) => document.getElementById(id);
-const SHARPS = ['C', 'C♯', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'];
 const make = (tag, cls, text) => {
   const el = document.createElement(tag);
   if (cls) el.className = cls;
@@ -17,10 +19,7 @@ const make = (tag, cls, text) => {
 };
 
 // Spell a MIDI note as this chord (or its parent scale) spells it.
-function speller(chord, centre) {
-  const known = [...chordNotes(chord), ...lydianAnalysis(chord, { centre }).parentNotes];
-  return (m) => { const n = known.find((x) => pc(x) === ((m % 12) + 12) % 12); return n ? noteName(n) : SHARPS[((m % 12) + 12) % 12]; };
-}
+const speller = (chord, centre) => { const spell = spellerFor(chord, centre); return (m) => noteName(spell(m)); };
 
 export function mountLead({ app, getChord, getVoicings, getCentreFor, stepDroneFor, getBpm, start, sourceRefs }) {
   let next = null;
@@ -53,7 +52,7 @@ export function mountLead({ app, getChord, getVoicings, getCentreFor, stepDroneF
     const centreB = getCentreFor(next);
     const spellA = speller(chord, centreA);
     const spellB = speller(next, centreB);
-    $('lead-centres').textContent = `${chord.symbol} is heard from ${noteName(centreA)}, and ${next.symbol} from ${noteName(centreB)}: each chord from its own drone note.`;
+    $('lead-centres').textContent = `${chordName(chord)} is heard from ${noteName(centreA)}, and ${chordName(next)} from ${noteName(centreB)}: each chord from its own drone note.`;
     for (const way of WAYS) {
       const li = make('li', 'voicing lead-row');
       li.dataset.way = way.id;
@@ -90,6 +89,12 @@ export function mountLead({ app, getChord, getVoicings, getCentreFor, stepDroneF
         make('p', 'lead-steps', d.steps),
         make('p', 'voicing-reading', d.summary),
       );
+      if (notationOn()) {
+        li.append(drawStaff({ chords: [
+          staffChord(chord, centreA, from.midis, spellerFor(chord, centreA)),
+          staffChord(next, centreB, to, spellerFor(next, centreB)),
+        ] }));
+      }
       if (note) li.append(make('p', 'hint', note));
       li.append(make('p', 'voicing-desc hint', `${way.description} Sources: ${sourceRefs(way.sources)}`));
       $('leads').append(li);
@@ -108,7 +113,7 @@ export function mountLead({ app, getChord, getVoicings, getCentreFor, stepDroneF
       kind: 'lead', way: wayId, voicingId: r.from.id,
       steps: [[36 + pc(chord.bass), ...r.from.midis], [36 + pc(next.bass), ...r.to]],
       durations: [4, 4], loop: true, bpm: getBpm(),
-      label: `${r.from.name} of ${chord.symbol} → ${next.symbol}, ${WAYS.find((w) => w.id === wayId).name.toLowerCase()}`,
+      label: `${r.from.name} of ${chordName(chord)} → ${chordName(next)}, ${WAYS.find((w) => w.id === wayId).name.toLowerCase()}`,
       ...(drones[0] ? { stepDrones: drones, droneSound: app.droneSound } : {}),
     };
   }

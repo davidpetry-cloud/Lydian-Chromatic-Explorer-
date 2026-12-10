@@ -3,14 +3,16 @@
 // note (the player's centre), and a Play/Stop toggle. Playing a voicing
 // strikes it each bar until pressed again (or until "Stop after").
 import { noteName, pc } from '../theory/notes.js';
-import { chordNotes, lydianAnalysis } from '../theory/chords.js';
+import { chordNotes, chordName, lydianAnalysis } from '../theory/chords.js';
 import { VOICINGS, voicingsFor } from '../theory/voicings.js';
 import { gravityReading } from '../theory/reading.js';
 import { SOURCES } from '../data/sources.js';
 import { mountLead } from './lead.js';
+import { spellerFor } from '../theory/spelling.js';
+import { drawStaff, staffChord } from './staff-view.js';
+import { notationOn } from './notation-state.js';
 
 const $ = (id) => document.getElementById(id);
-const SHARPS = ['C', 'C♯', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'];
 
 const make = (tag, cls, text) => {
   const el = document.createElement(tag);
@@ -18,6 +20,8 @@ const make = (tag, cls, text) => {
   if (text != null) el.textContent = text;
   return el;
 };
+
+const staffFor = (chord, centre, midis, speller) => drawStaff({ chords: [staffChord(chord, centre, midis, speller)] });
 
 export function mountVoicings({ app, getChord, getCentre, start, droneFor, getBpm, getCentreFor, stepDroneFor }) {
   let list = [];
@@ -31,12 +35,10 @@ export function mountVoicings({ app, getChord, getCentre, start, droneFor, getBp
     const centre = getCentre();
     const parentNotes = lydianAnalysis(chord, { centre }).parentNotes;
     const tones = chordNotes(chord);
-    const spell = (m) => {
-      const known = [...tones, ...parentNotes].find((n) => pc(n) === m % 12);
-      return known ? noteName(known) : SHARPS[m % 12];
-    };
+    const speller = spellerFor(chord, centre);
+    const spell = (m) => noteName(speller(m));
     list = voicingsFor(chord, { centre });
-    $('h-voicings').textContent = `Voicings of ${chord.symbol}`;
+    $('h-voicings').textContent = `Voicings of ${chordName(chord)}`;
     const colour = gravityReading([pc(centre) + 60], centre, parentNotes, tones).colour;
     $('voicings-heard').textContent = `Ranks are counted from your drone note, ${noteName(centre)}${colour ? `; heard from ${noteName(centre)}, the parent scale sounds as ${colour}` : ''}. Change “Drone on” to hear the chord from another centre.`;
     // Rows are rebuilt for the new chord: keep focus on the same voicing's button.
@@ -62,8 +64,9 @@ export function mountVoicings({ app, getChord, getCentre, start, droneFor, getBp
         head,
         make('p', 'voicing-notes mono', `${v.midis.map(spell).join(' ')} over ${noteName(chord.bass)}`),
         make('p', 'voicing-reading', `ranks ${reading.ranks.join(' · ')}: ${reading.words}`),
-        make('p', 'voicing-desc hint', `${v.description} Sources: ${sourceRefs(v.sources)}`),
       );
+      if (notationOn()) li.append(staffFor(chord, centre, v.midis, speller));
+      li.append(make('p', 'voicing-desc hint', `${v.description} Sources: ${sourceRefs(v.sources)}`));
       return li;
     }));
     const pending = VOICINGS.filter((v) => v.status !== 'verified').map((v) => v.name);
@@ -79,14 +82,14 @@ export function mountVoicings({ app, getChord, getCentre, start, droneFor, getBp
   function patternFor(id) {
     const v = list.find((x) => x.id === id);
     if (!v?.midis) return null;
-    return { kind: 'voicing', voicingId: id, steps: [[bass(), ...v.midis]], durations: [4], loop: true, bpm: getBpm(), label: `${v.name} of ${getChord().symbol}`, ...droneFor() };
+    return { kind: 'voicing', voicingId: id, steps: [[bass(), ...v.midis]], durations: [4], loop: true, bpm: getBpm(), label: `${v.name} of ${chordName(getChord())}`, ...droneFor() };
   }
 
   function patternForAll() {
     const playable = list.filter((v) => v.midis);
     return {
       kind: 'voicings', voicingIds: playable.map((v) => v.id), steps: playable.map((v) => [bass(), ...v.midis]),
-      durations: playable.map(() => 4), loop: true, bpm: getBpm(), label: `Every voicing of ${getChord().symbol}`, ...droneFor(),
+      durations: playable.map(() => 4), loop: true, bpm: getBpm(), label: `Every voicing of ${chordName(getChord())}`, ...droneFor(),
     };
   }
 

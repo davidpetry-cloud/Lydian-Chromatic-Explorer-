@@ -278,3 +278,59 @@ test('Clyd7 has two homes: C Lydian ♭7 first, and F♯ Lydian when the drone p
   assert.deepEqual([noteName(lydianAnalysis(seven, { centre: parseNote('Gb') }).tonic)], ['F♯'], 'matched by pitch class');
   assert.deepEqual([noteName(lydianAnalysis(seven, { centre: parseNote('D') }).tonic)], ['C'], 'otherwise the first home');
 });
+
+// Jazz-style chord names (docs/theory-sources.md, "Chord symbols").
+const NAMES = {
+  maj: ['', 'major'], maj7: ['Δ7', 'major 7'], maj9: ['Δ9', 'major 9'], maj13: ['Δ13', 'major 13'],
+  maj7s11: ['Δ7(♯11)', 'major 7, sharp 11'], maj7s5: ['Δ7(♯5)', 'major 7, sharp 5'],
+  m: ['–', 'minor'], m6: ['–6', 'minor 6'], m7: ['–7', 'minor 7'], m9: ['–9', 'minor 9'], m11: ['–11', 'minor 11'], m13: ['–13', 'minor 13'],
+  mmaj7: ['–Δ7', 'minor, major 7'], m7b5: ['–7(♭5)', 'half-diminished 7'],
+  dim: ['°', 'diminished'], dim7: ['°7', 'diminished 7'], aug: ['+', 'augmented'], '7s5': ['+7', 'augmented 7'],
+  '7b9': ['7(♭9)', '7, flat 9'], '7s9': ['7(♯9)', '7, sharp 9'], '7s11': ['7(♯11)', '7, sharp 11'],
+  6: ['6', '6'], 69: ['6/9', '6 9'], 7: ['7', '7'], 9: ['9', '9'], 13: ['13', '13'], add9: ['add9', 'add 9'], '7alt': ['7alt', '7 altered'],
+  sus4: ['sus4', 'sus 4'], sus2: ['sus2', 'sus 2'], '7sus4': ['7sus4', '7 sus 4'], '7sus2': ['7sus2', '7 sus 2'],
+  lyd: ['lyd', 'Lydian'], lyd7: ['lyd7', 'Lydian 7'], lydmaj7: ['lydΔ7', 'Lydian major 7'],
+};
+
+test('every quality has a jazz-style display name and a spoken name', async () => {
+  const { chordName, spokenChord } = await import('../public/js/theory/chords.js');
+  assert.deepEqual(Object.keys(NAMES).sort(), [...SUPPORTED_QUALITIES].sort());
+  for (const [id, [display, spoken]] of Object.entries(NAMES)) {
+    const chord = parseChord(`C${QUALITIES[id].aliases[0]}`);
+    assert.equal(chord.quality, id);
+    assert.equal(chordName(chord), `C${display}`, id);
+    assert.equal(spokenChord(chord), `C ${spoken}`, id);
+  }
+});
+
+test('names copied from the app parse back to the same chord', async () => {
+  const { chordName } = await import('../public/js/theory/chords.js');
+  for (const id of SUPPORTED_QUALITIES) {
+    for (const root of ['C', 'F#', 'Bb']) {
+      const c = parseChord(`${root}${QUALITIES[id].aliases[0]}`);
+      const back = parseChord(chordName(c));
+      assert.equal(back.quality, id, `${chordName(c)} → ${back.error ?? back.quality}`);
+      assert.equal(pc(back.root), pc(c.root));
+    }
+  }
+  const slash = parseChord('D–7/G');
+  assert.equal(slash.quality, 'm7');
+  assert.equal(noteName(slash.bass), 'G');
+  assert.equal(chordName(slash), 'D–7/G');
+  assert.equal(parseChord('C 7 (♯9)').quality, '7s9');
+  assert.equal(parseChord('Cø7').quality, 'm7b5', 'ø still parses');
+  assert.equal(parseChord('C−7').quality, 'm7', 'a minus sign reads as minor');
+});
+
+test('the typed symbol is kept; only the shown name is standard', async () => {
+  const { chordName } = await import('../public/js/theory/chords.js');
+  const c = parseChord('Dm7');
+  assert.equal(c.symbol, 'Dm7');
+  assert.equal(chordName(c), 'D–7');
+});
+
+test('slash chords speak their bass', async () => {
+  const { spokenChord } = await import('../public/js/theory/chords.js');
+  assert.equal(spokenChord(parseChord('Dm7/G')), 'D minor 7, over G');
+  assert.equal(spokenChord(parseChord('Bbmaj7')), 'B flat major 7');
+});

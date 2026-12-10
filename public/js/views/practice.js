@@ -5,12 +5,16 @@ import { noteName, spokenName, pc, ascendingMidis, degreeLabel } from '../theory
 import { scaleById, scaleNotes } from '../theory/scales.js';
 import { modeFrom } from '../theory/modes.js';
 import { gravityRank } from '../theory/gravity.js';
-import { QUALITIES, chordNotes, lydianAnalysis } from '../theory/chords.js';
+import { QUALITIES, chordNotes, chordName, spokenChord, lydianAnalysis } from '../theory/chords.js';
 import { mountChordInput } from '../input/chord-input.js';
 import { createKeyboard } from './keyboard.js';
 import { mountVoicings } from './voicings.js';
+import { drawLine } from './staff-view.js';
+import { spellMidi } from '../theory/spelling.js';
+import { rankFrom } from '../theory/reading.js';
 import { createFlashGate } from './flash-gate.js';
 import { writePref, volumePref, dronePref, describeLimit, loopVoicingPref, holdDronePref } from '../prefs.js';
+import { notationOn, setNotation } from './notation-state.js';
 import { VOICINGS, voiceAs } from '../theory/voicings.js';
 import { resolveDrone } from '../audio/drone.js';
 import { INSTRUMENTS, DRONE_SOUNDS, BASS_FALLBACK_WORDS, droneMidis as droneMidisFor } from '../audio/instruments.js';
@@ -118,16 +122,16 @@ export function mountPractice({ app, announce, initialText }) {
     const centre = droneNote();
     const midis = voiceAs(v.id, state.chord, { centre });
     if (midis) return { midis, words: v.name };
-    return { midis: voiceAs('close', state.chord, { centre }), words: `Close (${v.name} doesn’t fit ${state.chord.symbol})` };
+    return { midis: voiceAs('close', state.chord, { centre }), words: `Close (${v.name} doesn’t fit ${chordName(state.chord)})` };
   }
   function markLoopVoicings() {
     for (const o of $('loop-voicing').options) {
       const v = LOOP_VOICINGS.find((x) => x.id === o.value);
       const fits = voiceAs(v.id, state.chord, { centre: droneNote() });
-      o.textContent = v.id === 'close' ? 'Close (default)' : fits ? v.name : `${v.name} (not for ${state.chord.symbol})`;
+      o.textContent = v.id === 'close' ? 'Close (default)' : fits ? v.name : `${v.name} (not for ${chordName(state.chord)})`;
     }
   }
-  const chordLoopLabel = (bpm) => `${state.chord.symbol} chord loop, ${loopVoicing().words}, ${bpm} bpm`;
+  const chordLoopLabel = (bpm) => `${chordName(state.chord)} chord loop, ${loopVoicing().words}, ${bpm} bpm`;
 
   function playScale() {
     const bpm = state.bpm;
@@ -177,6 +181,16 @@ export function mountPractice({ app, announce, initialText }) {
     return `From ${root}: ${names(m.notes)}${m.name ? ` · ${root} ${m.name}` : ''}`;
   }
 
+  // The horizontal view: the mode from the chord root as a line of whole
+  // notes, each rank (from the drone note) under it, the chord tones ringed.
+  function modeLine(notes, chordTones) {
+    const m = modeFrom(notes, state.chord.root);
+    if (!m) return [];
+    const centre = droneNote();
+    const spelled = ascendingMidis(m.notes, 4).slice(0, -1).map((midi) => spellMidi(midi, notes));
+    return [drawLine({ notes: spelled, ranks: spelled.map((n) => rankFrom(centre, n.midi % 12)), chordTones: new Set(chordTones.map(pc)) })];
+  }
+
   function renderLadder(chordTones) {
     ladder.replaceChildren();
     state.analysis.ladder.forEach((row, i) => {
@@ -211,6 +225,7 @@ export function mountPractice({ app, announce, initialText }) {
         if (app.transport.current()?.kind === 'scale') playScale();
       });
       li.append(btn);
+      if (notationOn()) li.append(...modeLine(row.notes, chordTones));
       ladder.append(li);
     });
   }
@@ -249,8 +264,8 @@ export function mountPractice({ app, announce, initialText }) {
     // A chord with named homes (Clyd7) lists them; a sus chord lists every Lydian tonic.
     const readings = a.homes ? [] : susReadings(chord);
     $('sus-readings').textContent = a.homes
-      ? `${chord.symbol} (${names(tones)}) has two homes.`
-      : `${chord.symbol} (${names(tones)}) has no single parent scale.${readings.length ? ` Also read as: ${readings.join(' · ')}.` : ''}`;
+      ? `${chordName(chord)} (${names(tones)}) has two homes.`
+      : `${chordName(chord)} (${names(tones)}) has no single parent scale.${readings.length ? ` Also read as: ${readings.join(' · ')}.` : ''}`;
     $('sus-tonics-label').textContent = a.homes
       ? 'Its homes. Pick one to hear the chord from it (this sets the drone):'
       : 'Lydian tonics that hold it, from ingoing to outgoing. Pick one to hear the chord from it (this sets the drone):';
@@ -282,7 +297,7 @@ export function mountPractice({ app, announce, initialText }) {
     const tones = chordNotes(chord);
     $('tonic').textContent = noteName(state.analysis.tonic);
     $('tonic-spoken').textContent = spokenName(state.analysis.tonic);
-    $('chord-name').textContent = `for ${chord.symbol} (${QUALITIES[chord.quality].label}: ${names(tones)})`;
+    $('chord-name').textContent = `for ${chordName(chord)} (${QUALITIES[chord.quality].label}: ${names(tones)})`;
     $('parent-name').textContent = `${noteName(state.analysis.tonic)} ${scaleById(state.analysis.parentScale).name}`;
     $('parent-notes').textContent = names(state.analysis.parentNotes);
     // Say so when the bass sits outside the parent scale (a pedal like D/C):
@@ -298,7 +313,7 @@ export function mountPractice({ app, announce, initialText }) {
     selectScale(state.scaleId);
     voicings.refresh();
     app.events.dispatchEvent(new CustomEvent('tonic', { detail: state.analysis.tonic }));
-    const message = `${chord.symbol}: Lydian tonic ${noteName(state.analysis.tonic)}, parent scale ${$('parent-name').textContent}.`;
+    const message = `${spokenChord(chord)}: Lydian tonic ${spokenName(state.analysis.tonic)}, parent scale ${$('parent-name').textContent}.`;
     // Only Practice's own sound restarts with the chord; while another view plays, announce now.
     if (!firstChord && ours()) { pendingChordMessage = message; restartIfPlaying(); }
     else if (!firstChord) announce(message);
@@ -353,6 +368,8 @@ export function mountPractice({ app, announce, initialText }) {
     // For a sus chord the drone picks the parent: analyse it again, which also
     // redraws the card and restarts whatever plays.
     if (state.analysis.noSingleParent) { onChord({ chord: state.chord }); return; }
+    // The scale cards' notation counts ranks from the drone note too.
+    if (notationOn()) renderLadder(chordNotes(state.chord));
     voicings.refresh();
     const kind = ours() ? app.transport.current().kind : null;
     if (kind === 'drone') playDrone();
@@ -419,6 +436,17 @@ export function mountPractice({ app, announce, initialText }) {
     stepDroneFor: (chord) => ($('hold-tonic').checked
       ? droneMidisFor(app.droneSound, pc(resolveDrone(droneChoice(), chord, lydianAnalysis(chord).tonic)))
       : null),
+  });
+
+  // "Show notation" (off until turned on, remembered): staves in Voicings,
+  // Into a next chord and the scale cards. It redraws; sound carries on.
+  const showNotation = () => $('show-notation').setAttribute('aria-pressed', String(notationOn()));
+  showNotation();
+  $('show-notation').addEventListener('click', () => {
+    setNotation(!notationOn());
+    showNotation();
+    renderLadder(chordNotes(state.chord));
+    voicings.refresh();
   });
 
   // "Hold the drone underneath" is off until the player ticks it; their choice is remembered.

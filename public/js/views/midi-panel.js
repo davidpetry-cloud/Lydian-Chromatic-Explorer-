@@ -3,6 +3,7 @@
 // chord input, exactly as if it had been typed.
 import { createMidiInput } from '../input/midi-input.js';
 import { recognizeChord } from '../input/recognize.js';
+import { chordName } from '../theory/chords.js';
 
 export function mountMidiPanel({ setChord, announce, onActivity = () => {} }) {
   const connect = document.getElementById('midi-connect');
@@ -30,7 +31,7 @@ export function mountMidiPanel({ setChord, announce, onActivity = () => {} }) {
       const result = recognizeChord(notes);
       if (!result) return; // fewer than three notes, or keys released: keep the chord
       if (result.error) { heard.textContent = result.error; announce(result.error); return; }
-      heard.textContent = `Heard ${result.heard} → ${result.chord.symbol}`;
+      heard.textContent = `Heard ${result.heard} → ${chordName(result.chord)}`;
       setChord(result.chord, 'midi'); // announced by the Practice view, once
     },
   });

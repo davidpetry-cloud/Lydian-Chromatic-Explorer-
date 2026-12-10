@@ -3,7 +3,7 @@
 // chord that's sounding marked in the list (aria-current plus a ring).
 import { LEARN } from '../data/learn.js';
 import { SOURCES } from '../data/sources.js';
-import { parseChord } from '../theory/chords.js';
+import { parseChord, chordName } from '../theory/chords.js';
 import { voiceProgression } from '../theory/voicing.js';
 
 const TRADITION = { russell: 'Russell’s idea', classical: 'Classical voice leading', both: 'Both views' };
@@ -51,7 +51,7 @@ export function mountLearn({ app, announce }) {
       const list = make('ol', { cls: 'learn-chords', attrs: { 'aria-label': 'Chords in this example' } });
       const chords = s.example.chords.map(({ symbol, beats }) => {
         const chord = parseChord(symbol);
-        list.append(make('li', { text: `${chord.symbol} · ${beats} beats` }));
+        list.append(make('li', { text: `${chordName(chord)} · ${beats} beats` }));
         return { chord, beats };
       });
       const items = [...list.children];
@@ -73,7 +73,7 @@ export function mountLearn({ app, announce }) {
       play.addEventListener('click', async () => {
         if (!(await app.transport.whenReady(app.engine.resume()))) return;
         const voices = voiceProgression(chords.map((c) => c.chord));
-        const label = `${s.example.label}: ${chords.map((c) => c.chord.symbol).join(', ')}`;
+        const label = `${s.example.label}: ${chords.map((c) => chordName(c.chord)).join(', ')}`;
         // Mark this example active before playing: the first step fires at once.
         clearActive();
         active = { id: s.id, items, now, label };

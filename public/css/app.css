@@ -297,3 +297,18 @@ input[type="number"] {
 .lead h3 { margin: 0 0 8px; }
 .lead-name { color: var(--white); font-weight: 600; }
 .lead-steps { font-family: var(--mono); font-size: var(--fs-sm); color: var(--text); overflow-wrap: anywhere; }
+
+/* Grand-staff notation (views/staff-view.js): drawn only when "Show notation"
+   is on. Colours come from the tokens, so it follows the theme. */
+.voicings-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+/* Staves draw at their own size (width and height come from the SVG) and
+   only shrink, keeping their shape, when the column is narrower. */
+.staff, .staff-line-view { display: block; max-width: 100%; height: auto; margin: 6px 0; overflow: visible; }
+.staff-lines line, .staff-ledger { stroke: var(--muted); stroke-width: 1; }
+.staff-brace { stroke: var(--muted); stroke-width: 1.5; }
+.staff-glyph { font-family: 'LCE Notation'; font-size: 32px; fill: var(--text); }
+.staff-clef { fill: var(--muted2); }
+.staff-rank { font-family: var(--mono); font-size: var(--fs-xs); fill: var(--amber); }
+.staff-symbol { font-family: var(--sans); font-size: var(--fs-sm); fill: var(--white); }
+.staff-ring { fill: none; stroke: var(--teal); stroke-width: 1.5; }
+.ladder li { display: flex; flex-direction: column; }

@@ -1,0 +1,153 @@
+// Draws the grand staff as SVG from theory/staff.js's layout. Built only with
+// createElementNS (no innerHTML, no inline styles): classes in app.css carry
+// colour and font. Each staff is one image with a text name listing every
+// note and its tonal-gravity rank, so nothing depends on reading notation.
+// Glyphs are SMuFL code points in the self-hosted "LCE Notation" font (a
+// Bravura subset); 1 em = 4 staff spaces, so a 32 px font suits 8 px spaces.
+import { layoutChord, layoutLine, STAFF_LINES } from '../theory/staff.js';
+import { spokenName, pc } from '../theory/notes.js';
+import { spellMidi } from '../theory/spelling.js';
+import { rankFrom } from '../theory/reading.js';
+import { chordName, spokenChord } from '../theory/chords.js';
+
+const NS = 'http://www.w3.org/2000/svg';
+const SPACE = 8;
+const HALF = SPACE / 2;
+const TOP = 40;                      // y of the treble staff's top line (F5, step 10)
+const BASS_TOP = TOP + 4 * SPACE + 40; // y of the bass staff's top line (A3, step −2)
+const CLEF_W = 40;
+const NOTE_W = 15;                   // a whole note is about 1.8 spaces wide
+const ACC_W = 10;
+const GLYPH = { gClef: '', fClef: '', whole: '', acc: { [-2]: '', [-1]: '', 1: '', 2: '' } };
+
+// Rank text is 12 px (--fs-xs); a rank column is one two-digit rank wide.
+const RANK_H = 14;
+const RANK_W = 18;
+const y = (staff, step) => (staff === 'treble' ? TOP + (10 - step) * HALF : BASS_TOP + (-2 - step) * HALF);
+
+function el(name, attrs = {}, text = null) {
+  const node = document.createElementNS(NS, name);
+  for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, String(v));
+  if (text != null) node.textContent = text;
+  return node;
+}
+
+/** "F sharp 4": a note for screen readers, with its octave. */
+const spoken = (n) => `${spokenName(n)}${n.acc ? ' ' : ''}${n.octave}`;
+
+/** "Bass staff: D2 rank 1, A3 rank 2. Treble staff: C4 rank 10." */
+export function staffLabel(placed, rankOf) {
+  return ['bass', 'treble'].map((staff) => {
+    const notes = placed.filter((p) => p.staff === staff);
+    return notes.length ? `${staff === 'bass' ? 'Bass' : 'Treble'} staff: ${notes.map((p) => `${spoken(p.note)} rank ${rankOf(p.note)}`).join(', ')}.` : '';
+  }).filter(Boolean).join(' ');
+}
+
+function svgFor(width, height, cls, label, staves = ['treble', 'bass']) {
+  const svg = el('svg', { class: cls, viewBox: `0 0 ${width} ${height}`, width, height, role: 'img', 'aria-label': label, focusable: 'false' });
+  const lines = el('g', { class: 'staff-lines', 'aria-hidden': 'true' });
+  for (const staff of staves) {
+    for (const step of STAFF_LINES[staff]) lines.append(el('line', { x1: 4, x2: width - 4, y1: y(staff, step), y2: y(staff, step) }));
+  }
+  if (staves.length === 2) lines.append(el('line', { class: 'staff-brace', x1: 4, x2: 4, y1: y('treble', 10), y2: y('bass', -10) }));
+  svg.append(lines);
+  if (staves.includes('treble')) svg.append(el('text', { class: 'staff-glyph staff-clef', x: 10, y: y('treble', 4), 'aria-hidden': 'true' }, GLYPH.gClef));
+  if (staves.includes('bass')) svg.append(el('text', { class: 'staff-glyph staff-clef', x: 10, y: y('bass', -4), 'aria-hidden': 'true' }, GLYPH.fClef));
+  return svg;
+}
+
+// One note: ledgers, accidental, notehead. Returns the notehead's centre.
+function drawNote(g, p, noteX) {
+  const x = noteX + p.side * NOTE_W;
+  const ny = y(p.staff, p.step);
+  for (const l of p.ledgers) g.append(el('line', { class: 'staff-ledger', x1: x - 4, x2: x + NOTE_W + 4, y1: y(p.staff, l), y2: y(p.staff, l) }));
+  if (p.note.acc) g.append(el('text', { class: 'staff-glyph', x: noteX - ACC_W * (p.accColumn + 1), y: ny }, GLYPH.acc[p.note.acc]));
+  g.append(el('text', { class: 'staff-glyph', x, y: ny }, GLYPH.whole));
+  return { cx: x + NOTE_W / 2, cy: ny };
+}
+
+/**
+ * A chord ready for the staff: the octave-2 bass (spelled as the chord names
+ * it) then the voicing (spelled by `speller`, a MIDI → SpelledNote function),
+ * each note with its rank counted from the centre.
+ */
+export function staffChord(chord, centre, midis, speller) {
+  // The bass is drawn in octave 2; a voicing note on that same key is the
+  // same sound, so it is drawn once, not as a second notehead and rank.
+  const bassMidi = 36 + pc(chord.bass);
+  const notes = [spellMidi(bassMidi, [chord.bass]), ...midis.filter((m) => m !== bassMidi).map(speller)];
+  return { notes, ranks: notes.map((n) => rankFrom(centre, n.midi % 12)), symbol: chordName(chord), spoken: spokenChord(chord) };
+}
+
+/**
+ * The vertical view: each chord stacked, side by side, with every note's
+ * rank beside it. chords: [{ notes: SpelledNote[], ranks: number[], symbol, spoken }]
+ */
+export function drawStaff({ chords }) {
+  const blocks = chords.map((c) => {
+    const layout = layoutChord(c.notes);
+    const placed = [...layout.bass, ...layout.treble];
+    const accCols = Math.max(0, ...placed.map((p) => (p.accColumn ?? -1) + 1));
+    const sides = placed.some((p) => p.side) ? 2 : 1;
+    // Ranks sit to the right; one that would touch the rank below moves
+    // over a column, and the block is made wide enough for every column.
+    const taken = [];
+    const rankCols = placed.map((p) => {
+      const cy = y(p.staff, p.step);
+      let col = 0;
+      while (taken.some((t) => t.col === col && Math.abs(t.cy - cy) < RANK_H)) col += 1;
+      taken.push({ col, cy });
+      return col;
+    });
+    const cols = Math.max(0, ...rankCols) + 1;
+    return { c, placed, rankCols, accCols, width: accCols * ACC_W + sides * NOTE_W + 6 + cols * RANK_W };
+  });
+  const width = CLEF_W + blocks.reduce((w, b) => w + b.width + 12, 0) + 8;
+  const height = y('bass', -16) + 8;
+  const rankOf = (c) => (n) => c.ranks[c.notes.indexOf(n)];
+  const label = chords.length === 1
+    ? staffLabel(blocks[0].placed, rankOf(chords[0]))
+    : blocks.map((b, i) => `${i ? 'To' : 'From'} ${b.c.spoken}: ${staffLabel(b.placed, rankOf(b.c))}`).join(' ');
+  const svg = svgFor(width, height, 'staff', label);
+  const g = el('g', { 'aria-hidden': 'true' });
+  let x = CLEF_W + 8;
+  for (const b of blocks) {
+    const noteX = x + b.accCols * ACC_W;
+    if (b.c.symbol) g.append(el('text', { class: 'staff-symbol', x, y: 14 }, b.c.symbol));
+    const rankX = noteX + (b.placed.some((p) => p.side) ? 2 : 1) * NOTE_W + 4;
+    b.placed.forEach((p, i) => {
+      const { cy } = drawNote(g, p, noteX);
+      g.append(el('text', { class: 'staff-rank', x: rankX + b.rankCols[i] * RANK_W, y: cy + 4 }, String(rankOf(b.c)(p.note))));
+    });
+    x += b.width + 12;
+  }
+  svg.append(g);
+  return svg;
+}
+
+/**
+ * The horizontal view: a mode as a line of whole notes, each rank under it,
+ * the chord's own tones ringed. chordTones: a Set of pitch classes.
+ */
+export function drawLine({ notes, ranks, chordTones }) {
+  const placed = layoutLine(notes);
+  const COL = ACC_W + NOTE_W + 12;
+  const width = CLEF_W + 8 + placed.length * COL + 8;
+  // A line wholly in the treble clef (the usual case: modes start from
+  // octave 4) drops the empty bass staff, so the ranks sit just under it.
+  const trebleOnly = placed.every((p) => p.staff === 'treble');
+  const lowest = trebleOnly ? Math.max(y('treble', 2), ...placed.map((p) => y('treble', p.step))) : y('bass', -16);
+  const rankY = lowest + (trebleOnly ? 20 : 4);
+  const isTone = (n) => chordTones.has(((n.midi % 12) + 12) % 12);
+  const label = placed.map((p, i) => `${spoken(p.note)} rank ${ranks[i]}${isTone(p.note) ? ', chord tone' : ''}`).join('; ');
+  const svg = svgFor(width, rankY + 8, 'staff-line-view', label, trebleOnly ? ['treble'] : ['treble', 'bass']);
+  const g = el('g', { 'aria-hidden': 'true' });
+  placed.forEach((p, i) => {
+    const noteX = CLEF_W + 8 + i * COL + ACC_W;
+    const { cx, cy } = drawNote(g, p, noteX);
+    if (isTone(p.note)) g.append(el('circle', { class: 'staff-ring', cx, cy, r: 9 }));
+    g.append(el('text', { class: 'staff-rank', x: cx, y: rankY, 'text-anchor': 'middle' }, String(ranks[i])));
+  });
+  svg.append(g);
+  return svg;
+}
