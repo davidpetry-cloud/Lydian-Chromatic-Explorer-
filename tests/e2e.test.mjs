@@ -272,6 +272,19 @@ test('the app works when storage is blocked', async () => {
   await page.close();
 });
 
+test('Show notation works when storage is blocked', async () => {
+  const { page, problems } = await open('/', {
+    init: () => { Object.defineProperty(window, 'localStorage', { get() { throw new Error('blocked'); } }); },
+  });
+  await page.click('#show-notation');
+  assert.equal(await page.getAttribute('#show-notation', 'aria-pressed'), 'true');
+  assert.ok(await page.locator('#voicings svg.staff').count() > 0, 'staves drawn without storage');
+  await page.click('#show-notation');
+  assert.equal(await page.locator('#voicings svg.staff').count(), 0, 'and hidden again');
+  assert.deepEqual(problems, []);
+  await page.close();
+});
+
 test('a corrupt saved chord falls back to Cmaj7', async () => {
   const { page } = await open('/', { init: () => { try { localStorage.setItem('lce.chord', '"zzz"'); } catch {} } });
   assert.equal(await page.inputValue('#chord-text'), 'Cmaj7');
@@ -858,6 +871,25 @@ test('a scale line in the treble clef draws the treble staff alone, ranks close 
     return rank - Math.max(...heads);
   });
   assert.ok(gap < 30, `ranks sit within 30 px of the lowest note (gap ${gap})`);
+  assert.deepEqual(problems, []);
+  await page.close();
+});
+
+test('staves draw at their own size, with ranks at least 12 px, and never stretch to fill a wide column', async () => {
+  const { page, problems } = await open();
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await enterChord(page, 'Dm7');
+  await notationOn(page);
+  const sizes = await page.evaluate(() => [...document.querySelectorAll('svg.staff, svg.staff-line-view')].map((svg) => {
+    const vb = svg.viewBox.baseVal;
+    const rank = svg.querySelector('.staff-rank');
+    return { scale: svg.getBoundingClientRect().width / vb.width, rankPx: rank.getBoundingClientRect().height };
+  }));
+  assert.ok(sizes.length > 8);
+  for (const s of sizes) {
+    assert.ok(s.scale <= 1.01, `drawn at its own size, not stretched (scale ${s.scale.toFixed(2)})`);
+    assert.ok(s.rankPx >= 11.5, `ranks readable (${s.rankPx.toFixed(1)} px)`);
+  }
   assert.deepEqual(problems, []);
   await page.close();
 });

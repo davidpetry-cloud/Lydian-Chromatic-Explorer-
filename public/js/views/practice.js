@@ -13,7 +13,8 @@ import { drawLine } from './staff-view.js';
 import { spellMidi } from '../theory/spelling.js';
 import { rankFrom } from '../theory/reading.js';
 import { createFlashGate } from './flash-gate.js';
-import { writePref, volumePref, dronePref, describeLimit, loopVoicingPref, holdDronePref, showNotationPref } from '../prefs.js';
+import { writePref, volumePref, dronePref, describeLimit, loopVoicingPref, holdDronePref } from '../prefs.js';
+import { notationOn, setNotation } from './notation-state.js';
 import { VOICINGS, voiceAs } from '../theory/voicings.js';
 import { resolveDrone } from '../audio/drone.js';
 import { INSTRUMENTS, DRONE_SOUNDS, BASS_FALLBACK_WORDS, droneMidis as droneMidisFor } from '../audio/instruments.js';
@@ -224,7 +225,7 @@ export function mountPractice({ app, announce, initialText }) {
         if (app.transport.current()?.kind === 'scale') playScale();
       });
       li.append(btn);
-      if (showNotationPref()) li.append(...modeLine(row.notes, chordTones));
+      if (notationOn()) li.append(...modeLine(row.notes, chordTones));
       ladder.append(li);
     });
   }
@@ -368,7 +369,7 @@ export function mountPractice({ app, announce, initialText }) {
     // redraws the card and restarts whatever plays.
     if (state.analysis.noSingleParent) { onChord({ chord: state.chord }); return; }
     // The scale cards' notation counts ranks from the drone note too.
-    if (showNotationPref()) renderLadder(chordNotes(state.chord));
+    if (notationOn()) renderLadder(chordNotes(state.chord));
     voicings.refresh();
     const kind = ours() ? app.transport.current().kind : null;
     if (kind === 'drone') playDrone();
@@ -439,10 +440,10 @@ export function mountPractice({ app, announce, initialText }) {
 
   // "Show notation" (off until turned on, remembered): staves in Voicings,
   // Into a next chord and the scale cards. It redraws; sound carries on.
-  const showNotation = () => $('show-notation').setAttribute('aria-pressed', String(showNotationPref()));
+  const showNotation = () => $('show-notation').setAttribute('aria-pressed', String(notationOn()));
   showNotation();
   $('show-notation').addEventListener('click', () => {
-    writePref('lce.showNotation', !showNotationPref());
+    setNotation(!notationOn());
     showNotation();
     renderLadder(chordNotes(state.chord));
     voicings.refresh();

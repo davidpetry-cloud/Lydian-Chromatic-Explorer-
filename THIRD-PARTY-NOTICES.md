@@ -22,6 +22,7 @@ licence text for each family is in `public/fonts/`.
 Media Technologies GmbH), holding only the clefs, whole notehead and
 accidentals the staff uses. "Bravura" is a Reserved Font Name, so the
 subset is renamed "LCE Notation". Licence: `public/fonts/OFL-bravura.txt`.
+SHA-256 of the shipped subset: `93dc9226fe93a7c995bb768944647307b4b2b1c3fbd2e61701e08464f1a62da2`.
 https://github.com/steinbergmedia/bravura
 
 ## Piano recordings: Creative Commons Attribution 3.0

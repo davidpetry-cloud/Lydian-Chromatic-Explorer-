@@ -20,6 +20,9 @@ const NOTE_W = 15;                   // a whole note is about 1.8 spaces wide
 const ACC_W = 10;
 const GLYPH = { gClef: '', fClef: '', whole: '', acc: { [-2]: '', [-1]: '', 1: '', 2: '' } };
 
+// Rank text is 12 px (--fs-xs); a rank column is one two-digit rank wide.
+const RANK_H = 14;
+const RANK_W = 18;
 const y = (staff, step) => (staff === 'treble' ? TOP + (10 - step) * HALF : BASS_TOP + (-2 - step) * HALF);
 
 function el(name, attrs = {}, text = null) {
@@ -41,7 +44,7 @@ export function staffLabel(placed, rankOf) {
 }
 
 function svgFor(width, height, cls, label, staves = ['treble', 'bass']) {
-  const svg = el('svg', { class: cls, viewBox: `0 0 ${width} ${height}`, width: '100%', role: 'img', 'aria-label': label, focusable: 'false' });
+  const svg = el('svg', { class: cls, viewBox: `0 0 ${width} ${height}`, width, height, role: 'img', 'aria-label': label, focusable: 'false' });
   const lines = el('g', { class: 'staff-lines', 'aria-hidden': 'true' });
   for (const staff of staves) {
     for (const step of STAFF_LINES[staff]) lines.append(el('line', { x1: 4, x2: width - 4, y1: y(staff, step), y2: y(staff, step) }));
@@ -69,7 +72,10 @@ function drawNote(g, p, noteX) {
  * each note with its rank counted from the centre.
  */
 export function staffChord(chord, centre, midis, speller) {
-  const notes = [spellMidi(36 + pc(chord.bass), [chord.bass]), ...midis.map(speller)];
+  // The bass is drawn in octave 2; a voicing note on that same key is the
+  // same sound, so it is drawn once, not as a second notehead and rank.
+  const bassMidi = 36 + pc(chord.bass);
+  const notes = [spellMidi(bassMidi, [chord.bass]), ...midis.filter((m) => m !== bassMidi).map(speller)];
   return { notes, ranks: notes.map((n) => rankFrom(centre, n.midi % 12)), symbol: chordName(chord), spoken: spokenChord(chord) };
 }
 
@@ -83,7 +89,18 @@ export function drawStaff({ chords }) {
     const placed = [...layout.bass, ...layout.treble];
     const accCols = Math.max(0, ...placed.map((p) => (p.accColumn ?? -1) + 1));
     const sides = placed.some((p) => p.side) ? 2 : 1;
-    return { c, placed, accCols, width: accCols * ACC_W + sides * NOTE_W + 34 };
+    // Ranks sit to the right; one that would touch the rank below moves
+    // over a column, and the block is made wide enough for every column.
+    const taken = [];
+    const rankCols = placed.map((p) => {
+      const cy = y(p.staff, p.step);
+      let col = 0;
+      while (taken.some((t) => t.col === col && Math.abs(t.cy - cy) < RANK_H)) col += 1;
+      taken.push({ col, cy });
+      return col;
+    });
+    const cols = Math.max(0, ...rankCols) + 1;
+    return { c, placed, rankCols, accCols, width: accCols * ACC_W + sides * NOTE_W + 6 + cols * RANK_W };
   });
   const width = CLEF_W + blocks.reduce((w, b) => w + b.width + 12, 0) + 8;
   const height = y('bass', -16) + 8;
@@ -98,15 +115,10 @@ export function drawStaff({ chords }) {
     const noteX = x + b.accCols * ACC_W;
     if (b.c.symbol) g.append(el('text', { class: 'staff-symbol', x, y: 14 }, b.c.symbol));
     const rankX = noteX + (b.placed.some((p) => p.side) ? 2 : 1) * NOTE_W + 4;
-    // Ranks sit to the right; one that would touch the rank below moves over.
-    const taken = [];
-    for (const p of b.placed) {
+    b.placed.forEach((p, i) => {
       const { cy } = drawNote(g, p, noteX);
-      let col = 0;
-      while (taken.some((t) => t.col === col && Math.abs(t.cy - cy) < 9)) col += 1;
-      taken.push({ col, cy });
-      g.append(el('text', { class: 'staff-rank', x: rankX + col * 12, y: cy + 3 }, String(rankOf(b.c)(p.note))));
-    }
+      g.append(el('text', { class: 'staff-rank', x: rankX + b.rankCols[i] * RANK_W, y: cy + 4 }, String(rankOf(b.c)(p.note))));
+    });
     x += b.width + 12;
   }
   svg.append(g);

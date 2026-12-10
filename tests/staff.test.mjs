@@ -63,3 +63,14 @@ test('a line keeps its order, one column per note', () => {
   assert.deepEqual(line.map((p) => p.step), [1, 2, 3, 4, 5, 6, 7]);
   assert.ok(line.every((p) => p.side === 0 && (p.accColumn === null || p.accColumn === 0)));
 });
+
+test('a voicing that already sounds the bass note draws it once', async () => {
+  const { staffChord } = await import('../public/js/views/staff-view.js');
+  const { parseChord } = await import('../public/js/theory/chords.js');
+  const { spellerFor } = await import('../public/js/theory/spelling.js');
+  const chord = parseChord('Abm7');
+  const bass = 36 + 8; // A♭2, the same note the voicing starts on
+  const s = staffChord(chord, 8, [bass, 51, 54, 60], spellerFor(chord, 8));
+  assert.deepEqual(s.notes.map((n) => n.midi), [44, 51, 54, 60]);
+  assert.equal(s.ranks.length, 4);
+});

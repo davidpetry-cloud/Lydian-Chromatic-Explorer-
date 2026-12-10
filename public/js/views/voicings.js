@@ -10,7 +10,7 @@ import { SOURCES } from '../data/sources.js';
 import { mountLead } from './lead.js';
 import { spellerFor } from '../theory/spelling.js';
 import { drawStaff, staffChord } from './staff-view.js';
-import { showNotationPref } from '../prefs.js';
+import { notationOn } from './notation-state.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -65,7 +65,7 @@ export function mountVoicings({ app, getChord, getCentre, start, droneFor, getBp
         make('p', 'voicing-notes mono', `${v.midis.map(spell).join(' ')} over ${noteName(chord.bass)}`),
         make('p', 'voicing-reading', `ranks ${reading.ranks.join(' · ')}: ${reading.words}`),
       );
-      if (showNotationPref()) li.append(staffFor(chord, centre, v.midis, speller));
+      if (notationOn()) li.append(staffFor(chord, centre, v.midis, speller));
       li.append(make('p', 'voicing-desc hint', `${v.description} Sources: ${sourceRefs(v.sources)}`));
       return li;
     }));

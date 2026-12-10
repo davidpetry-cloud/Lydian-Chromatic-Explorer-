@@ -7,7 +7,7 @@ import { noteName, pc } from '../theory/notes.js';
 import { chordName, parseChord } from '../theory/chords.js';
 import { spellerFor } from '../theory/spelling.js';
 import { drawStaff, staffChord } from './staff-view.js';
-import { showNotationPref } from '../prefs.js';
+import { notationOn } from './notation-state.js';
 import { WAYS, smoothInto, planeInto, compareVoices, describeMoves } from '../theory/voiceleading.js';
 
 const $ = (id) => document.getElementById(id);
@@ -89,7 +89,7 @@ export function mountLead({ app, getChord, getVoicings, getCentreFor, stepDroneF
         make('p', 'lead-steps', d.steps),
         make('p', 'voicing-reading', d.summary),
       );
-      if (showNotationPref()) {
+      if (notationOn()) {
         li.append(drawStaff({ chords: [
           staffChord(chord, centreA, from.midis, spellerFor(chord, centreA)),
           staffChord(next, centreB, to, spellerFor(next, centreB)),
