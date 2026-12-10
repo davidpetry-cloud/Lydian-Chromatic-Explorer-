@@ -18,6 +18,9 @@ export function volumePref() {
 /** Whether "Hold the drone underneath" is ticked: off unless the player ticked it (David, 2026-12-04). */
 export const holdDronePref = () => readPref('lce.holdDrone', false) === true;
 
+/** Whether "Show notation" is on: off unless the player turned it on (David, 2026-12-09). */
+export const showNotationPref = () => readPref('lce.showNotation', false) === true;
+
 /** The saved Chord loop voicing: one of the given voicing ids, else 'close' (the default). */
 export function loopVoicingPref(ids) {
   const v = readPref('lce.loopVoicing', 'close');

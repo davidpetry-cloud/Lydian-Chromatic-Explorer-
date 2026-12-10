@@ -413,7 +413,7 @@ test('a sus chord is heard from the drone note when it is one of its Lydian toni
   await page.selectOption('#drone-other', 'Bb');
   await page.waitForFunction(() => /B♭ Lydian/.test(document.getElementById('parent-name').textContent));
   assert.match(await page.textContent('#voicings-heard'), /B♭/);
-  await page.selectOption('#drone-other', 'D');
+  await page.selectOption('#drone-other', 'G');
   await page.waitForFunction(() => /^F Lydian/.test(document.getElementById('parent-name').textContent));
   await page.close();
 });
@@ -779,6 +779,114 @@ test('chord names are shown in jazz style, and read aloud in words', async () =>
   assert.equal(await page.textContent('#h-voicings'), 'Voicings of D–7');
   assert.match(await page.textContent('#chord-name'), /for D–7 /);
   assert.match(await page.textContent('#live'), /D minor 7: Lydian tonic F,/);
+  assert.deepEqual(problems, []);
+  await page.close();
+});
+
+// Grand-staff notation (docs/superpowers/specs/2026-12-09-notation-and-chord-symbols-design.md).
+async function notationOn(page) {
+  await page.click('#show-notation');
+  await page.waitForFunction(() => document.querySelector('#voicings svg.staff'));
+  await page.evaluate(() => document.fonts.ready);
+}
+
+test('notation is off by default, turns on from its switch, and is remembered', async () => {
+  const { page, problems } = await open();
+  assert.equal(await page.getAttribute('#show-notation', 'aria-pressed'), 'false');
+  assert.equal(await page.locator('#voicings svg.staff').count(), 0);
+  await notationOn(page);
+  assert.equal(await page.getAttribute('#show-notation', 'aria-pressed'), 'true');
+  const playable = await page.locator('#voicings li:has(button.voicing-play)').count();
+  assert.equal(await page.locator('#voicings li svg.staff[role="img"]').count(), playable);
+  await page.reload();
+  await page.waitForFunction(() => document.querySelector('#voicings svg.staff'));
+  assert.equal(await page.getAttribute('#show-notation', 'aria-pressed'), 'true');
+  assert.deepEqual(problems, []);
+  await page.close();
+});
+
+test('a voicing’s staff names its notes, staff by staff, with their ranks', async () => {
+  const { page, problems } = await open();
+  await enterChord(page, 'Dm7');
+  await notationOn(page);
+  const staff = row(page, 'Drop 2').locator('svg.staff');
+  const label = await staff.getAttribute('aria-label');
+  assert.match(label, /^Bass staff: D2 rank \d+/);
+  assert.match(label, /Treble staff: .*rank \d+/);
+  const notes = (await row(page, 'Drop 2').locator('.voicing-notes').textContent()).split(' over ')[0].split(' ').length;
+  assert.equal(await staff.locator('.staff-rank').count(), notes + 1, 'one rank per voicing note, plus the bass');
+  assert.equal(await staff.locator('.staff-symbol').textContent(), 'D–7');
+  assert.deepEqual(problems, []);
+  await page.close();
+});
+
+test('a slash chord keeps its bass on the bass staff', async () => {
+  const { page, problems } = await open();
+  await enterChord(page, 'Dm7/G');
+  await notationOn(page);
+  assert.match(await row(page, 'Close').locator('svg.staff').getAttribute('aria-label'), /^Bass staff: G2 rank/);
+  assert.deepEqual(problems, []);
+  await page.close();
+});
+
+test('scale cards show the mode as a line, with ranks and the chord tones ringed', async () => {
+  const { page, problems } = await open();
+  await enterChord(page, 'Dm7');
+  await notationOn(page);
+  const first = page.locator('#ladder li').first();
+  assert.equal(await first.locator('button svg').count(), 0, 'the line sits beside the card’s button, not inside it');
+  const line = first.locator('svg.staff-line-view');
+  const label = await line.getAttribute('aria-label');
+  assert.match(label, /^D3|^D4/, 'the line starts on the chord root');
+  assert.equal((label.match(/rank \d+/g) || []).length, 7);
+  assert.equal(await line.locator('.staff-ring').count(), 4, 'D F A C are ringed');
+  assert.match(label, /chord tone/);
+  assert.deepEqual(problems, []);
+  await page.close();
+});
+
+test('changing the drone note recounts the scale cards’ ranks', async () => {
+  const { page, problems } = await open();
+  await enterChord(page, 'Dm7');
+  await notationOn(page);
+  const label = () => page.locator('#ladder li').first().locator('svg.staff-line-view').getAttribute('aria-label');
+  const before = await label();
+  await page.selectOption('#drone-on', 'other');
+  await page.selectOption('#drone-other', 'G');
+  await page.waitForFunction((b) => document.querySelector('#ladder li svg.staff-line-view')?.getAttribute('aria-label') !== b, before);
+  assert.match(before, /^D4 rank 1,/, 'heard from the bass D, the root is home');
+  assert.match(await label(), /^D4 rank 2,/, 'heard from G, D is the fifth: rank 2');
+  assert.deepEqual(problems, []);
+  await page.close();
+});
+
+test('a lead row with notation fits a 320 px screen', async () => {
+  const { page, problems } = await open();
+  await page.setViewportSize({ width: 320, height: 800 });
+  await notationOn(page);
+  await page.fill('#next-chord', 'G7');
+  await page.press('#next-chord', 'Enter');
+  await page.waitForFunction(() => document.querySelector('#leads svg.staff'));
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= 320), 'no sideways scroll');
+  const fits = await page.evaluate(() => [...document.querySelectorAll('#leads svg.staff, #voicings svg.staff, #ladder svg.staff-line-view')]
+    .every((svg) => svg.getBoundingClientRect().width <= svg.parentElement.getBoundingClientRect().width + 0.5));
+  assert.ok(fits, 'every staff fits its row');
+  assert.match(await page.locator('#leads svg.staff').first().getAttribute('aria-label'), /^From C major 7: Bass staff.*To G 7: Bass staff/);
+  assert.deepEqual(problems, []);
+  await page.close();
+});
+
+test('turning notation on keeps the sound playing and the focus on the switch', async () => {
+  const { page, problems } = await open();
+  await page.selectOption('#stop-after', '0');
+  await row(page, 'Close').locator('button').click();
+  await playing(page);
+  await page.focus('#show-notation');
+  await page.keyboard.press('Enter');
+  await page.waitForFunction(() => document.querySelector('#voicings svg.staff'));
+  assert.ok(await page.evaluate(async () => (await import('/js/main.js')).app.transport.isPlaying()));
+  assert.equal(await page.evaluate(() => document.activeElement.id), 'show-notation');
+  await page.click('#stop');
   assert.deepEqual(problems, []);
   await page.close();
 });

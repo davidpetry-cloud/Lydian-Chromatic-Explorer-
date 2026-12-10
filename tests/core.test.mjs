@@ -611,3 +611,15 @@ test('the soft start is for the first press only: a restart while playing comes 
   u.play(lead({ stepDrones: [[43, 50], [44, 51]], droneSound: 'organ' })); // switching to a lead mid-sound
   assert.deepEqual(g.engine.holds.map((h) => h.fadeIn ?? 0), [1, 0]);
 });
+
+test('showNotationPref is off unless the player turned notation on', async () => {
+  const { showNotationPref } = await import('../public/js/prefs.js');
+  const box = {};
+  withStorage({ getItem: (k) => box[k] ?? null, setItem: (k, v) => { box[k] = v; } }, () => {
+    assert.equal(showNotationPref(), false);
+    box['lce.showNotation'] = 'true';
+    assert.equal(showNotationPref(), true);
+    box['lce.showNotation'] = '1';
+    assert.equal(showNotationPref(), false);
+  });
+});

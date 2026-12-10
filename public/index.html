@@ -159,7 +159,10 @@
         <section class="card voicings-card" aria-labelledby="h-voicings">
           <div class="voicings-head">
             <h2 id="h-voicings">Voicings</h2>
-            <button class="btn" id="voicings-all" type="button" aria-pressed="false"><span aria-hidden="true">▶</span> Play all</button>
+            <div class="voicings-actions">
+              <button class="btn" id="show-notation" type="button" aria-pressed="false">Show notation</button>
+              <button class="btn" id="voicings-all" type="button" aria-pressed="false"><span aria-hidden="true">▶</span> Play all</button>
+            </div>
           </div>
           <p class="hint">The same chord, its notes arranged different ways. Press Play to hear one (it repeats each bar), and press it again to stop. Ranks show how far each note sits from your centre in the order of tonal gravity (1 home, 12 furthest).</p>
           <p class="hint voicings-heard" id="voicings-heard"></p>

@@ -9,8 +9,11 @@ import { QUALITIES, chordNotes, chordName, spokenChord, lydianAnalysis } from '.
 import { mountChordInput } from '../input/chord-input.js';
 import { createKeyboard } from './keyboard.js';
 import { mountVoicings } from './voicings.js';
+import { drawLine } from './staff-view.js';
+import { spellMidi } from '../theory/spelling.js';
+import { rankFrom } from '../theory/reading.js';
 import { createFlashGate } from './flash-gate.js';
-import { writePref, volumePref, dronePref, describeLimit, loopVoicingPref, holdDronePref } from '../prefs.js';
+import { writePref, volumePref, dronePref, describeLimit, loopVoicingPref, holdDronePref, showNotationPref } from '../prefs.js';
 import { VOICINGS, voiceAs } from '../theory/voicings.js';
 import { resolveDrone } from '../audio/drone.js';
 import { INSTRUMENTS, DRONE_SOUNDS, BASS_FALLBACK_WORDS, droneMidis as droneMidisFor } from '../audio/instruments.js';
@@ -177,6 +180,16 @@ export function mountPractice({ app, announce, initialText }) {
     return `From ${root}: ${names(m.notes)}${m.name ? ` · ${root} ${m.name}` : ''}`;
   }
 
+  // The horizontal view: the mode from the chord root as a line of whole
+  // notes, each rank (from the drone note) under it, the chord tones ringed.
+  function modeLine(notes, chordTones) {
+    const m = modeFrom(notes, state.chord.root);
+    if (!m) return [];
+    const centre = droneNote();
+    const spelled = ascendingMidis(m.notes, 4).slice(0, -1).map((midi) => spellMidi(midi, notes));
+    return [drawLine({ notes: spelled, ranks: spelled.map((n) => rankFrom(centre, n.midi % 12)), chordTones: new Set(chordTones.map(pc)) })];
+  }
+
   function renderLadder(chordTones) {
     ladder.replaceChildren();
     state.analysis.ladder.forEach((row, i) => {
@@ -211,6 +224,7 @@ export function mountPractice({ app, announce, initialText }) {
         if (app.transport.current()?.kind === 'scale') playScale();
       });
       li.append(btn);
+      if (showNotationPref()) li.append(...modeLine(row.notes, chordTones));
       ladder.append(li);
     });
   }
@@ -353,6 +367,8 @@ export function mountPractice({ app, announce, initialText }) {
     // For a sus chord the drone picks the parent: analyse it again, which also
     // redraws the card and restarts whatever plays.
     if (state.analysis.noSingleParent) { onChord({ chord: state.chord }); return; }
+    // The scale cards' notation counts ranks from the drone note too.
+    if (showNotationPref()) renderLadder(chordNotes(state.chord));
     voicings.refresh();
     const kind = ours() ? app.transport.current().kind : null;
     if (kind === 'drone') playDrone();
@@ -419,6 +435,17 @@ export function mountPractice({ app, announce, initialText }) {
     stepDroneFor: (chord) => ($('hold-tonic').checked
       ? droneMidisFor(app.droneSound, pc(resolveDrone(droneChoice(), chord, lydianAnalysis(chord).tonic)))
       : null),
+  });
+
+  // "Show notation" (off until turned on, remembered): staves in Voicings,
+  // Into a next chord and the scale cards. It redraws; sound carries on.
+  const showNotation = () => $('show-notation').setAttribute('aria-pressed', String(showNotationPref()));
+  showNotation();
+  $('show-notation').addEventListener('click', () => {
+    writePref('lce.showNotation', !showNotationPref());
+    showNotation();
+    renderLadder(chordNotes(state.chord));
+    voicings.refresh();
   });
 
   // "Hold the drone underneath" is off until the player ticks it; their choice is remembered.
