@@ -1,14 +1,16 @@
-# Security headers for every page (Cloudflare Pages reads this file).
-# Only this site's own scripts, styles, fonts and piano recordings load; no
+# Security headers for every page (Cloudflare reads this file).
+# Nothing loads unless allowed (default-src 'none'); then only this site's
+# own scripts, styles, fonts and piano recordings load; no
 # inline code runs; the page can fetch from this site only (connect-src
 # 'self', for the piano recordings), so it can't send data anywhere else;
 # and no other site may frame it. Device features are switched off, except MIDI for this site
 # only, which starts after a press of "Connect MIDI keyboard". tests/policy.test.mjs and
 # tests/e2e.test.mjs check this policy.
 /*
-  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'; upgrade-insecure-requests
+  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; upgrade-insecure-requests
   X-Content-Type-Options: nosniff
-  Referrer-Policy: strict-origin-when-cross-origin
+  Referrer-Policy: no-referrer
+  Strict-Transport-Security: max-age=31536000
   Cross-Origin-Opener-Policy: same-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), midi=(self)
 
