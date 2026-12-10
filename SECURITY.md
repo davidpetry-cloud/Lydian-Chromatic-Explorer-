@@ -6,9 +6,11 @@ Every page is served with these headers (set in `public/_headers`):
 
 | Header | Value | What it means |
 |---|---|---|
-| Content-Security-Policy | `default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; frame-ancestors 'none'; …` | Only this app's own script, style, font and audio files load. No inline scripts, `onclick=` attributes or inline styles run. The page can fetch from this site only (for the piano recordings), so it can't send data to any other site, and no other site can frame it. |
+| Content-Security-Policy | `default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'; …` | Nothing loads unless it's allowed, and then only this app's own script, style, font and audio files. No inline scripts, `onclick=` attributes or inline styles run. The page can fetch from this site only (for the piano recordings), so it can't send data to any other site, and no other site can frame it. |
 | Permissions-Policy | `camera=(), microphone=(), geolocation=(), payment=(), usb=(), midi=(self)` | Device features are off, except MIDI for this site only. |
-| X-Content-Type-Options, Referrer-Policy, Cross-Origin-Opener-Policy | `nosniff`, `strict-origin-when-cross-origin`, `same-origin` | Standard hardening. |
+| Referrer-Policy | `no-referrer` | Following a link out of the app doesn't tell the other site where you came from. |
+| Strict-Transport-Security | `max-age=31536000` | Browsers keep to HTTPS for a year, on top of the `.dev` address being HTTPS-only already. |
+| X-Content-Type-Options, Cross-Origin-Opener-Policy | `nosniff`, `same-origin` | Standard hardening. |
 
 The app uses no cookies, accounts, analytics or trackers and collects no
 personal data. Its only network requests fetch its own recordings from
@@ -52,6 +54,9 @@ under scales and voicings is off until you turn it on.
 `npm test` runs on every pull request. It serves the app under these exact
 headers and attacks it:
 
+- **The policy itself:** the exact headers, `security.txt` and its expiry
+  date are checked, so a protection can't quietly disappear. The check
+  fails once `security.txt` expires, as a yearly reminder to renew it.
 - **Injected code:** an inline `<script>`, an `onerror=` attribute and an
   `innerHTML` handler are added to the live page. None of them run, and the
   browser logs a policy violation.
@@ -79,7 +84,7 @@ organ, pad, bass or piano (else organ).
 
 Spotted something that looks off? Thank you. I'd much rather hear about it quietly first than watch the whole neighbourhood find out.
 
-Please use GitHub's private vulnerability reporting: **[report it here](https://github.com/davidpetry-cloud/Lydian-Chromatic-Explorer-/security/advisories/new)**. Only I (and GitHub) can see what you send. No email address, no public issue, no fuss.
+Please use GitHub's private vulnerability reporting: **[report it here](https://github.com/davidpetry-cloud/Lydian-Chromatic-Explorer-/security/advisories/new)**. Only I (and GitHub) can see what you send. No email address, no public issue, no fuss. The app's [`/.well-known/security.txt`](https://lydian-chromatic-explorer.davidpetry.workers.dev/.well-known/security.txt) points to the same place, for tools that look there first.
 
 A good report says what you found, where you found it, and how to make it happen again. Screenshots and rough notes are welcome; it doesn't need to be polished.
 

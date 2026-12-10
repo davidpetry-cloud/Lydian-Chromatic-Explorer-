@@ -5,7 +5,9 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { startServer } from './serve.mjs';
 
-export const CSP = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'; upgrade-insecure-requests";
+// David's Security Standard: start from nothing, then allow only this site
+// for what the page needs.
+export const CSP = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; upgrade-insecure-requests";
 
 const read = (p) => readFile(new URL(`../public/${p}`, import.meta.url), 'utf8');
 
@@ -88,4 +90,26 @@ test('wrangler.jsonc serves only public/ and enables preview builds', async () =
   assert.deepEqual(config.previews, {});
   assert.match(config.compatibility_date, /^\d{4}-\d{2}-\d{2}$/);
   assert.ok(config.compatibility_date <= new Date().toISOString().slice(0, 10), 'compatibility_date must not be in the future');
+});
+
+test('_headers sends no referrer and asks browsers to keep to HTTPS', async () => {
+  const headers = await read('_headers');
+  assert.ok(headers.includes('Referrer-Policy: no-referrer'));
+  assert.match(headers, /Strict-Transport-Security: max-age=\d{8,}/);
+});
+
+test('security.txt is served, names a private contact, and has not expired', async () => {
+  const server = await startServer();
+  try {
+    const res = await fetch(`${server.url}/.well-known/security.txt`);
+    assert.equal(res.status, 200);
+    const text = await res.text();
+    assert.match(text, /^Contact: https:\/\/github\.com\/davidpetry-cloud\/Lydian-Chromatic-Explorer-\/security\/advisories\/new$/m);
+    const expires = text.match(/^Expires: (.+)$/m);
+    assert.ok(expires && Date.parse(expires[1]) > Date.now(), 'Expires is in the future');
+    assert.match(text, /^Policy: https:\/\/github\.com\/.+\/SECURITY\.md$/m);
+    assert.doesNotMatch(text, /@/, 'no email address');
+  } finally {
+    await server.close();
+  }
 });

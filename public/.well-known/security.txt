@@ -1,0 +1,6 @@
+# Found a security problem in the Lydian Chromatic Explorer?
+# Please report it privately through GitHub; see the policy below.
+Contact: https://github.com/davidpetry-cloud/Lydian-Chromatic-Explorer-/security/advisories/new
+Expires: 2027-12-10T00:00:00.000Z
+Policy: https://github.com/davidpetry-cloud/Lydian-Chromatic-Explorer-/blob/main/SECURITY.md
+Preferred-Languages: en
