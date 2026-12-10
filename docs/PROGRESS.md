@@ -1,6 +1,6 @@
 # Progress bookmark
 
-Last updated: 2026-12-10 (paused mid-build of grand-staff notation, PR #29; see Next step 0).
+Last updated: 2026-12-10 (notation build finished and reviewed in PR #29; waiting for David's merge).
 stands, so any future session (or person) can pick up from here.
 
 ## Live
@@ -123,35 +123,20 @@ stands, so any future session (or person) can pick up from here.
 
 ## Next step
 
-0. **Resume here: grand-staff notation + jazz chord names** (draft PR
-   [#29](https://github.com/davidpetry-cloud/Lydian-Chromatic-Explorer-/pull/29),
-   branch `claude/gracious-clarke-j0czpj`).
-   - Design: `docs/superpowers/specs/2026-12-09-notation-and-chord-symbols-design.md`.
-     Plan: `docs/superpowers/plans/2026-12-09-notation-and-chord-symbols.md`
-     (native execution, David's choice).
-   - Done and green: Task 1 jazz names (cdd7bb9), Task 2 speller (9d6f08b),
-     Task 3 staff layout (4db38ab).
-   - Task 4 (drawing, Show notation switch, Bravura subset "LCE Notation",
-     voicing / lead / scale-line staves with gravity ranks) is committed as
-     **work in progress**: its 8 notation e2e tests pass one by one, but the
-     full `npm test` has not been run since.
-   - Still to do in Task 4: run `npm test`; screenshots at 320 px and
-     1280 px with notation on; README and SECURITY.md lines (self-hosted
-     notation font, `lce.showNotation` pref); then `task-done` with base
-     4db38abd19ccf25927a786b82c8d6c3fa807c3ac.
-   - Then: final whole-branch review (fresh Opus reviewer, plan's Review
-     Focus), accessibility and security reviews, fix important findings
-     test-first, update the PR description. Merge only when David asks.
-   - Rulings to report to David: half-diminished shown C–7(♭5) with a
-     note that ø7 is also used (sources differ); minor-major C–Δ7; Bravura
-     renamed to "LCE Notation" (Reserved Font Name); staff labels speak
-     note names ("F sharp 4") and chord names in words; scale cards redraw
-     their ranks when the drone note changes (beyond the plan).
-   - Four research hosts were added to the "David Petry sites" environment
-     for the chord-symbol sources (UVM, MTNA and two that turned out
-     unreadable).
-   - Next design after this: the Practice layout (vertical voicings and
-     horizontal scale lines as two halves, near the keyboard).
+0. **Grand-staff notation + jazz chord names: built and reviewed**, in
+   draft PR [#29](https://github.com/davidpetry-cloud/Lydian-Chromatic-Explorer-/pull/29).
+   All 380 tests pass; review fixes are in. Waiting for David to say "merge it".
+   - Rulings for David: half-diminished shown C–7(♭5) (ø7 noted); minor-major
+     C–Δ7; Bravura renamed "LCE Notation"; labels speak names in words;
+     ranks recount on a drone change; **scale lines show the treble staff
+     alone** when no note needs the bass clef (the spec said grand staff).
+   - Deferred minors: source forms like "C–7♭5" and "CΔ7♯11" aren't typeable
+     (normalise ♭/♯ in `asShown`), and the sources doc wrongly says C–(Δ7)
+     is; the 32 px glyph size is a literal; the 320 px test uses only the
+     easy pair.
+   - Next design: the Practice layout (vertical voicings and horizontal
+     scale lines as two halves, near the keyboard; scale lines currently
+     sit under their cards, not inside).
 
 1. **GitHub About section (David to paste):** settings writes are blocked
    from Claude's session. Description: "Pick a chord, find its Lydian tonic,
