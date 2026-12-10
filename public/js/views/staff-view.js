@@ -40,16 +40,16 @@ export function staffLabel(placed, rankOf) {
   }).filter(Boolean).join(' ');
 }
 
-function svgFor(width, height, cls, label) {
+function svgFor(width, height, cls, label, staves = ['treble', 'bass']) {
   const svg = el('svg', { class: cls, viewBox: `0 0 ${width} ${height}`, width: '100%', role: 'img', 'aria-label': label, focusable: 'false' });
   const lines = el('g', { class: 'staff-lines', 'aria-hidden': 'true' });
-  for (const staff of ['treble', 'bass']) {
+  for (const staff of staves) {
     for (const step of STAFF_LINES[staff]) lines.append(el('line', { x1: 4, x2: width - 4, y1: y(staff, step), y2: y(staff, step) }));
   }
-  lines.append(el('line', { class: 'staff-brace', x1: 4, x2: 4, y1: y('treble', 10), y2: y('bass', -10) }));
+  if (staves.length === 2) lines.append(el('line', { class: 'staff-brace', x1: 4, x2: 4, y1: y('treble', 10), y2: y('bass', -10) }));
   svg.append(lines);
-  svg.append(el('text', { class: 'staff-glyph staff-clef', x: 10, y: y('treble', 4), 'aria-hidden': 'true' }, GLYPH.gClef));
-  svg.append(el('text', { class: 'staff-glyph staff-clef', x: 10, y: y('bass', -4), 'aria-hidden': 'true' }, GLYPH.fClef));
+  if (staves.includes('treble')) svg.append(el('text', { class: 'staff-glyph staff-clef', x: 10, y: y('treble', 4), 'aria-hidden': 'true' }, GLYPH.gClef));
+  if (staves.includes('bass')) svg.append(el('text', { class: 'staff-glyph staff-clef', x: 10, y: y('bass', -4), 'aria-hidden': 'true' }, GLYPH.fClef));
   return svg;
 }
 
@@ -121,10 +121,14 @@ export function drawLine({ notes, ranks, chordTones }) {
   const placed = layoutLine(notes);
   const COL = ACC_W + NOTE_W + 12;
   const width = CLEF_W + 8 + placed.length * COL + 8;
-  const rankY = y('bass', -16) + 4;
+  // A line wholly in the treble clef (the usual case: modes start from
+  // octave 4) drops the empty bass staff, so the ranks sit just under it.
+  const trebleOnly = placed.every((p) => p.staff === 'treble');
+  const lowest = trebleOnly ? Math.max(y('treble', 2), ...placed.map((p) => y('treble', p.step))) : y('bass', -16);
+  const rankY = lowest + (trebleOnly ? 20 : 4);
   const isTone = (n) => chordTones.has(((n.midi % 12) + 12) % 12);
   const label = placed.map((p, i) => `${spoken(p.note)} rank ${ranks[i]}${isTone(p.note) ? ', chord tone' : ''}`).join('; ');
-  const svg = svgFor(width, rankY + 8, 'staff-line-view', label);
+  const svg = svgFor(width, rankY + 8, 'staff-line-view', label, trebleOnly ? ['treble'] : ['treble', 'bass']);
   const g = el('g', { 'aria-hidden': 'true' });
   placed.forEach((p, i) => {
     const noteX = CLEF_W + 8 + i * COL + ACC_W;

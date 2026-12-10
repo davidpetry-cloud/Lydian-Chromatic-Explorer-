@@ -40,6 +40,13 @@ smoothly (each voice to its nearest note) or as the same shape (planing,
 like D-7 → E♭-7), with each voice's move read by tonal gravity from each
 chord's own drone note.
 
+Press **Show notation** to read it all on a grand staff: each voicing as a
+stacked chord with its gravity ranks beside the notes (vertical), each
+scale card's mode as a line with ranks under the notes and chord tones
+ringed (horizontal), and each move into a next chord side by side. Chord
+names use the jazz style (D–7, CΔ7, C7(♯9)), and you can type them either
+way.
+
 The sound is a recorded grand piano (the Salamander Grand Piano, CC BY 3.0).
 The drone has its own sound: synth pad (default), organ, upright bass
 (VSCO 2 Community Edition, CC0) or piano. A held drone swells in gently.

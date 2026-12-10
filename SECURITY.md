@@ -18,7 +18,10 @@ chooses it as the drone sound; the site is static, so there is nothing there tha
 data. If they fail to load, the built-in electric piano plays instead. It
 keeps a few preferences in your browser's `localStorage` (theme, last
 chord, volume, drone note, drone sound, "Stop after", the Chord loop
-voicing, and whether the drone is held underneath), and works without them.
+voicing, whether the drone is held underneath, and whether notation is
+shown), and works without them. The notation font (a subset of Bravura)
+is served from the app itself under `font-src 'self'`; nothing is fetched
+from a font service.
 
 **Why `connect-src 'self'` and not `'none'`:** the recordings are decoded
 with `fetch()` and `decodeAudioData()`, which `connect-src` governs.

@@ -845,6 +845,23 @@ test('scale cards show the mode as a line, with ranks and the chord tones ringed
   await page.close();
 });
 
+test('a scale line in the treble clef draws the treble staff alone, ranks close under it', async () => {
+  const { page, problems } = await open();
+  await enterChord(page, 'Dm7');
+  await notationOn(page);
+  const line = page.locator('#ladder li').first().locator('svg.staff-line-view');
+  assert.equal(await line.locator('.staff-lines line:not(.staff-brace)').count(), 5, 'five lines: no empty bass staff');
+  assert.equal(await line.locator('.staff-clef').count(), 1, 'one clef');
+  const gap = await line.evaluate((svg) => {
+    const heads = [...svg.querySelectorAll('.staff-glyph:not(.staff-clef)')].map((t) => t.getBoundingClientRect().bottom);
+    const rank = svg.querySelector('.staff-rank').getBoundingClientRect().top;
+    return rank - Math.max(...heads);
+  });
+  assert.ok(gap < 30, `ranks sit within 30 px of the lowest note (gap ${gap})`);
+  assert.deepEqual(problems, []);
+  await page.close();
+});
+
 test('changing the drone note recounts the scale cards’ ranks', async () => {
   const { page, problems } = await open();
   await enterChord(page, 'Dm7');
