@@ -2141,3 +2141,56 @@ test('Learn: pressing one example, then another, leaves only the second marked a
   await page.waitForFunction(() => document.querySelectorAll('.learn-play[aria-pressed="true"]').length === 0);
   await page.close();
 });
+
+// ---------- Learn: How to use it ----------
+
+test('Learn: How to use it shows eight cards, each with steps, an example and a Try button', async () => {
+  const { page, problems } = await open('/#learn');
+  const cards = page.locator('#learn-purpose article.howto-card');
+  assert.equal(await cards.count(), 8);
+  assert.equal(await page.locator('#learn-purpose h3', { hasText: 'How to use it' }).count(), 1);
+  const first = page.locator('#howto-vamp');
+  assert.ok((await first.locator('.howto-when').textContent()).length > 10);
+  assert.ok(await first.locator('ol.howto-how li').count() >= 2);
+  assert.ok(await first.locator('.howto-idea').count() >= 1);
+  assert.equal((await first.locator('.howto-try').textContent()).trim(), 'Try Dm7 in Practice');
+  assert.equal(await page.locator('#howto-minor-seven .howto-differ').count(), 1);
+  assert.deepEqual(problems, []);
+  await page.close();
+});
+
+test('Learn: a card’s Try button loads its chord into Practice and goes there', async () => {
+  const { page } = await open('/#learn');
+  await page.click('#howto-minor-seven .howto-try');
+  await page.waitForFunction(() => location.hash === '#practice');
+  assert.equal(await page.isVisible('#view-practice'), true);
+  assert.equal(await page.inputValue('#chord-text'), 'Cm7');
+  await page.waitForFunction(() => /E♭/.test(document.getElementById('tonic').textContent));
+  assert.equal(await page.evaluate(() => document.activeElement?.id), 'h-practice');
+  await page.close();
+});
+
+test('Learn: How to use it fits a 390 px screen without sideways scrolling', async () => {
+  const page = await browser.newPage({ viewport: { width: 390, height: 800 } });
+  await page.goto(server.url + '/#learn');
+  await page.waitForSelector('#howto-ear');
+  await page.click('#learn-notation');
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= 390));
+  await page.close();
+});
+
+test('Learn: Try while a voicing plays in Practice moves that one sound to the new chord, never a second', async () => {
+  const { page } = await open();
+  await row(page, 'Drop 2').locator('button').click();
+  await playing(page);
+  await page.click('#tab-learn');
+  await page.click('#howto-minor-seven .howto-try');
+  await page.waitForFunction(() => /Drop 2 of C–7/.test(document.getElementById('now-playing').textContent));
+  const owners = await page.evaluate(async () => {
+    const { app } = await import('/js/main.js');
+    return { owner: app.transport.current()?.owner, voicingId: app.transport.current()?.voicingId };
+  });
+  assert.equal(owners.voicingId, 'drop2');
+  await page.click('#stop');
+  await page.close();
+});

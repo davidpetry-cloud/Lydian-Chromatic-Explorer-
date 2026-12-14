@@ -3,6 +3,7 @@
 // and played through the shared transport, with the chord that's sounding
 // marked in the list (aria-current plus a ring).
 import { LEARN, CHAPTERS } from '../data/learn.js';
+import { HOWTO } from '../data/howto.js';
 import { SOURCES } from '../data/sources.js';
 import { parseChord, chordName, lydianAnalysis } from '../theory/chords.js';
 import { voiceProgression } from '../theory/voicing.js';
@@ -33,6 +34,68 @@ export function mountLearn({ app, announce }) {
     active.play.setAttribute('aria-pressed', 'false');
     active = null;
   }
+
+  // One example: its chords, a grand staff (voiced as it plays), and Play and
+  // Stop. Used by the sections and by the How to use it cards.
+  function exampleBlock({ key, example, heading, always = false }) {
+    const ex = make('div', { cls: 'learn-example' });
+    ex.append(make(heading, { text: `Listen: ${example.label}` }));
+    if (example.description) ex.append(make('p', { cls: 'hint', text: example.description }));
+    const list = make('ol', { cls: 'learn-chords', attrs: { 'aria-label': 'Chords in this example' } });
+    const chords = example.chords.map(({ symbol, beats }) => {
+      const chord = parseChord(symbol);
+      list.append(make('li', { text: `${chordName(chord)} · ${beats} beats` }));
+      return { chord, beats };
+    });
+    const items = [...list.children];
+    const row = make('div', { cls: 'control-row' });
+    // The ▶ and ■ symbols are decoration; screen readers hear just the words.
+    const button = (cls, symbol, words) => {
+      const b = make('button', { cls, attrs: { type: 'button' } });
+      b.append(make('span', { text: symbol, attrs: { 'aria-hidden': 'true' } }), document.createTextNode(` ${words}`));
+      return b;
+    };
+    const play = button('btn btn-primary learn-play', '▶\uFE0E', 'Play example');
+    play.setAttribute('aria-pressed', 'false');
+    const stop = button('btn learn-stop', '■\uFE0E', 'Stop');
+    stop.setAttribute('aria-keyshortcuts', 'Escape'); // Esc stops all sound anywhere in the app
+    const now = make('p', { cls: 'now-playing learn-now', text: 'Silent.', attrs: { 'aria-hidden': 'true' } });
+    row.append(play, stop);
+    // Every chord of the example on one grand staff, voiced as it plays.
+    // Voice-leading examples always show it; the rest follow Show notation.
+    const voiced = voiceProgression(chords.map((c) => c.chord));
+    const staff = drawStaff({ chords: chords.map(({ chord }, i) => {
+      const centre = lydianAnalysis(chord).tonic ?? chord.root;
+      return staffChord(chord, centre, voiced[i].upper, spellerFor(chord, centre));
+    }) });
+    const staffBox = make('div', { cls: 'learn-staff', attrs: {
+      tabindex: '0', role: 'group', 'aria-label': `Notation for ${example.label}; scrolls sideways when it is wider than the page`,
+    } });
+    staffBox.append(staff);
+    if (always) staffBox.dataset.always = 'true';
+    staffBoxes.push(staffBox);
+    ex.append(list, staffBox, row, now);
+
+    play.addEventListener('click', async () => {
+      if (!(await app.transport.whenReady(app.engine.resume()))) return;
+      const label = `${example.label}: ${chords.map((c) => chordName(c.chord)).join(', ')}`;
+      // Mark this example active before playing: the first step fires at once.
+      clearActive();
+      active = { id: key, items, now, label, play };
+      play.setAttribute('aria-pressed', 'true');
+      app.transport.play({
+        kind: 'progression', owner: 'learn', loop: false, bpm: example.bpm, label,
+        steps: voiced.map((v) => [v.bass, ...v.upper]),
+        durations: chords.map((c) => c.beats),
+      });
+      if (!items[0].hasAttribute('aria-current')) now.textContent = `Playing: ${label}`;
+      announce(`Playing ${label}`);
+    });
+    stop.addEventListener('click', () => app.transport.stop('user'));
+    return ex;
+  }
+
+  const sourceRefs = (ids) => ids.map((id) => `[${SOURCES.findIndex((x) => x.id === id) + 1}]`).join(' ');
 
   // Contents: one link per chapter that has sections. The links move focus to
   // the chapter heading rather than changing the address, which picks the view.
@@ -72,73 +135,53 @@ export function mountLearn({ app, announce }) {
       card.append(ul);
     }
 
-    if (s.example) {
-      const ex = make('div', { cls: 'learn-example' });
-      ex.append(make('h4', { text: `Listen: ${s.example.label}` }));
-      ex.append(make('p', { cls: 'hint', text: s.example.description }));
-      const list = make('ol', { cls: 'learn-chords', attrs: { 'aria-label': 'Chords in this example' } });
-      const chords = s.example.chords.map(({ symbol, beats }) => {
-        const chord = parseChord(symbol);
-        list.append(make('li', { text: `${chordName(chord)} · ${beats} beats` }));
-        return { chord, beats };
-      });
-      const items = [...list.children];
-      const row = make('div', { cls: 'control-row' });
-      // The ▶ and ■ symbols are decoration; screen readers hear just the words.
-      const button = (cls, symbol, words) => {
-        const b = make('button', { cls, attrs: { type: 'button' } });
-        b.append(make('span', { text: symbol, attrs: { 'aria-hidden': 'true' } }), document.createTextNode(` ${words}`));
-        return b;
-      };
-      const play = button('btn btn-primary learn-play', '▶\uFE0E', 'Play example');
-      play.setAttribute('aria-pressed', 'false');
-      const stop = button('btn learn-stop', '■\uFE0E', 'Stop');
-      stop.setAttribute('aria-keyshortcuts', 'Escape'); // Esc stops all sound anywhere in the app
-      const now = make('p', { cls: 'now-playing learn-now', text: 'Silent.', attrs: { 'aria-hidden': 'true' } });
-      row.append(play, stop);
-      // Every chord of the example on one grand staff, voiced as it plays.
-      // Voice-leading examples always show it; the rest follow Show notation.
-      const voiced = voiceProgression(chords.map((c) => c.chord));
-      const staff = drawStaff({ chords: chords.map(({ chord }, i) => {
-        const centre = lydianAnalysis(chord).tonic ?? chord.root;
-        return staffChord(chord, centre, voiced[i].upper, spellerFor(chord, centre));
-      }) });
-      const staffBox = make('div', { cls: 'learn-staff', attrs: {
-        tabindex: '0', role: 'group', 'aria-label': `Notation for ${s.example.label}; scrolls sideways when it is wider than the page`,
-      } });
-      staffBox.append(staff);
-      if (s.chapter === 'voice-leading') staffBox.dataset.always = 'true';
-      staffBoxes.push(staffBox);
-      ex.append(list, staffBox, row, now);
-      card.append(ex);
-
-      play.addEventListener('click', async () => {
-        if (!(await app.transport.whenReady(app.engine.resume()))) return;
-        const voices = voiced;
-        const label = `${s.example.label}: ${chords.map((c) => chordName(c.chord)).join(', ')}`;
-        // Mark this example active before playing: the first step fires at once.
-        clearActive();
-        active = { id: s.id, items, now, label, play };
-        play.setAttribute('aria-pressed', 'true');
-        app.transport.play({
-          kind: 'progression', owner: 'learn', loop: false, bpm: s.example.bpm, label,
-          steps: voices.map((v) => [v.bass, ...v.upper]),
-          durations: chords.map((c) => c.beats),
-        });
-        if (!items[0].hasAttribute('aria-current')) now.textContent = `Playing: ${label}`;
-        announce(`Playing ${label}`);
-      });
-      stop.addEventListener('click', () => app.transport.stop('user'));
-    }
+    if (s.example) card.append(exampleBlock({ key: s.id, example: s.example, heading: 'h4', always: s.chapter === 'voice-leading' }));
 
     const foot = make('p', { cls: 'learn-foot hint' });
     if (s.try) {
       foot.append(make('a', { text: `Try it in ${VIEW_NAMES[s.try]}`, attrs: { href: `#${s.try}` } }), document.createTextNode(' · '));
     }
-    foot.append(document.createTextNode(`Sources: ${s.sources.map((id) => `[${SOURCES.findIndex((x) => x.id === id) + 1}]`).join(' ')} (see Reference)`));
+    foot.append(document.createTextNode(`Sources: ${sourceRefs(s.sources)} (see Reference)`));
     card.append(foot);
     wraps.get(s.chapter).append(card);
   }
+
+  // How to use it: one card per playing situation, in the "Why use it"
+  // chapter. Each Try button loads the card's chord into Practice.
+  const howto = make('section', { cls: 'card learn-howto', attrs: { id: 'learn-howto', 'aria-labelledby': 'learn-h-howto' } });
+  howto.append(make('h3', { text: 'How to use it', attrs: { id: 'learn-h-howto' } }));
+  howto.append(make('p', { text: 'Pick the situation you’re in. Steps marked Idea are practice suggestions, not rules; the rest rest on the sources listed.' }));
+  const grid = make('div', { cls: 'howto-grid' });
+  for (const c of HOWTO) {
+    const card = make('article', { cls: 'howto-card', attrs: { id: `howto-${c.id}`, 'aria-labelledby': `howto-h-${c.id}` } });
+    card.append(make('h4', { text: c.title, attrs: { id: `howto-h-${c.id}` } }));
+    const when = make('p', { cls: 'howto-when' });
+    when.append(make('strong', { text: 'When: ' }), document.createTextNode(c.when));
+    card.append(when);
+    const steps = make('ol', { cls: 'howto-how', attrs: { 'aria-label': 'How' } });
+    c.how.forEach((step, i) => {
+      const li = make('li');
+      if (c.ideas[i]) li.append(make('span', { cls: 'howto-idea', text: 'Idea' }), document.createTextNode(' '));
+      li.append(document.createTextNode(step));
+      steps.append(li);
+    });
+    card.append(steps);
+    if (c.differ) {
+      const differ = make('p', { cls: 'howto-differ' });
+      differ.append(make('strong', { text: 'Two views: ' }), document.createTextNode(c.differ));
+      card.append(differ);
+    }
+    if (c.example) card.append(exampleBlock({ key: `howto-${c.id}`, example: c.example, heading: 'h5' }));
+    const tryButton = make('button', { cls: 'btn howto-try', text: `Try ${c.tryChord} in Practice`, attrs: { type: 'button' } });
+    tryButton.addEventListener('click', () => {
+      app.practice.setChord(parseChord(c.tryChord), 'learn');
+      location.hash = '#practice';
+    });
+    card.append(tryButton, make('p', { cls: 'learn-foot hint', text: `Sources: ${sourceRefs(c.sources)} (see Reference)` }));
+    grid.append(card);
+  }
+  howto.append(grid);
+  wraps.get('purpose').append(howto);
 
   // Learn's own Show notation switch shares its setting with Practice's.
   const toggle = document.getElementById('learn-notation');

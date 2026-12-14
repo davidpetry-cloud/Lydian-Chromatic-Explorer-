@@ -98,6 +98,32 @@ leading). Two new sections:
 jazz and *Kind of Blue*. Both Wikipedia articles say so; no textbook or
 university page was reachable to confirm it.
 
+### How to use it cards (2026-12-14)
+
+Steps marked "Idea" in the app are practice suggestions, not claims. The
+claims, card by card:
+
+| Card: claim | Sources | Verdict |
+|---|---|---|
+| Vamp: the top scale is the most ingoing; each row down reaches further out | mcclimon, french-2018 | As in §2 |
+| ii–V–I: D–7 and G7 both sit in F Lydian | italianpiano, cafesaxophone | As in §4 |
+| ii–V–I: textbooks give D Dorian over D–7 and G Mixolydian over G7 | hutchinson-chord-scale (§31.10 table: m7 → Dorian, 7 → Mixolydian), mcclimon (Levine's major-scale table: Dorian D–7, Mixolydian G7) | Agree. That D Dorian, G Mixolydian and F Lydian are the same seven notes is computed, not cited. |
+| ii–V–I: chord–scale teaching changes scale on every chord | wikipedia-chord-scale, hutchinson-chord-scale | Agree |
+| Major 7: Russell puts the major chord in Lydian; textbooks list major or Lydian | italianpiano, wikipedia-chord-scale, hutchinson-chord-scale | Agree (the two views named in the card) |
+| Major 7 ♯11: Lydian holds every chord tone | hutchinson-chord-scale, wikipedia-lydian-chord | Agree |
+| Dominant: a plain 7 sits in the Lydian a whole step down | italianpiano, cafesaxophone | As in the chord table |
+| Dominant: 7♯11 takes Lydian Flat Seventh, which textbooks call Lydian dominant | french-lydian-dominant, wikipedia-chord-scale, hutchinson-chord-scale | Agree |
+| Dominant: textbooks use the whole-tone scale for 7♯5 | hutchinson-chord-scale, wikipedia-chord-scale | Agree. Russell's scale for 7♯5 stays unmapped (see "Sources differ"). |
+| Minor 7: Russell's home is the Lydian a minor third up, the notes of Dorian from the root | italianpiano, wikipedia-mode | As in §3 |
+| Minor 7: the key decides; ii takes Dorian, vi takes natural minor | hutchinson-chord-scale ("All the Things You Are": F–7 as vi), mcclimon (Levine's table: Dorian on ii, Aeolian on vi) | Agree |
+| Comping: keep common tones, move the rest the shortest way | harmony-musicianship-common-tone, rwu-part-writing | Agree |
+| Writing: a pedal point holds the bass while chords change | wikipedia-pedal-point, puget-sound-pedal | As in §5 |
+| Ear: each tone in the Gravity order sits further from home | french-2018, mcclimon | As in §1 |
+
+**Left out (one source only):** pairing 7♭9 with the half-whole
+diminished scale. Hutchinson's table does; the Wikipedia chord-scale
+article lists the diminished scale but doesn't pair it with a chord.
+
 Three sentences were brought up to date with the Practice layout: the
 scale list runs from ingoing at the top to outgoing at the bottom; each
 row leads with the common mode name, with Russell's Lydian name under it;
