@@ -131,6 +131,22 @@ input[type="number"] {
 }
 .ladder-section, .keyboard-section, .transport-card, .halves { grid-column: 1 / -1; }
 .halves { display: grid; gap: 20px; align-items: start; }
+.halves > .ladder-section, .halves > .voicings-card { grid-column: auto; min-width: 0; }
+@media (min-width: 1000px) {
+  .halves { grid-template-columns: 1fr 1fr; }
+  .halves .ladder { grid-template-columns: 1fr; }
+}
+/* Narrow screens: Scales | Voicings tabs (halves.js sets data-tab). */
+.halves-tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--border); }
+.halves-tabs[hidden] { display: none; }
+.halves-tab {
+  flex: 1; min-height: 44px; font: inherit; font-weight: 500; color: var(--text);
+  background: none; border: 0; border-bottom: 3px solid transparent; cursor: pointer;
+}
+.halves-tab[aria-selected="true"] { color: var(--white); font-weight: 700; border-bottom-color: var(--amber); }
+@media (max-width: 999px) {
+  .halves[data-tab="scales"] > .voicings-card, .halves[data-tab="voicings"] > .ladder-section { display: none; }
+}
 
 /* Sound settings: the rarely changed controls, folded away until wanted. */
 .sound-settings { border-top: 1px solid var(--line); margin-top: 12px; padding-top: 4px; }

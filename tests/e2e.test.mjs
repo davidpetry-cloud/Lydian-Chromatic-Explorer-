@@ -92,6 +92,71 @@ test('the chord row is even: the chord and tonic cards share a row at 1280 px', 
   await page.close();
 });
 
+test('on a phone, Scales and Voicings are tabs, Scales first', async () => {
+  const page = await fresh({ width: 390, height: 844 });
+  assert.equal(await page.isVisible('#halves-tabs'), true);
+  assert.equal(await page.getAttribute('#halves-tabs', 'role'), 'tablist');
+  assert.equal(await page.getAttribute('#tab-scales', 'aria-selected'), 'true');
+  assert.equal(await page.isVisible('.ladder-section'), true);
+  assert.equal(await page.isVisible('.voicings-card'), false);
+  await page.close();
+});
+
+test('tabs switch by click and by arrow keys', async () => {
+  const page = await fresh({ width: 390, height: 844 });
+  await page.click('#tab-voicings');
+  assert.equal(await page.isVisible('.voicings-card'), true);
+  assert.equal(await page.isVisible('.ladder-section'), false);
+  await page.focus('#tab-voicings');
+  await page.keyboard.press('ArrowLeft');
+  assert.equal(await page.getAttribute('#tab-scales', 'aria-selected'), 'true');
+  assert.equal(await page.evaluate(() => document.activeElement.id), 'tab-scales');
+  await page.keyboard.press('End');
+  assert.equal(await page.getAttribute('#tab-voicings', 'aria-selected'), 'true');
+  assert.equal(await page.evaluate(() => document.activeElement.id), 'tab-voicings');
+  await page.close();
+});
+
+test("switching tabs doesn't stop what is playing", async () => {
+  const page = await fresh({ width: 390, height: 844 });
+  await page.click('#drone');
+  await playing(page);
+  await page.click('#tab-voicings');
+  assert.match(await page.textContent('#now-playing'), /^Playing/);
+  await page.click('#stop');
+  await page.close();
+});
+
+test('a new chord keeps the chosen tab', async () => {
+  const page = await fresh({ width: 390, height: 844 });
+  await page.click('#tab-voicings');
+  await enterChord(page, 'G7');
+  await page.waitForFunction(() => document.getElementById('tonic').textContent.includes('F')); // G7's Lydian tonic
+  assert.equal(await page.getAttribute('#tab-voicings', 'aria-selected'), 'true');
+  assert.equal(await page.isVisible('.voicings-card'), true);
+  assert.ok(await page.locator('#voicings li').count() > 0);
+  await page.close();
+});
+
+test('on a wide screen both halves show and there are no tab roles', async () => {
+  const page = await fresh({ width: 1280, height: 800 });
+  assert.equal(await page.isVisible('#halves-tabs'), false);
+  assert.equal(await page.isVisible('.ladder-section'), true);
+  assert.equal(await page.isVisible('.voicings-card'), true);
+  const [a, b] = [await page.locator('.ladder-section').boundingBox(), await page.locator('.voicings-card').boundingBox()];
+  assert.ok(Math.abs(a.y - b.y) < 2 && b.x > a.x, 'side by side');
+  assert.equal(await page.locator('#halves [role="tabpanel"], #halves [role="tab"]').count(), 0);
+  await page.close();
+  const phone = await fresh({ width: 390, height: 844 });
+  await phone.click('#tab-voicings');
+  await phone.setViewportSize({ width: 1280, height: 800 });
+  await phone.waitForFunction(() => document.getElementById('halves-tabs').hidden);
+  assert.equal(await phone.isVisible('.ladder-section'), true);
+  assert.equal(await phone.isVisible('.voicings-card'), true);
+  assert.equal(await phone.locator('#halves [role="tab"], #halves [role="tabpanel"], #halves [tabindex]').count(), 0);
+  await phone.close();
+});
+
 test('the app carries its maker’s name: in the header, the footer and the page metadata', async () => {
   const { page, problems } = await open();
   const by = page.locator('.app-header .brand-by a');
@@ -976,6 +1041,7 @@ test('changing the drone note recounts the scale cards’ ranks', async () => {
 test('a lead row with notation fits a 320 px screen', async () => {
   const { page, problems } = await open();
   await page.setViewportSize({ width: 320, height: 800 });
+  await page.click('#tab-voicings'); // narrow screens show one half at a time
   await notationOn(page);
   await page.fill('#next-chord', 'G7');
   await page.press('#next-chord', 'Enter');
@@ -984,6 +1050,10 @@ test('a lead row with notation fits a 320 px screen', async () => {
   const fits = await page.evaluate(() => [...document.querySelectorAll('#leads svg.staff, #voicings svg.staff, #ladder svg.staff-line-view')]
     .every((svg) => svg.getBoundingClientRect().width <= svg.parentElement.getBoundingClientRect().width + 0.5));
   assert.ok(fits, 'every staff fits its row');
+  await page.click('#tab-scales');
+  assert.ok(await page.evaluate(() => [...document.querySelectorAll('#ladder svg.staff-line-view')]
+    .every((svg) => svg.getBoundingClientRect().width > 0 && svg.getBoundingClientRect().width <= svg.parentElement.getBoundingClientRect().width + 0.5)), 'every scale line fits its row');
+  await page.click('#tab-voicings');
   assert.match(await page.locator('#leads svg.staff').first().getAttribute('aria-label'), /^From C major 7: Bass staff.*To G 7: Bass staff/);
   assert.deepEqual(problems, []);
   await page.close();
@@ -1178,6 +1248,7 @@ test('a MIDI chord change keeps focus without scrolling the page', async () => {
   const page = await browser.newPage({ viewport: { width: 390, height: 700 } });
   await page.goto(server.url + '/');
   await page.waitForFunction(() => document.querySelectorAll('#voicings li').length > 0);
+  await page.click('#tab-voicings'); // a phone shows the Voicings half on its tab
   await row(page, 'Drop 2').locator('button').focus();
   await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
   const before = await page.evaluate(() => window.scrollY);

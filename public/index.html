@@ -164,13 +164,17 @@
         </section>
 
         <div class="halves" id="halves">
-        <section class="ladder-section" aria-labelledby="h-ladder">
+        <div class="halves-tabs" id="halves-tabs" hidden>
+          <button type="button" class="halves-tab" id="tab-scales">Scales</button>
+          <button type="button" class="halves-tab" id="tab-voicings">Voicings</button>
+        </div>
+        <section class="ladder-section" id="panel-scales" aria-labelledby="h-ladder">
           <h2 id="h-ladder">Scales over this chord <span class="ladder-dir">ingoing → outgoing</span></h2>
           <p class="hint">All seven principal scales on the Lydian tonic, from the snuggest fit to the furthest reach. Each row starts with the mode from your chord’s root. Press ▶ to hear one.</p>
           <ol class="ladder" id="ladder"></ol>
         </section>
 
-        <section class="card voicings-card" aria-labelledby="h-voicings">
+        <section class="card voicings-card" id="panel-voicings" aria-labelledby="h-voicings">
           <div class="voicings-head">
             <h2 id="h-voicings">Voicings</h2>
             <div class="voicings-actions">

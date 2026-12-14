@@ -7,6 +7,7 @@ import { parseChord } from './theory/chords.js';
 import { createEngine } from './audio/engine.js';
 import { createTransport } from './audio/transport.js';
 import { mountPractice } from './views/practice.js';
+import { mountHalves } from './views/halves.js';
 import { mountGravity } from './views/gravity.js';
 import { mountReference } from './views/reference.js';
 import { mountMidiPanel } from './views/midi-panel.js';
@@ -87,6 +88,7 @@ mountReference();
 mountLearn({ app, announce });
 app.gravity = mountGravity({ app, announce });
 app.practice = mountPractice({ app, announce, initialText: initialChord() });
+mountHalves(document.getElementById('halves'));
 mountMidiPanel({ setChord: app.practice.setChord, announce, onActivity: () => app.transport.poke() });
 
 // While anything plays, a Stop bar is pinned to the screen, and Esc stops it (David, 2026-12-04).
