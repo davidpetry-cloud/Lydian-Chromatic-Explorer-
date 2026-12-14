@@ -162,6 +162,27 @@ The "Ideas" are practice suggestions, not claims. The claims:
 | One line over moving chords: D–7 and G7 share F Lydian; G7's 7th falls a step to C's 3rd | italianpiano, cafesaxophone (shared home); geneseo-dominant-seventh, harmony-musicianship-lt7 (the seventh falls by step) | Agree. The note names are computed and tested. |
 | Suspension: prepared, held into a chord where it clashes (usually on a strong beat), resolved down by step; named by intervals over the bass (4–3, 9–8 …) | hutchinson-suspension (§10.9), omt-embellishing ("preparation … suspension itself (accented) … resolution"; "proceeds down by step") | Agree. The text also says chord symbols write the clash as G7sus4 while classical analysis hears a non-chord tone over G7. |
 
+### Voice-leading rules (2026-12-14)
+
+Jazz and classical side by side, with planing as its own effect (David,
+2026-12-14). The examples are hand-written voicings; tests check that each
+uses only its chord's notes, that the parallels "before" really has
+parallel fifths and octaves, that no other classical example hides any,
+and that the planing example really moves every voice together.
+
+| Rule (tradition) | Sources | Verdict |
+|---|---|---|
+| Keep common tones; move the other voices by step (both) | hutchinson-doubling (§26.7: "retain the two common tones and move the other voice by step"), harmony-musicianship-common-tone, rwu-part-writing | Agree |
+| Guide tones (3rd and 7th) move by step or hold through a ii–V–I (jazz) | hutchinson-jazz-voicings (§31.7.1), keller-rootless ("b7 resolves to 3. Only one finger moves") | Agree |
+| Rootless voicings leave the root to the bass; from ii to V only one note moves (jazz) | keller-rootless (Types A and B; "Only one finger moves"), tjps-rootless | Agree. The voicings are Keller's Type A, B, A. |
+| Avoid parallel fifths and octaves; parallel 3rds and 6ths are fine (classical) | hutchinson-parallels (§26.3: such parallels "were thought to destroy the independence of the voices"), sfcm-four-part ("Forbidden Parallel Motions") | Agree |
+| The leading tone rises to the tonic; a chord's 7th falls by step (classical) | geneseo-dominant-seventh, harmony-musicianship-lt7, sfcm-four-part (the 7th and the leading tone need "a specific resolution") | Agree |
+| Double the root of a root-position triad (classical) | hutchinson-doubling ("Always double the root in root position triads"), sfcm-four-part ("All else being equal, it's best to double the root … not … a hard-and-fast rule") | **Differ on strictness.** The app says so in the rule. |
+| Planing: whole shapes move in parallel on purpose, as in Debussy (planing) | hutchinson-planing, learnmusictheory-planing | Agree |
+
+Not claimed: that jazz "allows" parallel fifths. The jazz sources focus on
+guide tones and say nothing either way, so the app says nothing either.
+
 ## Russell's Chart A: nine more chord types (2026-11-24)
 
 **How this was checked:** two independent reproductions of Russell's own

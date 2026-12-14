@@ -386,6 +386,19 @@ input[type="number"] {
 .exercise-steps { margin: 0; padding-left: 22px; display: grid; gap: 6px; max-width: 68ch; }
 .exercise-try { justify-self: start; min-height: 44px; }
 
+/* Learn: voice-leading rules */
+.learn-rules { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+.learn-rules > p { margin: 0; max-width: 68ch; }
+.vl-group { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-content: start; }
+.vl-group h4 { margin: 0; font-size: var(--fs-lg); }
+.vl-cols { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 760px) { .vl-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.vl-rule { min-width: 0; border: 1px solid var(--line); border-radius: var(--r); padding: 14px 16px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.vl-rule h5 { margin: 0; font-size: var(--fs-base); font-weight: 600; }
+.vl-rule p { margin: 0; }
+.vl-rule .learn-example h6 { font-size: var(--fs-base); font-weight: 600; margin: 0 0 8px; }
+.vl-fault { border-left: 3px solid var(--amber); padding-left: 10px; }
+
 /* Practice: Start here and "What's this?" */
 .start-here-box { border: 1px solid var(--line); border-radius: var(--r); padding: 10px 16px; margin: 0 0 16px; max-width: 760px; }
 .start-here-title { margin: 0 0 4px; font-weight: 600; color: var(--white); }

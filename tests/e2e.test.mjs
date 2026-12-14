@@ -2334,3 +2334,42 @@ test('Learn: Tension and release shows six sections; each example plays and draw
   assert.deepEqual(problems, []);
   await page.close();
 });
+
+// ---------- Learn: voice-leading rules ----------
+
+test('Learn: voice-leading rules sit side by side, Both above, Jazz and Classical in columns, Planing below', async () => {
+  const { page, problems } = await open('/#learn');
+  const box = page.locator('#learn-rules');
+  assert.deepEqual(await box.locator('h4').allTextContents(), ['Both traditions', 'Jazz', 'Classical', 'Planing']);
+  assert.equal(await box.locator('article.vl-rule').count(), 7);
+  assert.equal(await box.locator('.vl-col-jazz article.vl-rule').count(), 2);
+  assert.equal(await box.locator('.vl-col-classical article.vl-rule').count(), 3);
+  // Voice-leading staves always show, whatever Show notation says.
+  const par = page.locator('#vl-parallels');
+  assert.equal(await par.locator('.learn-staff:not([hidden]) svg').count(), 2);
+  assert.match(await par.locator('.vl-fault').textContent(), /parallel fifths.*parallel octaves/);
+  assert.match(await par.locator('.learn-staff').first().getAttribute('aria-label'), /parallel fifths/);
+  assert.deepEqual(problems, []);
+  await page.close();
+});
+
+test('Learn: a rule’s before and after each play, one at a time', async () => {
+  const { page } = await open('/#learn');
+  const plays = page.locator('#vl-parallels .learn-play');
+  await plays.nth(0).click();
+  await page.waitForFunction(() => document.querySelectorAll('#vl-parallels .learn-play[aria-pressed="true"]').length === 1);
+  await plays.nth(1).click();
+  await page.waitForFunction(() => {
+    const p = [...document.querySelectorAll('#vl-parallels .learn-play')].map((b) => b.getAttribute('aria-pressed'));
+    return p[0] === 'false' && p[1] === 'true';
+  });
+  await page.close();
+});
+
+test('Learn: the rules fit a 320 px screen without sideways scrolling', async () => {
+  const page = await browser.newPage({ viewport: { width: 320, height: 800 } });
+  await page.goto(server.url + '/#learn');
+  await page.waitForSelector('#vl-planing');
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= 320));
+  await page.close();
+});

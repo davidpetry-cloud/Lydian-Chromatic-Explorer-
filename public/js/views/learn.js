@@ -5,6 +5,8 @@
 import { LEARN, CHAPTERS } from '../data/learn.js';
 import { HOWTO } from '../data/howto.js';
 import { EXERCISES } from '../data/exercises.js';
+import { VOICE_RULES } from '../data/voicelead.js';
+import { pc } from '../theory/notes.js';
 import { SOURCES } from '../data/sources.js';
 import { parseChord, chordName, lydianAnalysis } from '../theory/chords.js';
 import { voiceProgression } from '../theory/voicing.js';
@@ -43,10 +45,10 @@ export function mountLearn({ app, announce }) {
     ex.append(make(heading, { text: `Listen: ${example.label}` }));
     if (example.description) ex.append(make('p', { cls: 'hint', text: example.description }));
     const list = make('ol', { cls: 'learn-chords', attrs: { 'aria-label': 'Chords in this example' } });
-    const chords = example.chords.map(({ symbol, beats }) => {
+    const chords = example.chords.map(({ symbol, beats, midis }) => {
       const chord = parseChord(symbol);
       list.append(make('li', { text: `${chordName(chord)} · ${beats} beats` }));
-      return { chord, beats };
+      return { chord, beats, midis };
     });
     const items = [...list.children];
     const row = make('div', { cls: 'control-row' });
@@ -64,18 +66,28 @@ export function mountLearn({ app, announce }) {
     row.append(play, stop);
     // Every chord of the example on one grand staff, voiced as it plays.
     // Voice-leading examples always show it; the rest follow Show notation.
-    const voiced = voiceProgression(chords.map((c) => c.chord));
+    // Hand-written voicings (the voice-leading rules) play exactly as written.
+    const voiced = chords.every((c) => c.midis)
+      ? chords.map((c) => ({ bass: 36 + pc(c.chord.bass), upper: c.midis }))
+      : voiceProgression(chords.map((c) => c.chord));
     const staff = drawStaff({ chords: chords.map(({ chord }, i) => {
       const centre = lydianAnalysis(chord).tonic ?? chord.root;
       return staffChord(chord, centre, voiced[i].upper, spellerFor(chord, centre));
     }) });
     const staffBox = make('div', { cls: 'learn-staff', attrs: {
-      tabindex: '0', role: 'group', 'aria-label': `Notation for ${example.label}; scrolls sideways when it is wider than the page`,
+      tabindex: '0', role: 'group',
+      'aria-label': `Notation for ${example.label}.${example.fault ? ` ${example.fault}` : ''} Scrolls sideways when it is wider than the page.`,
     } });
     staffBox.append(staff);
     if (always) staffBox.dataset.always = 'true';
     staffBoxes.push(staffBox);
-    ex.append(list, staffBox, row, now);
+    ex.append(list, staffBox);
+    if (example.fault) {
+      const fault = make('p', { cls: 'vl-fault' });
+      fault.append(make('strong', { text: 'At fault:' }), document.createTextNode(` ${example.fault}`));
+      ex.append(fault);
+    }
+    ex.append(row, now);
 
     play.addEventListener('click', async () => {
       // A second press stops it, like Practice's Play toggles.
@@ -212,6 +224,31 @@ export function mountLearn({ app, announce }) {
       card.append(tryButton, make('p', { cls: 'learn-foot hint', text: `Sources: ${sourceRefs(x.sources)} (see Reference)` }));
       wraps.get('exercises').append(card);
     }
+  }
+
+  // Voice-leading rules: both traditions first, then jazz and classical side
+  // by side, then planing. Each rule's before and after play as written.
+  if (wraps.has('voice-leading')) {
+    const box = make('section', { cls: 'card learn-rules', attrs: { id: 'learn-rules', 'aria-labelledby': 'learn-h-rules' } });
+    box.append(make('h3', { text: 'Rules, side by side', attrs: { id: 'learn-h-rules' } }));
+    box.append(make('p', { text: 'Jazz and classical teaching share a starting point and then part ways. Each rule plays a before and an after; the staff always shows, and a before names the voices at fault.' }));
+    const group = (title, tradition, cls) => {
+      const g = make('div', { cls: `vl-group ${cls}` });
+      g.append(make('h4', { text: title }));
+      for (const r of VOICE_RULES.filter((x) => x.tradition === tradition)) {
+        const a = make('article', { cls: 'vl-rule', attrs: { id: `vl-${r.id}`, 'aria-labelledby': `vl-h-${r.id}` } });
+        a.append(make('h5', { text: r.rule, attrs: { id: `vl-h-${r.id}` } }), make('p', { text: r.why }));
+        if (r.before) a.append(exampleBlock({ key: `vl-${r.id}-before`, example: r.before, heading: 'h6', always: true }));
+        a.append(exampleBlock({ key: `vl-${r.id}-after`, example: r.after, heading: 'h6', always: true }));
+        a.append(make('p', { cls: 'learn-foot hint', text: `Sources: ${sourceRefs(r.sources)} (see Reference)` }));
+        g.append(a);
+      }
+      return g;
+    };
+    const cols = make('div', { cls: 'vl-cols' });
+    cols.append(group('Jazz', 'jazz', 'vl-col-jazz'), group('Classical', 'classical', 'vl-col-classical'));
+    box.append(group('Both traditions', 'both', 'vl-both'), cols, group('Planing', 'planing', 'vl-planing'));
+    wraps.get('voice-leading').append(box);
   }
 
   // Learn's own Show notation switch shares its setting with Practice's.

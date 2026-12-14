@@ -29,7 +29,9 @@ Concept of Tonal Organization*.
   drills (each opens Practice or Gravity), and six Tension and release
   stops (the scale dial, far and near tones, pedal point, harmonic rhythm,
   one line over moving chords, suspension) each play an example with
-  ideas for using it. More voice leading comes next.
+  ideas for using it. Voice leading ends the course with seven rules,
+  jazz and classical side by side plus planing, each with a before and
+  after drawn on the grand staff; a before names the voices at fault.
 - **Start here:** three steps at the top of Practice, and "What's this?"
   buttons that open plain meanings of Lydian tonic, ingoing and outgoing,
   and ranks.
