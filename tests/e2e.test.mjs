@@ -2520,3 +2520,45 @@ test('Learn: staff numbers never overlap, even three-character ones like ♯11',
   assert.deepEqual(clashes, []);
   await page.close();
 });
+
+// ---------- Header and audit (David, 2026-12-14) ----------
+
+test('the header name and its mark are large enough to lead the page', async () => {
+  const { page, problems } = await open();
+  const size = (sel) => page.locator(sel).evaluate((e) => ({ font: parseFloat(getComputedStyle(e).fontSize), w: e.getBoundingClientRect().width, h: e.getBoundingClientRect().height }));
+  const name = await size('.brand-name');
+  assert.ok(name.font >= 24, `name ${name.font}px`);
+  const mark = await size('.brand-mark');
+  assert.ok(mark.w >= 32 && mark.h >= 32, `mark ${mark.w}x${mark.h}`);
+  assert.ok((await size('.brand-by')).font >= 16);
+  // The mark is a drawing with no name of its own; the words name the app.
+  assert.equal(await page.getAttribute('.brand-mark', 'aria-hidden'), 'true');
+  assert.equal((await page.textContent('.brand-name')).trim(), 'Lydian Chromatic Explorer');
+  assert.deepEqual(problems, []);
+  await page.close();
+});
+
+test('on a phone the header takes two rows: name and theme switch, then the tabs', async () => {
+  for (const width of [390, 320]) {
+    const page = await browser.newPage({ viewport: { width, height: 800 } });
+    await page.goto(server.url + '/');
+    await page.waitForSelector('.brand-name');
+    const box = (sel) => page.locator(sel).boundingBox();
+    const [brand, theme, tabs] = [await box('.brand'), await box('#themeToggle'), await box('.tabs')];
+    assert.ok(theme.y < brand.y + brand.height, `${width}: theme switch on the name's row`);
+    assert.ok(tabs.y >= brand.y + brand.height - 1, `${width}: tabs below`);
+    assert.ok(theme.x + theme.width <= width, `${width}: switch on screen`);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth) <= width);
+    const header = await box('.app-header');
+    assert.ok(header.height <= 190, `${width}: header ${header.height}px tall`);
+    await page.close();
+  }
+});
+
+test('the Hold the drone checkbox is at least 24 px (WCAG 2.5.8)', async () => {
+  const { page } = await open();
+  await page.locator('#sound-settings summary, details.sound summary').first().click().catch(() => {});
+  const r = await page.locator('#hold-tonic').evaluate((e) => ({ w: parseFloat(getComputedStyle(e).width), h: parseFloat(getComputedStyle(e).height) }));
+  assert.ok(r.w >= 24 && r.h >= 24, JSON.stringify(r));
+  await page.close();
+});

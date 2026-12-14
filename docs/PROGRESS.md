@@ -1,6 +1,6 @@
 # Progress bookmark
 
-Last updated: 2026-12-14 (Learn parts A (#36) and B (#37) live; part C built in a draft PR, waiting for David's yes).
+Last updated: 2026-12-14 (Learn course complete and live: parts A #36, B #37, C #38; header and audit in a draft PR).
 stands, so any future session (or person) can pick up from here.
 
 ## Live
@@ -141,7 +141,7 @@ stands, so any future session (or person) can pick up from here.
    - **Practice layout: merged** (#35, live 2026-12-14): chord strip,
      one Play row with Sound settings, keyboard, then Scales | Voicings
      (tabs on phones), each scale row led by its mode name with its own ▶.
-   - **Learn course: complete once part C merges.** David
+   - **Learn course: complete and live** (parts A #36, B #37, C #38). David
      (2026-12-14): done means the app fully explains the concept, its
      theory, its purpose, practical exercises, inventive tension and
      release, and proper voice leading, shown on a grand staff. Voice
@@ -181,22 +181,28 @@ stands, so any future session (or person) can pick up from here.
      wording; duplicate Try button names, and labels say Dm7 where the app
      shows D–7; a few tests could pin more; the vamp idea appears three
      times; a section's "Try it in Practice" link doesn't load its chord.
-   - **Part C: built** (Tasks 9–11) on branch
-     `claude/learn-part-c-1797275888`, in a draft PR: seven voice-leading
+   - **Part C: merged and live** (#38, Tasks 9–11): seven voice-leading
      rules (keep common tones; guide tones; rootless voicings; no parallel
      fifths or octaves; resolve tendency tones, with Hutchinson's free
      resolution named; double the root, where the sources differ on
      strictness; planing), each with a hand-written before and after on
      the grand staff, a before naming the voices at fault. Smooth and
      Same shape now say what they follow and link to their rule. Final
-     review done; its critical and important findings fixed. **Waiting
-     for David's yes** to merge.
+     review done; its critical and important findings fixed. David's
+     follow-ups, all in #38: Learn notation on by default (own setting);
+     every Learn staff numbers chord tones (altered ones as ♯5, ♯11 …),
+     except Far tones, near tones, which keeps ranks; the rootless rule
+     plays rootless with a Play the root in the bass switch; his D–9,
+     G13, CΔ13 example; and a fix for rule examples that had no tempo.
    - **Deferred from the part C review (small):** the tests check
      parallel and contrary fifths and octaves but not direct ones or
      spacing; rule example headings read "Listen: Before: …";
      Ctrl/Cmd-click on a rule link is swallowed.
-   - **After part C merges:** the course is complete. Left: the small
-     deferred items above, and the two claims waiting on sources below.
+   - **Left on the course:** the small deferred items above, and the two
+     claims waiting on sources below.
+   - **Header and UX/UI audit** (David, 2026-12-14): bigger name and mark
+     in the header, a two-row phone header, a 24 px checkbox; audit
+     notes in the draft PR. Waiting for David's yes.
    - **Research:** David searches Google Scholar himself and uploads
      papers as PDFs (see CLAUDE.md). Two claims wait on better sources:
      the 1953 date (Wikipedia only) and Russell's influence on modal jazz
