@@ -104,44 +104,46 @@
   color-scheme: light;
 
   /* Colour: page and surfaces */
-  --bg:         oklch(0.91 0.025 80);  /* #eae0cf page */
-  --bg2:        oklch(0.89 0.027 79);  /* #e5d9c7 alternate band */
-  --bg3:        oklch(0.865 0.03 78);  /* #ded1bd wells, timeline rail */
-  --surface:    oklch(0.937 0.022 81);  /* #f2e9da one step lighter */
-  --card:       oklch(0.94 0.021 81 / 0.92);  /* renders about #f2e9da */
-  --card-2:     oklch(0.945 0.02 82 / 0.95);  /* #f4ecde */
-  --card-hover: oklch(0.952 0.019 82 / 0.96);  /* #f6eee1 */
-  --nav-bg:     oklch(0.91 0.025 80 / 0.8);
+  --bg:         #faf9f5;  /* ivory page (David 2026-12-14; was #eae0cf beige) */
+  --bg2:        #f3f1ea;  /* alternate band */
+  --bg3:        #e8e6dc;  /* wells, timeline rail */
+  --surface:    #ffffff;  /* white cards lift off the ivory */
+  --card:       #ffffff;
+  --card-2:     #fdfcf9;
+  --card-hover: #fbfaf6;
+  --nav-bg:     rgba(250, 249, 245, 0.88);
 
   /* Colour: text, strongest first */
-  --white:  #14110e;
-  --text:   #2b2824;
-  --muted2: oklch(0.41 0.017 78);  /* #504940, was #554f46 */
-  --muted:  oklch(0.445 0.019 79);  /* #5a5348, was #665f54 */
+  --white:  #141413;
+  --text:   #2a2926;
+  --muted2: #4a4843;
+  --muted:  #55534d;
 
   /* Colour: accents */
-  --amber:         oklch(0.453 0.094 76);  /* #744e03, was #77510a */
-  --amber-dim:     oklch(0.453 0.094 76 / 0.08);
+  /* Deep clay, 5.7:1 on the ivory (David 2026-12-14; was amber #744e03). */
+  --amber:         #9e4a30;
+  --amber-dim:     rgba(158, 74, 48, 0.10);
   --teal:          oklch(0.432 0.093 171);  /* #006049, was #0d7159 */
   --teal-dim:      oklch(0.432 0.093 171 / 0.10);
-  --on-accent:     oklch(0.955 0.02 85);  /* #f6efe1 cream on the amber */
-  --on-amber-soft: oklch(0.95 0.022 84 / 0.95);
+  --on-accent:     #faf9f5;  /* ivory on the clay, 5.7:1 */
+  --on-amber-soft: rgba(250, 249, 245, 0.95);
   --accent-top:    color-mix(in oklab, var(--amber) 92%, var(--on-accent));
 
   /* Colour: lines. --line/--line-2 are the current pair; --border/--border2 are the older, slightly fainter pair a few components still use */
   --line:    rgba(20, 17, 14, 0.10);
   --line-2:  rgba(20, 17, 14, 0.20);
-  --border:  rgba(0,0,0,0.10);
-  --border2: rgba(0,0,0,0.18);
+  --border:  rgba(20, 20, 19, 0.14);  /* firmer card edges for depth */
+  --border2: rgba(20, 20, 19, 0.28);
 
   /* Colour: light effects */
-  --hi:        oklch(0.955 0.018 84 / 0.7);  /* warm cream tint, not white */
-  --glow-a:    rgba(232, 160, 48, 0.20);
-  --spot:      rgba(119, 81, 10, 0.05);
+  --hi:        rgba(255, 255, 255, 0.8);
+  --glow-a:    rgba(158, 74, 48, 0.12);
+  --spot:      rgba(158, 74, 48, 0.05);
   --sheen:     rgba(0, 0, 0, 0.22);
-  --btn-inset: oklch(0.96 0.03 85 / 0.3);
-  --shadow:    0 1px 2px rgba(20, 17, 14, 0.05), 0 24px 48px -32px rgba(20, 17, 14, 0.30);
-  --grain-op:  0.035;
+  --btn-inset: rgba(255, 255, 255, 0.3);
+  /* A light top edge, a contact shadow and a soft drop: cards lift off the page. */
+  --shadow:    inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 1px 2px rgba(20, 20, 19, 0.06), 0 12px 28px -16px rgba(20, 20, 19, 0.22);
+  --grain-op:  0;  /* ivory stays clean and flat */
 
   /* Exercise categories: one gradient per style (see "Drum exercises") */
   --cat-rock-1:   oklch(0.455 0.094 76);

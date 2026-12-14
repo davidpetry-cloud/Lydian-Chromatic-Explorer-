@@ -25,6 +25,9 @@ const make = (tag, { cls, text, attrs } = {}) => {
   return node;
 };
 
+// Smooth scrolling unless the person asked for less motion.
+const smoothScroll = () => (matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth');
+
 export function mountLearn({ app, announce }) {
   const root = document.getElementById('learn-root');
   let active = null; // { id, items, now, label, play }
@@ -127,7 +130,7 @@ export function mountLearn({ app, announce }) {
   // the chapter heading rather than changing the address, which picks the view.
   const hasContent = (id) => LEARN.some((s) => s.chapter === id) || (id === 'exercises' && EXERCISES.length > 0);
   const chapters = CHAPTERS.filter((c) => hasContent(c.id));
-  const nav = make('nav', { cls: 'learn-contents', attrs: { 'aria-label': 'Chapters' } });
+  const nav = make('nav', { cls: 'learn-contents', attrs: { 'aria-label': 'Chapters', id: 'learn-contents', tabindex: '-1' } });
   const contents = make('ol');
   const wraps = new Map();
   for (const c of chapters) {
@@ -282,6 +285,19 @@ export function mountLearn({ app, announce }) {
     cols.append(group('Jazz', 'jazz', 'vl-col-jazz'), group('Classical', 'classical', 'vl-col-classical'));
     box.append(group('Both traditions', 'both', 'vl-both'), cols, group('Planing', 'planing', 'vl-planing'));
     wraps.get('voice-leading').append(box);
+  }
+
+  // Easy navigation (David, 2026-12-14): every chapter ends with a way back
+  // to the chapter list, which takes focus there without changing the address.
+  for (const wrap of wraps.values()) {
+    const back = make('a', { cls: 'to-contents', attrs: { href: '#learn-contents' } });
+    back.append(make('span', { text: '↑ ', attrs: { 'aria-hidden': 'true' } }), document.createTextNode('Back to contents'));
+    back.addEventListener('click', (e) => {
+      e.preventDefault();
+      nav.scrollIntoView({ block: 'start', behavior: smoothScroll() });
+      nav.focus({ preventScroll: true });
+    });
+    wrap.append(back);
   }
 
   // Learn's own Show notation switch: on unless the player turned it off.

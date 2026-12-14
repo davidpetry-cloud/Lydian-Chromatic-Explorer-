@@ -9,6 +9,10 @@ step) served from `public/` on Cloudflare Workers
   Playwright tests that run the app under the real security headers.
 - Look: use the tokens in `public/css/tokens.css` (copied from David
   Petry's site). Style in `public/css/app.css`; no inline styles.
+- Easy navigation is a strong rule (David, 2026-12-14): the menu stays
+  on screen while scrolling; every view ends with Back to top and links
+  to the other views; long pages have a contents list, and each part
+  ends with a way back to it. Targets at least 44 px.
 - Licensing (see `LICENSE`): code is PolyForm Noncommercial 1.0.0 with a
   `Required Notice` line to keep intact; the wording is all rights
   reserved. Record new third-party code or assets in
