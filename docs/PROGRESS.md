@@ -158,6 +158,12 @@ stands, so any future session (or person) can pick up from here.
      switch, shared with Practice); eight "How to use it" cards; "Start
      here" and "What's this?" in Practice. Accessibility and security
      checks done. **Waiting for David's yes** to merge.
+   - **Deferred from the part A review (small):** a sources-doc table row
+     left stranded after the new subsections; cut claims listed inline
+     rather than under "Sources differ, or not enough found"; contents
+     links opened in a new tab land on Practice; the minor-seven card
+     repeats the vertical stop's example; every staff box is a tab stop
+     even when it doesn't scroll.
    - **Resume here (after part A merges):** part B, Tasks 6–8
      (exercises; tension and release), on a new branch from `main`.
    - **Research:** David searches Google Scholar himself and uploads
