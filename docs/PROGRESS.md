@@ -1,6 +1,6 @@
 # Progress bookmark
 
-Last updated: 2026-12-14 (#35 merged; Learn course designed and planned, part A next).
+Last updated: 2026-12-14 (Learn course designed and planned, part A next; repository settings finished).
 stands, so any future session (or person) can pick up from here.
 
 ## Live
@@ -166,8 +166,10 @@ stands, so any future session (or person) can pick up from here.
      `docs/theory-sources.md`), and add Wikipedia only if it answers.
    - **Optional:** the Sheet Music Analysis plugin could double-check the
      part C voice-leading examples; scores sent to it leave Claude.
-   - **David's own follow-up:** require the `test` check in both
-     repositories' "Protect main" rulesets.
+   - **Repository settings (done 2026-12-14):** both repositories'
+     "Protect main" rulesets require the `test` check, and private
+     vulnerability reporting and Dependabot security updates are on in
+     both.
 
 1. **GitHub About section:** done. One topic is misspelled,
    `george-russel` (missing an "l"). David can fix it in the repo's About
