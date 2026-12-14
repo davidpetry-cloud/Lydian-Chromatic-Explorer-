@@ -178,6 +178,7 @@ export const LEARN = Object.freeze([
     ],
     example: {
       label: 'A far tone falling to a near one',
+      count: 'rank', // this stop's lesson is the ranks themselves
       description: 'C major 7 ♯5 to C major 7, twice. Listen to G♯ fall a half step to G.',
       bpm: 72,
       chords: [{ symbol: 'C+maj7', beats: 4 }, { symbol: 'Cmaj7', beats: 4 }, { symbol: 'C+maj7', beats: 4 }, { symbol: 'Cmaj7', beats: 8 }],

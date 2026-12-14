@@ -11,11 +11,12 @@ import { fourTones, voiceAs } from './voicings.js';
 import { chordNotes, QUALITIES } from './chords.js';
 import { rankFrom } from './reading.js';
 
-const w = (id, name, description, sources) => Object.freeze({ id, name, description, sources: Object.freeze(sources), status: 'verified' });
+// `rule` names the Learn voice-leading rule (data/voicelead.js) each way follows.
+const w = (id, name, description, sources, rule) => Object.freeze({ id, name, description, sources: Object.freeze(sources), rule, status: 'verified' });
 
 export const WAYS = Object.freeze([
-  w('smooth', 'Smooth', 'Shared notes stay put; the other voices move as little as possible in total.', ['rwu-part-writing', 'harmony-musicianship-common-tone']),
-  w('planing', 'Same shape', 'The whole shape slides in parallel to the next chord (planing).', ['hutchinson-planing', 'learnmusictheory-planing']),
+  w('smooth', 'Smooth', 'Shared notes usually stay put; the other voices move as little as possible in total, the way jazz and classical voice leading both start. It doesn’t check for parallel fifths or octaves.', ['rwu-part-writing', 'harmony-musicianship-common-tone', 'keller-rootless'], 'common-tones'),
+  w('planing', 'Same shape', 'When the chord type stays the same, the whole shape slides in parallel: planing, with parallels on purpose. Otherwise the next chord takes the same voicing type, placed nearest.', ['hutchinson-planing', 'learnmusictheory-planing'], 'planing'),
 ]);
 
 const mod12 = (x) => ((x % 12) + 12) % 12;

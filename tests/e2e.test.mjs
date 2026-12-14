@@ -2086,12 +2086,11 @@ test('another site cannot frame the app', async () => {
 
 // ---------- Learn: progressions on the grand staff ----------
 
-test('Learn: with notation on, an example shows its chords in order on one grand staff', async () => {
+test('Learn: notation starts on, an example shows its chords in order on one grand staff', async () => {
   const { page, problems } = await open('/#learn');
   const box = page.locator('#learn-ingoing-outgoing .learn-staff');
-  assert.equal(await box.isVisible(), false, 'notation starts off');
-  await page.click('#learn-notation');
-  assert.equal(await page.getAttribute('#learn-notation', 'aria-pressed'), 'true');
+  assert.equal(await page.getAttribute('#learn-notation', 'aria-pressed'), 'true', 'notation starts on in Learn');
+  assert.equal(await box.isVisible(), true);
   assert.equal(await box.locator('svg.staff').count(), 1);
   const chords = (await page.locator('#learn-ingoing-outgoing .learn-chords li').allTextContents()).map((t) => t.split(' · ')[0]);
   assert.deepEqual(await box.locator('.staff-symbol').allTextContents(), chords);
@@ -2102,9 +2101,16 @@ test('Learn: with notation on, an example shows its chords in order on one grand
     assert.ok(next > at, `${name} after position ${at} in: ${label}`);
     at = next;
   }
-  // One switch: Practice's Show notation follows the same setting.
-  assert.equal(await page.getAttribute('#show-notation', 'aria-pressed'), 'true');
+  // Learn and Practice keep separate settings: Practice still starts off.
+  assert.equal(await page.getAttribute('#show-notation', 'aria-pressed'), 'false');
   await page.click('#learn-notation');
+  assert.equal(await page.getAttribute('#learn-notation', 'aria-pressed'), 'false');
+  assert.equal(await box.isVisible(), false);
+  assert.equal(await page.getAttribute('#show-notation', 'aria-pressed'), 'false');
+  // Turning it off is remembered.
+  await page.reload();
+  await page.waitForSelector('#learn-notation');
+  assert.equal(await page.getAttribute('#learn-notation', 'aria-pressed'), 'false');
   assert.equal(await box.isVisible(), false);
   assert.deepEqual(problems, []);
   await page.close();
@@ -2112,6 +2118,7 @@ test('Learn: with notation on, an example shows its chords in order on one grand
 
 test('Learn: voice-leading examples always show the grand staff', async () => {
   const { page } = await open('/#learn');
+  await page.click('#learn-notation');
   assert.equal(await page.getAttribute('#learn-notation', 'aria-pressed'), 'false');
   assert.equal(await page.isVisible('#learn-voice-leading-bass .learn-staff svg.staff'), true);
   await page.close();
@@ -2121,7 +2128,6 @@ test('Learn: at 320 px the staves scroll inside their own box, never the page', 
   const page = await browser.newPage({ viewport: { width: 320, height: 800 } });
   await page.goto(server.url + '/#learn');
   await page.waitForSelector('#learn-notation');
-  await page.click('#learn-notation');
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= 320), 'no sideways page scroll');
   const box = page.locator('#learn-voice-leading-bass .learn-staff');
   assert.ok(await box.evaluate((b) => b.scrollWidth > b.clientWidth), 'the long example scrolls inside its box');
@@ -2174,7 +2180,6 @@ test('Learn: How to use it fits a 390 px screen without sideways scrolling', asy
   const page = await browser.newPage({ viewport: { width: 390, height: 800 } });
   await page.goto(server.url + '/#learn');
   await page.waitForSelector('#howto-ear');
-  await page.click('#learn-notation');
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= 390));
   await page.close();
 });
@@ -2314,7 +2319,6 @@ test('Learn: Exercises fit a 390 px screen without sideways scrolling', async ()
   const page = await browser.newPage({ viewport: { width: 390, height: 800 } });
   await page.goto(server.url + '/#learn');
   await page.waitForSelector('#ex-voicing-into');
-  await page.click('#learn-notation');
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= 390));
   await page.close();
 });
@@ -2325,12 +2329,194 @@ test('Learn: Tension and release shows six sections; each example plays and draw
   const { page, problems } = await open('/#learn');
   const secs = page.locator('#learn-tension section.learn-section');
   assert.equal(await secs.count(), 6);
-  await page.click('#learn-notation');
   const pedal = page.locator('#learn-pedal-point');
   assert.ok(await pedal.locator('.learn-ideas li').count() >= 2);
   assert.ok(await pedal.locator('.learn-staff:not([hidden]) svg').count() === 1);
   await pedal.locator('.learn-play').click();
   await page.waitForFunction(() => document.querySelector('#learn-pedal-point .learn-example [aria-pressed="true"]'));
   assert.deepEqual(problems, []);
+  await page.close();
+});
+
+// ---------- Learn: voice-leading rules ----------
+
+test('Learn: voice-leading rules sit side by side, Both above, Jazz and Classical in columns, Planing below', async () => {
+  const { page, problems } = await open('/#learn');
+  const box = page.locator('#learn-rules');
+  assert.deepEqual(await box.locator('h4').allTextContents(), ['Both traditions', 'Jazz', 'Classical', 'Planing']);
+  assert.equal(await box.locator('article.vl-rule').count(), 7);
+  assert.equal(await box.locator('.vl-col-jazz article.vl-rule').count(), 2);
+  assert.equal(await box.locator('.vl-col-classical article.vl-rule').count(), 3);
+  // Voice-leading staves always show, whatever Show notation says.
+  const par = page.locator('#vl-parallels');
+  assert.equal(await par.locator('.learn-staff:not([hidden]) svg').count(), 2);
+  assert.match(await par.locator('.vl-fault').textContent(), /parallel fifths.*parallel octaves/);
+  assert.match(await par.locator('.learn-staff').first().getAttribute('aria-label'), /parallel fifths/);
+  // The rootless rule also shows the same ii–V–I with the roots in the bass.
+  const rootless = page.locator('#vl-rootless');
+  assert.equal(await rootless.locator('.learn-staff:not([hidden]) svg').count(), 2);
+  assert.match(await rootless.locator('h6').nth(1).textContent(), /D–9.*G13.*CΔ13/);
+  assert.match(await rootless.locator('h6').nth(0).textContent(), /D–9.*G13.*CΔ9/);
+  assert.deepEqual(problems, []);
+  await page.close();
+});
+
+test('Learn: every voice-leading rule example plays at a real tempo, with no audio errors', async () => {
+  const { page, problems } = await open('/#learn');
+  const plays = page.locator('#learn-rules .learn-play');
+  const n = await plays.count();
+  assert.ok(n >= 12);
+  for (let i = 0; i < n; i++) {
+    await plays.nth(i).click();
+    await page.waitForFunction((k) => document.querySelectorAll('#learn-rules .learn-play')[k].getAttribute('aria-pressed') === 'true', i);
+    const bpm = await page.evaluate(async () => (await import('/js/main.js')).app.transport.current()?.bpm);
+    assert.ok(Number.isFinite(bpm) && bpm > 0, `example ${i}: bpm ${bpm}`);
+    await page.locator('#learn-rules .learn-stop').nth(i).click();
+  }
+  await page.waitForTimeout(300);
+  assert.deepEqual(problems, []);
+  await page.close();
+});
+
+test('Learn: a rule’s before and after each play, one at a time', async () => {
+  const { page } = await open('/#learn');
+  const plays = page.locator('#vl-parallels .learn-play');
+  await plays.nth(0).click();
+  await page.waitForFunction(() => document.querySelectorAll('#vl-parallels .learn-play[aria-pressed="true"]').length === 1);
+  await plays.nth(1).click();
+  await page.waitForFunction(() => {
+    const p = [...document.querySelectorAll('#vl-parallels .learn-play')].map((b) => b.getAttribute('aria-pressed'));
+    return p[0] === 'false' && p[1] === 'true';
+  });
+  await page.close();
+});
+
+test('Learn: the rules fit a 320 px screen without sideways scrolling', async () => {
+  const page = await browser.newPage({ viewport: { width: 320, height: 800 } });
+  await page.goto(server.url + '/#learn');
+  await page.waitForSelector('#vl-planing');
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= 320));
+  await page.close();
+});
+
+test('Practice: each way into the next chord links to its rule in Learn, which takes focus', async () => {
+  const { page } = await open('/#practice');
+  await page.fill('#next-chord', 'C7');
+  await page.press('#next-chord', 'Enter');
+  await page.waitForSelector('#leads li');
+  const links = page.locator('#leads a.lead-rule');
+  assert.equal(await links.count(), 2);
+  assert.match(await links.first().textContent(), /Read the rule in Learn/);
+  assert.ok((await links.first().boundingBox()).height >= 44, 'a 44 px target');
+  // WCAG 2.5.3: the accessible name contains the visible words.
+  const name = await links.first().getAttribute('aria-label');
+  assert.ok(name === null || name.startsWith('Read the rule in Learn'), name);
+  await links.nth(1).click();
+  await page.waitForFunction(() => location.hash === '#learn' && !document.getElementById('view-learn').hidden
+    && document.activeElement?.id === 'vl-h-planing');
+  await page.close();
+});
+
+test('Learn: voice-leading staves number each note by its place in its own chord; other staves keep gravity ranks', async () => {
+  const { page } = await open('/#learn');
+  // Tendency tones, after: G7 is G2 G3 F4 B4, so 1 1 7 3; C is C2 G3 E4 C5, so 1 5 3 1.
+  const staff = page.locator('#vl-tendency-tones .learn-staff').nth(1);
+  const label = await staff.locator('svg').getAttribute('aria-label');
+  assert.match(label, /G2 chord tone 1/);
+  assert.match(label, /F4 chord tone 7/);
+  assert.match(label, /B4 chord tone 3/);
+  const numbers = await staff.locator('text.staff-rank').allTextContents();
+  assert.deepEqual(numbers, ['1', '1', '7', '3', '1', '5', '3', '1']);
+  // The chapter says what the numbers mean.
+  assert.match(await page.locator('#learn-numbers').textContent(), /1 is the root/);
+  // The bass stop in the same chapter counts chord tones too.
+  assert.match(await page.locator('#learn-voice-leading-bass .learn-staff svg').getAttribute('aria-label'), /chord tone/);
+  // Learn numbers chord tones everywhere, except the one stop that teaches ranks.
+  assert.match(await page.locator('#learn-horizontal .learn-staff svg').getAttribute('aria-label'), /chord tone \d/);
+  assert.match(await page.locator('#learn-gravity-distance .learn-staff svg').getAttribute('aria-label'), /rank \d/);
+  assert.doesNotMatch(await page.locator('#learn-gravity-distance .learn-staff svg').getAttribute('aria-label'), /chord tone/);
+  assert.match(await page.locator('#learn-gravity-distance .staff-numbers').textContent(), /gravity rank/i);
+  await page.close();
+});
+
+// Chord-tone numbers per chord, in staff order, from a staff's label.
+const chordToneNumbers = (label) => label.split(/Chord \d+, /).slice(1).map((c) => [...c.matchAll(/chord tone (\d+)/g)].map((m) => m[1]));
+
+test('Learn: the suspension staff numbers G7sus4 as 1, 4, 5, 7, 1 and G7 as 1, 3, 5, 7, 1 (David, 2026-12-14)', async () => {
+  const { page } = await open('/#learn');
+  const label = await page.locator('#learn-suspension .learn-staff svg').getAttribute('aria-label');
+  const [, sus, dom] = chordToneNumbers(label);
+  assert.deepEqual(sus, ['1', '4', '5', '7', '1']);
+  assert.deepEqual(dom, ['1', '3', '5', '7', '1']);
+  // The top of Learn says what the numbers mean.
+  assert.match(await page.locator('#learn-numbers').textContent(), /place in its own chord/);
+  await page.close();
+});
+
+test('Learn: every staff note has a chord-tone number that belongs to its chord', async () => {
+  const { page } = await open('/#learn');
+  const labels = await page.locator('#view-learn .learn-staff svg').evaluateAll((svgs) => svgs
+    .filter((s) => !s.closest('#learn-gravity-distance')).map((s) => s.getAttribute('aria-label')));
+  for (const label of labels) assert.doesNotMatch(label, /rank \d/, label.slice(0, 80));
+  const allowed = /^((sharp|flat) (5|9|11|13)|1|2|3|4|5|6|7|9|11|13)$/;
+  let counted = 0;
+  for (const label of labels) {
+    for (const n of label.matchAll(/chord tone ([^.,]+)[.,]/g)) { assert.match(n[1], allowed, `${n[1]} in ${label}`); counted += 1; }
+  }
+  // Altered tones say so: G♯ in CΔ7♯5 is the ♯5, F♯ in C7♯11 the ♯11.
+  const io = await page.locator('#learn-ingoing-outgoing .learn-staff svg').getAttribute('aria-label');
+  assert.match(io, /G sharp 4 chord tone sharp 5/);
+  assert.match(io, /F sharp 4 chord tone sharp 11/);
+  const texts = await page.locator('#learn-ingoing-outgoing .learn-staff svg text').allTextContents();
+  assert.equal(texts.filter((t) => t === '♯5').length, 1);
+  assert.equal(texts.filter((t) => t === '♯11').length, 1);
+  assert.ok(counted > 100, `${counted} numbered notes`);
+  await page.close();
+});
+
+test('Learn: the rootless rule plays without the root by default, with a switch to add it (David, 2026-12-14)', async () => {
+  const { page, problems } = await open('/#learn');
+  const rule = page.locator('#vl-rootless');
+  const toggle = rule.locator('.vl-root-toggle');
+  assert.equal(await toggle.getAttribute('aria-pressed'), 'false');
+  assert.match(await toggle.textContent(), /root/i);
+  // Rootless: no bass note on the staff, none in what plays.
+  const firstLabel = () => rule.locator('.learn-staff svg').first().getAttribute('aria-label');
+  assert.doesNotMatch(await firstLabel(), /D2/);
+  const played = async () => {
+    await rule.locator('.learn-play').first().click();
+    await page.waitForFunction(() => document.querySelector('#vl-rootless .learn-play[aria-pressed="true"]'));
+    const steps = await page.evaluate(async () => (await import('/js/main.js')).app.transport.current().steps);
+    await rule.locator('.learn-stop').first().click();
+    return steps;
+  };
+  assert.deepEqual((await played())[0], [53, 57, 60, 64]);
+  // With the root: the bass plays the root, and the staff shows it.
+  await toggle.click();
+  assert.equal(await toggle.getAttribute('aria-pressed'), 'true');
+  assert.match(await firstLabel(), /D2 chord tone 1/);
+  assert.deepEqual((await played())[0], [38, 53, 57, 60, 64]);
+  // The switch covers both examples in the rule.
+  assert.match(await rule.locator('.learn-staff svg').nth(1).getAttribute('aria-label'), /C2 chord tone 1/);
+  assert.deepEqual(problems, []);
+  await page.close();
+});
+
+test('Learn: staff numbers never overlap, even three-character ones like ♯11', async () => {
+  const { page } = await open('/#learn');
+  const clashes = await page.$$eval('#view-learn .learn-staff svg', (svgs) => {
+    const out = [];
+    for (const svg of svgs) {
+      const boxes = [...svg.querySelectorAll('text.staff-rank, .staff-glyph:not(.staff-clef), text.staff-symbol')].map((t) => ({ t: t.textContent, r: t.getBoundingClientRect() }));
+      for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) {
+        const a = boxes[i].r; const b = boxes[j].r;
+        const ix = Math.min(a.right, b.right) - Math.max(a.left, b.left);
+        const iy = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+        if (ix > 1 && iy > 1 && (/\d/.test(boxes[i].t) || /\d/.test(boxes[j].t))) out.push(`${boxes[i].t} × ${boxes[j].t}`);
+      }
+    }
+    return out;
+  });
+  assert.deepEqual(clashes, []);
   await page.close();
 });

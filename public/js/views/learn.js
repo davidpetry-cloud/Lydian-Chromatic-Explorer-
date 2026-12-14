@@ -5,12 +5,14 @@
 import { LEARN, CHAPTERS } from '../data/learn.js';
 import { HOWTO } from '../data/howto.js';
 import { EXERCISES } from '../data/exercises.js';
+import { VOICE_RULES } from '../data/voicelead.js';
+import { pc } from '../theory/notes.js';
 import { SOURCES } from '../data/sources.js';
 import { parseChord, chordName, lydianAnalysis } from '../theory/chords.js';
 import { voiceProgression } from '../theory/voicing.js';
 import { spellerFor } from '../theory/spelling.js';
 import { drawStaff, staffChord } from './staff-view.js';
-import { notationOn, setNotation, onNotationChange } from './notation-state.js';
+import { learnNotationOn, setLearnNotation, onLearnNotationChange } from './notation-state.js';
 
 const TRADITION = { russell: 'Russell’s idea', classical: 'Classical voice leading', both: 'Both views' };
 const VIEW_NAMES = { practice: 'Practice', gravity: 'Gravity' };
@@ -36,17 +38,24 @@ export function mountLearn({ app, announce }) {
     active = null;
   }
 
+  const redraws = new WeakMap(); // example element → redraw its staff
+
   // One example: its chords, a grand staff (voiced as it plays), and Play and
-  // Stop. Used by the sections and by the How to use it cards.
-  function exampleBlock({ key, example, heading, always = false }) {
+  // Stop. Used by the sections and by the How to use it cards. Each note is
+  // numbered by its place in its chord, unless the example asks for gravity
+  // ranks. withBass says whether the bass note plays (a rootless switch).
+  function exampleBlock({ key, example, heading, always = false, withBass = () => true }) {
+    const count = example.count === 'rank' ? 'rank' : 'member';
+    // Examples without their own tempo (the voice-leading rules) play at an unhurried 72.
+    const bpm = example.bpm ?? 72;
     const ex = make('div', { cls: 'learn-example' });
     ex.append(make(heading, { text: `Listen: ${example.label}` }));
     if (example.description) ex.append(make('p', { cls: 'hint', text: example.description }));
     const list = make('ol', { cls: 'learn-chords', attrs: { 'aria-label': 'Chords in this example' } });
-    const chords = example.chords.map(({ symbol, beats }) => {
+    const chords = example.chords.map(({ symbol, beats, midis }) => {
       const chord = parseChord(symbol);
       list.append(make('li', { text: `${chordName(chord)} · ${beats} beats` }));
-      return { chord, beats };
+      return { chord, beats, midis };
     });
     const items = [...list.children];
     const row = make('div', { cls: 'control-row' });
@@ -64,18 +73,32 @@ export function mountLearn({ app, announce }) {
     row.append(play, stop);
     // Every chord of the example on one grand staff, voiced as it plays.
     // Voice-leading examples always show it; the rest follow Show notation.
-    const voiced = voiceProgression(chords.map((c) => c.chord));
-    const staff = drawStaff({ chords: chords.map(({ chord }, i) => {
+    // Hand-written voicings (the voice-leading rules) play exactly as written.
+    const voiced = chords.every((c) => c.midis)
+      ? chords.map((c) => ({ bass: 36 + pc(c.chord.bass), upper: c.midis }))
+      : voiceProgression(chords.map((c) => c.chord));
+    const drawn = () => drawStaff({ chords: chords.map(({ chord }, i) => {
       const centre = lydianAnalysis(chord).tonic ?? chord.root;
-      return staffChord(chord, centre, voiced[i].upper, spellerFor(chord, centre));
+      return staffChord(chord, centre, voiced[i].upper, spellerFor(chord, centre), { count, bass: withBass() });
     }) });
     const staffBox = make('div', { cls: 'learn-staff', attrs: {
-      tabindex: '0', role: 'group', 'aria-label': `Notation for ${example.label}; scrolls sideways when it is wider than the page`,
+      tabindex: '0', role: 'group',
+      'aria-label': `Notation for ${example.label}.${example.fault ? ` ${example.fault}` : ''} Scrolls sideways when it is wider than the page.`,
     } });
-    staffBox.append(staff);
+    staffBox.append(drawn());
+    redraws.set(ex, () => staffBox.replaceChildren(drawn()));
     if (always) staffBox.dataset.always = 'true';
     staffBoxes.push(staffBox);
-    ex.append(list, staffBox, row, now);
+    ex.append(list, staffBox);
+    if (count === 'rank') {
+      ex.append(make('p', { cls: 'hint staff-numbers', text: 'The numbers on this staff are gravity ranks, not chord tones: 1 is home, and the higher the number, the further from home.' }));
+    }
+    if (example.fault) {
+      const fault = make('p', { cls: 'vl-fault' });
+      fault.append(make('strong', { text: 'At fault:' }), document.createTextNode(` ${example.fault}`));
+      ex.append(fault);
+    }
+    ex.append(row, now);
 
     play.addEventListener('click', async () => {
       // A second press stops it, like Practice's Play toggles.
@@ -87,8 +110,8 @@ export function mountLearn({ app, announce }) {
       active = { id: key, items, now, label, play };
       play.setAttribute('aria-pressed', 'true');
       app.transport.play({
-        kind: 'progression', owner: 'learn', loop: false, bpm: example.bpm, label,
-        steps: voiced.map((v) => [v.bass, ...v.upper]),
+        kind: 'progression', owner: 'learn', loop: false, bpm, label,
+        steps: voiced.map((v) => (withBass() ? [v.bass, ...v.upper] : [...v.upper])),
         durations: chords.map((c) => c.beats),
       });
       if (!items[0].hasAttribute('aria-current')) now.textContent = `Playing: ${label}`;
@@ -139,7 +162,10 @@ export function mountLearn({ app, announce }) {
       card.append(ul);
     }
 
-    if (s.example) card.append(exampleBlock({ key: s.id, example: s.example, heading: 'h4', always: s.chapter === 'voice-leading' }));
+    if (s.example) {
+      const vl = s.chapter === 'voice-leading';
+      card.append(exampleBlock({ key: s.id, example: s.example, heading: 'h4', always: vl }));
+    }
 
     const foot = make('p', { cls: 'learn-foot hint' });
     if (s.try) {
@@ -214,14 +240,58 @@ export function mountLearn({ app, announce }) {
     }
   }
 
-  // Learn's own Show notation switch shares its setting with Practice's.
+  // Voice-leading rules: both traditions first, then jazz and classical side
+  // by side, then planing. Each rule's before and after play as written.
+  if (wraps.has('voice-leading')) {
+    const box = make('section', { cls: 'card learn-rules', attrs: { id: 'learn-rules', 'aria-labelledby': 'learn-h-rules' } });
+    box.append(make('h3', { text: 'Rules, side by side', attrs: { id: 'learn-h-rules' } }));
+    box.append(make('p', { text: 'Jazz and classical teaching share a starting point and then part ways. Each rule plays a before and an after; the staff always shows, and a before names the voices at fault.' }));
+    const group = (title, tradition, cls) => {
+      const g = make('div', { cls: `vl-group ${cls}` });
+      g.append(make('h4', { text: title }));
+      for (const r of VOICE_RULES.filter((x) => x.tradition === tradition)) {
+        const a = make('article', { cls: 'vl-rule', attrs: { id: `vl-${r.id}`, 'aria-labelledby': `vl-h-${r.id}` } });
+        a.append(make('h5', { text: r.rule, attrs: { id: `vl-h-${r.id}`, tabindex: '-1' } }), make('p', { text: r.why }));
+        // Rootless rules play without the root until the player adds it.
+        let rootOn = !r.rootSwitch;
+        const withBass = () => rootOn;
+        const blocks = [];
+        if (r.rootSwitch) {
+          const sw = make('button', { cls: 'btn vl-root-toggle', text: 'Play the root in the bass', attrs: { type: 'button', 'aria-pressed': 'false' } });
+          sw.addEventListener('click', () => {
+            rootOn = !rootOn;
+            sw.setAttribute('aria-pressed', String(rootOn));
+            if (blocks.some((b) => b.contains(active?.play))) app.transport.stop('user');
+            for (const b of blocks) redraws.get(b)();
+            announce(rootOn ? 'Root on: the bass plays each chord’s root.' : 'Rootless: the bass is left out.');
+          });
+          const swRow = make('div', { cls: 'control-row' });
+          swRow.append(sw);
+          a.append(swRow);
+        }
+        const block = (k, ex) => { const b = exampleBlock({ key: `vl-${r.id}-${k}`, example: ex, heading: 'h6', always: true, withBass }); blocks.push(b); return b; };
+        if (r.before) a.append(block('before', r.before));
+        a.append(block('after', r.after));
+        r.also.forEach((ex, i) => a.append(block(`also-${i}`, ex)));
+        a.append(make('p', { cls: 'learn-foot hint', text: `Sources: ${sourceRefs(r.sources)} (see Reference)` }));
+        g.append(a);
+      }
+      return g;
+    };
+    const cols = make('div', { cls: 'vl-cols' });
+    cols.append(group('Jazz', 'jazz', 'vl-col-jazz'), group('Classical', 'classical', 'vl-col-classical'));
+    box.append(group('Both traditions', 'both', 'vl-both'), cols, group('Planing', 'planing', 'vl-planing'));
+    wraps.get('voice-leading').append(box);
+  }
+
+  // Learn's own Show notation switch: on unless the player turned it off.
   const toggle = document.getElementById('learn-notation');
   const showStaves = () => {
-    toggle.setAttribute('aria-pressed', String(notationOn()));
-    for (const b of staffBoxes) b.hidden = !(b.dataset.always || notationOn());
+    toggle.setAttribute('aria-pressed', String(learnNotationOn()));
+    for (const b of staffBoxes) b.hidden = !(b.dataset.always || learnNotationOn());
   };
-  toggle.addEventListener('click', () => setNotation(!notationOn()));
-  onNotationChange(showStaves);
+  toggle.addEventListener('click', () => setLearnNotation(!learnNotationOn()));
+  onLearnNotationChange(showStaves);
   showStaves();
 
   app.transport.onStep(({ index, at }) => {

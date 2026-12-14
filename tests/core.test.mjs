@@ -612,6 +612,21 @@ test('the soft start is for the first press only: a restart while playing comes 
   assert.deepEqual(g.engine.holds.map((h) => h.fadeIn ?? 0), [1, 0]);
 });
 
+test('learnNotationPref is on unless the player turned Learn notation off (David, 2026-12-14)', async () => {
+  const { learnNotationPref } = await import('../public/js/prefs.js');
+  const box = {};
+  withStorage({ getItem: (k) => box[k] ?? null, setItem: (k, v) => { box[k] = v; } }, () => {
+    assert.equal(learnNotationPref(), true);
+    box['lce.learnNotation'] = 'false';
+    assert.equal(learnNotationPref(), false);
+    box['lce.learnNotation'] = '0';
+    assert.equal(learnNotationPref(), true);
+    box['lce.showNotation'] = 'false';
+    box['lce.learnNotation'] = 'true';
+    assert.equal(learnNotationPref(), true, 'Practice\'s setting does not change Learn\'s');
+  });
+});
+
 test('showNotationPref is off unless the player turned notation on', async () => {
   const { showNotationPref } = await import('../public/js/prefs.js');
   const box = {};
