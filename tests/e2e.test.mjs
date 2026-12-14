@@ -2690,3 +2690,68 @@ test('light theme: every visible line of text on Practice and Learn reads at 5:1
     await page.close();
   }
 });
+
+// ---------- Easy navigation: a strong rule (David, 2026-12-14) ----------
+
+const VIEW_IDS = ['practice', 'gravity', 'learn', 'reference'];
+
+test('every view ends with Back to top and links to the other views, each at least 44 px tall', async () => {
+  for (const view of VIEW_IDS) {
+    const { page, problems } = await open(`/#${view}`);
+    const end = page.locator(`#view-${view} nav.view-end`);
+    assert.equal(await end.count(), 1, `${view}: one end-of-page nav`);
+    const links = await end.locator('a').evaluateAll((as) => as.map((a) => a.getAttribute('href')));
+    assert.deepEqual(links.sort(), VIEW_IDS.filter((v) => v !== view).map((v) => `#${v}`).sort(), `${view}: links to the other three views`);
+    const heights = await end.locator('a, button').evaluateAll((els) => els.map((e) => e.getBoundingClientRect().height));
+    assert.ok(heights.length === 4 && heights.every((h) => h >= 44), `${view}: targets ${heights.join(', ')}`);
+    assert.deepEqual(problems, []);
+    await page.close();
+  }
+});
+
+test('Back to top returns to the top of the view and puts focus on its heading', async () => {
+  const { page, problems } = await open('/#learn');
+  const btn = page.locator('#view-learn nav.view-end .to-top');
+  await btn.scrollIntoViewIfNeeded();
+  assert.ok(await page.evaluate(() => scrollY) > 500, 'scrolled down first');
+  await btn.click();
+  await page.waitForFunction(() => scrollY < 5);
+  assert.equal(await page.evaluate(() => document.activeElement.id), 'h-learn');
+  assert.deepEqual(problems, []);
+  await page.close();
+});
+
+test('an end-of-view link opens that view at its heading', async () => {
+  const { page, problems } = await open('/#reference');
+  await page.locator('#view-reference nav.view-end a[href="#practice"]').click();
+  await page.waitForFunction(() => document.activeElement?.id === 'h-practice');
+  assert.equal(await page.locator('#view-practice').isVisible(), true);
+  assert.deepEqual(problems, []);
+  await page.close();
+});
+
+test('Learn: every chapter ends with Back to contents, which focuses the chapter list', async () => {
+  const { page, problems } = await open('/#learn');
+  const chapters = page.locator('#view-learn section.learn-chapter');
+  const n = await chapters.count();
+  assert.ok(n >= 4);
+  assert.equal(await page.locator('#view-learn section.learn-chapter > .to-contents').count(), n, 'one per chapter');
+  await page.locator('#view-learn section.learn-chapter > .to-contents').last().click();
+  await page.waitForFunction(() => document.activeElement?.closest('.learn-contents'));
+  const h = await page.locator('#view-learn section.learn-chapter > .to-contents').first().evaluate((e) => e.getBoundingClientRect().height);
+  assert.ok(h >= 44, `target ${h}px`);
+  assert.deepEqual(problems, []);
+  await page.close();
+});
+
+test('the menu stays on screen while scrolling, on desktop and phone', async () => {
+  for (const width of [1280, 390]) {
+    const { page, problems } = await open('/#learn');
+    await page.setViewportSize({ width, height: 800 });
+    await page.evaluate(() => scrollTo(0, 3000));
+    const top = await page.locator('.app-header .tabs').evaluate((e) => e.getBoundingClientRect().top);
+    assert.ok(top >= 0 && top < 200, `${width}: tabs at ${top}`);
+    assert.deepEqual(problems, []);
+    await page.close();
+  }
+});

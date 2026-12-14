@@ -441,3 +441,20 @@ input[type="number"] {
 .help-row { margin: 0 0 8px; }
 .whats-this { min-height: 44px; min-width: 44px; font-size: var(--fs-sm); }
 .whats-this-text { margin: 8px 0 12px; padding: 8px 12px; border-left: 3px solid var(--teal); max-width: 68ch; }
+
+/* ---------- Easy navigation (David, 2026-12-14) ---------- */
+/* The end of every view: back to the top, or on to another view. */
+.view-end {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px;
+  margin: 32px 0 8px; padding-top: 20px; border-top: 1px solid var(--line-2);
+}
+.view-end .to-top { min-height: 44px; }
+.view-end-links { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin: 0; }
+.view-end-links a, .to-contents {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 0 10px;
+  border-radius: var(--r); color: var(--white); font-weight: 600;
+}
+.view-end-links a:hover, .to-contents:hover { background: var(--amber-dim); }
+.to-contents { margin-top: 4px; justify-self: start; }
+.learn-contents:focus { outline: none; }
+.learn-contents:focus-visible { outline: 2px solid var(--amber); outline-offset: 4px; }

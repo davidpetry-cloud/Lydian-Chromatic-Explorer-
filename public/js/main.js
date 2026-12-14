@@ -127,6 +127,16 @@ showView(viewFromHash(location.hash), { focus: false });
 window.addEventListener('hashchange', () => {
   if (isViewHash(location.hash)) showView(viewFromHash(location.hash), { focus: true });
 });
+// Easy navigation (David, 2026-12-14): Back to top at the end of each view
+// returns to the top and puts focus on the view's heading.
+for (const btn of document.querySelectorAll('.view-end .to-top')) {
+  btn.addEventListener('click', () => {
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
+    btn.closest('.view').querySelector('h1').focus({ preventScroll: true });
+  });
+}
+
 // The skip link moves focus to the content without touching the URL or the view.
 document.getElementById('skip').addEventListener('click', (e) => {
   e.preventDefault();
