@@ -1,6 +1,40 @@
-# How to use the scales: short design
+# Learning the Lydian Chromatic Concept: design
 
-Approved by David on 2026-12-14 ("yes, run with it").
+Approved by David on 2026-12-14 ("yes, run with it"), then widened the
+same day: "you will be done with this when we have completely explained
+this concept, its theory, its purpose, practical exercises, inventive ways
+of using it to create tension and release, and proper voice leading."
+
+## The finish line (David's words, as a checklist)
+
+The Learn page is complete when it explains, with sources and sound:
+1. **The concept:** what the Lydian Chromatic Concept is, in plain words.
+2. **Its theory:** tonal gravity, the Lydian scale as home, the order of
+   the twelve tones, the seven principal scales, vertical and horizontal.
+3. **Its purpose:** why a player would use it, and what it changes
+   compared with ordinary chord-scale teaching.
+4. **Practical exercises:** step-by-step drills a player can do in the app.
+5. **Tension and release:** inventive ways to build and resolve tension
+   with it (scale choice, gravity distance, pedal points, harmonic rhythm,
+   horizontal lines over moving chords).
+6. **Proper voice leading:** the classical rules (common tones, stepwise
+   motion, tendency tones, doubling, parallels to avoid) and how the app's
+   voicings and "Into a next chord" put them to work.
+
+## How Learn is organised
+
+A short contents list at the top, then six chapters in that order. Each
+chapter is made of the existing "stop" pieces (paragraphs, a playable
+example, ideas, Try it, sources); new chapters add:
+- **Situation cards** (chapter 3): When / How / Hear it / Try it in
+  Practice (below).
+- **Exercise cards** (chapter 4): a goal, numbered steps, what to listen
+  for, and a Try it button that loads the chord in Practice.
+- **Rule lists** (chapter 6): each voice-leading rule in one line with a
+  playable before-and-after example.
+The six existing stops move into the chapters they belong to (home and
+away, ingoing and outgoing, vertical, horizontal → theory; voice leading
+and the bass → voice leading; two views → purpose).
 
 ## Why
 
@@ -15,8 +49,8 @@ comping, writing, ear training).
 
 ## What players see
 
-1. **"How to use it" on Learn,** above the six concept stops: one card
-   per playing situation. Each card has:
+1. **"How to use it" on Learn** (chapter 3): one card per playing
+   situation. Each card has:
    - **When:** the situation, in a player's words.
    - **How:** two to four plain steps.
    - **Hear it ▶︎:** a one-press example (the same player the Learn stops
@@ -61,6 +95,12 @@ comping, writing, ear training).
   would split learning across two tabs.
 - A guided tour overlay: rejected; it hides the page, is hard to make
   accessible, and is gone once dismissed.
+
+## Who it's for (my call)
+
+Players who can read chord symbols like Dm7 or G7 but have never met
+Russell: the Practice page assumes no more. Theory words are explained
+the first time they appear and in the glossary.
 
 ## Left to the builder
 
