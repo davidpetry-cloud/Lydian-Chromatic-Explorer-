@@ -1812,8 +1812,8 @@ test('changing the chord type keeps the slash bass', async () => {
 
 test('Learn: chapters of sections, each example plays and shows where it is', async () => {
   const { page, problems } = await open('/#learn');
-  assert.equal(await page.locator('#view-learn .learn-section').count(), 8);
-  assert.equal(await page.locator('#view-learn .learn-section > h3').count(), 8);
+  assert.equal(await page.locator('#view-learn .learn-section').count(), 14);
+  assert.equal(await page.locator('#view-learn .learn-section > h3').count(), 14);
   const section = page.locator('#learn-horizontal');
   await section.locator('.learn-play').click();
   await page.waitForFunction(() => /D–7/.test(document.querySelector('#learn-horizontal .learn-now').textContent));
@@ -1877,11 +1877,11 @@ test('Learn: the tradition label follows the heading', async () => {
 test('Learn: a contents list links to each chapter that has content, in order', async () => {
   const { page } = await open('/#learn');
   const links = page.locator('nav.learn-contents a');
-  assert.deepEqual(await links.allTextContents(), ['What it is', 'The theory', 'Why use it', 'Exercises', 'Voice leading']);
+  assert.deepEqual(await links.allTextContents(), ['What it is', 'The theory', 'Why use it', 'Exercises', 'Tension and release', 'Voice leading']);
   const chapters = await page.$$eval('#view-learn .learn-chapter', (els) => els.map((e) => e.id));
-  assert.deepEqual(chapters, ['learn-concept', 'learn-theory', 'learn-purpose', 'learn-exercises', 'learn-voice-leading']);
+  assert.deepEqual(chapters, ['learn-concept', 'learn-theory', 'learn-purpose', 'learn-exercises', 'learn-tension', 'learn-voice-leading']);
   assert.deepEqual(await page.$$eval('#view-learn .learn-chapter > h2', (els) => els.map((e) => e.textContent)),
-    ['What it is', 'The theory', 'Why use it', 'Exercises', 'Voice leading']);
+    ['What it is', 'The theory', 'Why use it', 'Exercises', 'Tension and release', 'Voice leading']);
   for (const [i, id] of chapters.entries()) {
     await links.nth(i).focus();
     await page.keyboard.press('Enter');
@@ -2316,5 +2316,21 @@ test('Learn: Exercises fit a 390 px screen without sideways scrolling', async ()
   await page.waitForSelector('#ex-voicing-into');
   await page.click('#learn-notation');
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= 390));
+  await page.close();
+});
+
+// ---------- Learn: Tension and release ----------
+
+test('Learn: Tension and release shows six sections; each example plays and draws its staff', async () => {
+  const { page, problems } = await open('/#learn');
+  const secs = page.locator('#learn-tension section.learn-section');
+  assert.equal(await secs.count(), 6);
+  await page.click('#learn-notation');
+  const pedal = page.locator('#learn-pedal-point');
+  assert.ok(await pedal.locator('.learn-ideas li').count() >= 2);
+  assert.ok(await pedal.locator('.learn-staff:not([hidden]) svg').count() === 1);
+  await pedal.locator('.learn-play').click();
+  await page.waitForFunction(() => document.querySelector('#learn-pedal-point .learn-example [aria-pressed="true"]'));
+  assert.deepEqual(problems, []);
   await page.close();
 });

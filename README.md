@@ -26,8 +26,10 @@ Concept of Tonal Organization*.
   playing situations (each loads its chord into Practice); and voice
   leading and the bass. Every example plays, and shows its chords on the
   grand staff with Show notation on. Five exercises give step-by-step
-  drills (each opens Practice or Gravity). Tension and release, and more
-  voice leading come next.
+  drills (each opens Practice or Gravity), and six Tension and release
+  stops (the scale dial, far and near tones, pedal point, harmonic rhythm,
+  one line over moving chords, suspension) each play an example with
+  ideas for using it. More voice leading comes next.
 - **Start here:** three steps at the top of Practice, and "What's this?"
   buttons that open plain meanings of Lydian tonic, ingoing and outgoing,
   and ranks.

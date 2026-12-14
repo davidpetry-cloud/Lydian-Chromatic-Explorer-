@@ -4,10 +4,11 @@ import { LEARN, CHAPTERS } from '../public/js/data/learn.js';
 import { SOURCES } from '../public/js/data/sources.js';
 import { parseChord } from '../public/js/theory/chords.js';
 
-const ids = ['what-it-is', 'home-away', 'ingoing-outgoing', 'vertical', 'horizontal', 'why-use-it', 'two-views', 'voice-leading-bass'];
+const tension = ['scale-dial', 'gravity-distance', 'pedal-point', 'harmonic-rhythm', 'line-over-chords', 'suspension'];
+const ids = ['what-it-is', 'home-away', 'ingoing-outgoing', 'vertical', 'horizontal', 'why-use-it', 'two-views', ...tension, 'voice-leading-bass'];
 const known = new Set(SOURCES.map((s) => s.id));
 
-test('eight sections, in chapter order', () => {
+test('fourteen sections, in chapter order', () => {
   assert.deepEqual(LEARN.map((s) => s.id), ids);
 });
 
@@ -65,6 +66,7 @@ test('every section belongs to a chapter, and the stops sit where the plan puts 
   assert.deepEqual(where, {
     'what-it-is': 'concept', 'home-away': 'theory', 'ingoing-outgoing': 'theory', vertical: 'theory', horizontal: 'theory',
     'why-use-it': 'purpose', 'two-views': 'purpose', 'voice-leading-bass': 'voice-leading',
+    ...Object.fromEntries(tension.map((id) => [id, 'tension'])),
   });
   // Sections run in chapter order, so the page reads top to bottom.
   const order = LEARN.map((s) => CHAPTERS.findIndex((c) => c.id === s.chapter));
@@ -96,4 +98,58 @@ test('why use it does not credit Russell with explaining the one-scale habit', (
 test('the sources doc names no environment detail', async () => {
   const { readFileSync } = await import('node:fs');
   assert.doesNotMatch(readFileSync(new URL('../docs/theory-sources.md', import.meta.url), 'utf8'), /blocked here/);
+});
+
+// ---------- Tension and release ----------
+import { chordNotes } from '../public/js/theory/chords.js';
+import { gravityRank } from '../public/js/theory/gravity.js';
+import { pc } from '../public/js/theory/notes.js';
+
+const sec = (id) => LEARN.find((s) => s.id === id);
+const text = (id) => sec(id).paragraphs.join(' ');
+const pcsOf = (symbol) => chordNotes(parseChord(symbol)).map(pc);
+
+test('Tension and release: six sections, each with a playable example and two or more ideas', () => {
+  assert.deepEqual(LEARN.filter((s) => s.chapter === 'tension').map((s) => s.id), tension);
+  for (const id of tension) {
+    assert.ok(sec(id).example, id);
+    assert.ok(sec(id).ideas.length >= 2, id);
+  }
+});
+
+test('gravity distance: the ranks named over C are the computed ones', () => {
+  const t = text('gravity-distance');
+  const C = { letter: 'C', acc: 0 };
+  for (const [note, p] of [['D♯', 3], ['B♭', 10], ['E', 4], ['B', 11]]) {
+    const rank = gravityRank(C, p);
+    const ord = rank + (rank === 1 ? 'st' : rank === 2 ? 'nd' : rank === 3 ? 'rd' : 'th');
+    assert.match(t, new RegExp(`${note} \\(${ord}\\)`), `${note} should be ${ord}`);
+  }
+});
+
+test('pedal point: the held C is outside G7 and inside the chords it returns to', () => {
+  assert.ok(!pcsOf('G7').includes(0));
+  assert.ok(pcsOf('F').includes(0) && pcsOf('C').includes(0));
+  assert.match(text('pedal-point'), /C is not in G7/);
+});
+
+test('suspension: C is held from C into G7sus4, then falls a half step to G7’s B', () => {
+  assert.ok(pcsOf('C').includes(0) && pcsOf('G7sus4').includes(0));
+  assert.ok(pcsOf('G7').includes(11) && !pcsOf('G7').includes(0));
+  assert.deepEqual(sec('suspension').example.chords.map((c) => c.symbol), ['C', 'G7sus4', 'G7', 'C']);
+  assert.match(text('suspension'), /preparation, the suspension and the resolution/);
+});
+
+test('one line over moving chords: G7’s 7th falls a step to C major 7’s 3rd', () => {
+  const [, , , seventh] = chordNotes(parseChord('G7'));
+  const [, third] = chordNotes(parseChord('Cmaj7'));
+  assert.equal(seventh.letter + third.letter, 'FE');
+  assert.match(text('line-over-chords'), /the 7th of G7, F, falls a step to E, the 3rd of C major 7/);
+});
+
+test('harmonic rhythm: the example speeds up before the cadence and then holds', () => {
+  const beats = sec('harmonic-rhythm').example.chords.map((c) => c.beats);
+  const mid = beats.slice(2, -1);
+  assert.ok(Math.max(...mid) < Math.min(beats[0], beats[1]), 'changes come faster before the end');
+  assert.ok(beats.at(-1) > Math.max(...mid), 'the last chord settles');
 });
