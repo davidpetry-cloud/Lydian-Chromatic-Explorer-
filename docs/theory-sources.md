@@ -76,6 +76,34 @@ A second research round (search only) did **not** reach two sources for:
 | Inversion: a chord tone other than the root in the bass; C/E is first inversion (§5) | omt-inversion, wikipedia-first-inversion | Agree |
 | Classical view hears lines and resolutions; Russell hears centres (§6) | geneseo-dominant-seventh, italianpiano, french-2018 | Summary of the rows above |
 
+### Learn course, part A (2026-12-14)
+
+The stops above now sit in chapters (concept, theory, purpose, voice
+leading). Two new sections:
+
+| Claim in Learn | Sources | Verdict |
+|---|---|---|
+| The concept is a theory of tonal gravity with Lydian as home (What it is) | wikipedia-lcc, french-2018 | Agree |
+| Stacking fifths from C gives the seven tones of C Lydian (What it is) | french-2018, mcclimon | As in §1 |
+| First published in 1953 (What it is) | wikipedia-lcc, wikipedia-chord-scale | Both are Wikipedia; nothing better was reachable (Google Scholar is blocked here). Check the date against the book's own front matter (russell-2001). |
+| Fourth edition, 2001 (What it is) | mcclimon, russell-2001 | Agree |
+| Russell pairs a major chord with Lydian where many teachers use the major scale (What it is) | wikipedia-chord-scale, italianpiano | As in the chord table |
+| Chord–scale theory grew out of Russell's concept (What it is) | wikipedia-chord-scale ("Originating with…"), mcclimon (slide "Chord/Scale Theory after Russell", listing Aebersold, Levine and the Berklee jazz harmony book) | Agree |
+| Ingoing ↔ outgoing as a dial over any chord (Why use it) | mcclimon, french-2018 | As in §2 |
+| Many method books pair each chord with its own scale (Why use it) | hutchinson-chord-scale (§31.10), wikipedia-chord-scale | Agree |
+| Some players keep one scale over a whole passage, and listeners often accept it (Why use it) | hutchinson-chord-scale (§31.9, the blues scale "over any and every chord"), wikipedia-chord-scale (one scale "throughout all chords") | Agree |
+| Several chords can share one Lydian scale, so a passage leans to one centre (Why use it) | italianpiano, cafesaxophone | As in §4 |
+
+**Left out (one kind of source only):** that Russell's ideas shaped modal
+jazz and *Kind of Blue*. Both Wikipedia articles say so; no textbook or
+university page was reachable to confirm it.
+
+Three sentences were brought up to date with the Practice layout: the
+scale list runs from ingoing at the top to outgoing at the bottom; each
+row leads with the common mode name, with Russell's Lydian name under it;
+and the horizontal stop now points to "Why use it" instead of a lab that
+isn't planned.
+
 | Order of tonal gravity beyond the first seven (§1 wording) | french-2018, mcclimon | Only the first seven are stacked fifths; positions 8–11 are inferred (see "Scales and gravity" above). §1 now says so. |
 
 **Open question:** when the bass lies outside the chord's parent scale (D/C: C is not in D Lydian), no source says how Russell analyses it. The app keeps the chord's own parent and says so in Practice. This is for the book check.

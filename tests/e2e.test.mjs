@@ -1809,9 +1809,10 @@ test('changing the chord type keeps the slash bass', async () => {
   await page.close();
 });
 
-test('Learn: six sections, each example plays and shows where it is', async () => {
+test('Learn: chapters of sections, each example plays and shows where it is', async () => {
   const { page, problems } = await open('/#learn');
-  assert.equal(await page.locator('#view-learn h2').count(), 6);
+  assert.equal(await page.locator('#view-learn .learn-section').count(), 8);
+  assert.equal(await page.locator('#view-learn .learn-section > h3').count(), 8);
   const section = page.locator('#learn-horizontal');
   await section.locator('.learn-play').click();
   await page.waitForFunction(() => /D–7/.test(document.querySelector('#learn-horizontal .learn-now').textContent));
@@ -1868,7 +1869,26 @@ test('Practice says when the bass is outside the parent scale', async () => {
 test('Learn: the tradition label follows the heading', async () => {
   const { page } = await open('/#learn');
   const order = await page.evaluate(() => [...document.querySelector('#learn-home-away').children].slice(0, 2).map((e) => e.tagName));
-  assert.deepEqual(order, ['H2', 'P']);
+  assert.deepEqual(order, ['H3', 'P']);
+  await page.close();
+});
+
+test('Learn: a contents list links to each chapter that has content, in order', async () => {
+  const { page } = await open('/#learn');
+  const links = page.locator('nav.learn-contents a');
+  assert.deepEqual(await links.allTextContents(), ['What it is', 'The theory', 'Why use it', 'Voice leading']);
+  const chapters = await page.$$eval('#view-learn .learn-chapter', (els) => els.map((e) => e.id));
+  assert.deepEqual(chapters, ['learn-concept', 'learn-theory', 'learn-purpose', 'learn-voice-leading']);
+  assert.deepEqual(await page.$$eval('#view-learn .learn-chapter > h2', (els) => els.map((e) => e.textContent)),
+    ['What it is', 'The theory', 'Why use it', 'Voice leading']);
+  for (const [i, id] of chapters.entries()) {
+    await links.nth(i).focus();
+    await page.keyboard.press('Enter');
+    await page.waitForFunction((cid) => document.activeElement?.closest('.learn-chapter')?.id === cid
+      && document.activeElement.tagName === 'H2', id);
+    assert.equal(await page.evaluate(() => location.hash), '#learn', 'the view stays on Learn');
+    assert.equal(await page.isVisible('#view-learn'), true);
+  }
   await page.close();
 });
 

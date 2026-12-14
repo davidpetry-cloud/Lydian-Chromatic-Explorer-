@@ -1,7 +1,8 @@
-// The Learn tab: renders the sections in data/learn.js. Each example is voiced
-// with nearest-voice leading and played through the shared transport, with the
-// chord that's sounding marked in the list (aria-current plus a ring).
-import { LEARN } from '../data/learn.js';
+// The Learn tab: renders the chapters and sections in data/learn.js, with a
+// contents list at the top. Each example is voiced with nearest-voice leading
+// and played through the shared transport, with the chord that's sounding
+// marked in the list (aria-current plus a ring).
+import { LEARN, CHAPTERS } from '../data/learn.js';
 import { SOURCES } from '../data/sources.js';
 import { parseChord, chordName } from '../theory/chords.js';
 import { voiceProgression } from '../theory/voicing.js';
@@ -28,9 +29,31 @@ export function mountLearn({ app, announce }) {
     active = null;
   }
 
+  // Contents: one link per chapter that has sections. The links move focus to
+  // the chapter heading rather than changing the address, which picks the view.
+  const chapters = CHAPTERS.filter((c) => LEARN.some((s) => s.chapter === c.id));
+  const nav = make('nav', { cls: 'learn-contents', attrs: { 'aria-label': 'Chapters' } });
+  const contents = make('ol');
+  const wraps = new Map();
+  for (const c of chapters) {
+    const link = make('a', { text: c.title, attrs: { href: `#learn-${c.id}` } });
+    link.addEventListener('click', (e) => {
+      e.preventDefault();
+      document.getElementById(`learn-ch-${c.id}`).focus();
+    });
+    const li = make('li');
+    li.append(link);
+    contents.append(li);
+    const wrap = make('section', { cls: 'learn-chapter', attrs: { id: `learn-${c.id}`, 'aria-labelledby': `learn-ch-${c.id}` } });
+    wrap.append(make('h2', { text: c.title, attrs: { id: `learn-ch-${c.id}`, tabindex: '-1' } }));
+    wraps.set(c.id, wrap);
+  }
+  nav.append(contents);
+  root.append(nav, ...wraps.values());
+
   for (const s of LEARN) {
     const card = make('section', { cls: 'card learn-section', attrs: { id: `learn-${s.id}`, 'aria-labelledby': `learn-h-${s.id}` } });
-    card.append(make('h2', { text: s.title, attrs: { id: `learn-h-${s.id}` } }));
+    card.append(make('h3', { text: s.title, attrs: { id: `learn-h-${s.id}` } }));
     card.append(make('p', { cls: `learn-tradition is-${s.tradition}`, text: TRADITION[s.tradition] }));
     for (const p of s.paragraphs) card.append(make('p', { text: p }));
 
@@ -46,7 +69,7 @@ export function mountLearn({ app, announce }) {
 
     if (s.example) {
       const ex = make('div', { cls: 'learn-example' });
-      ex.append(make('h3', { text: `Listen: ${s.example.label}` }));
+      ex.append(make('h4', { text: `Listen: ${s.example.label}` }));
       ex.append(make('p', { cls: 'hint', text: s.example.description }));
       const list = make('ol', { cls: 'learn-chords', attrs: { 'aria-label': 'Chords in this example' } });
       const chords = s.example.chords.map(({ symbol, beats }) => {
@@ -94,7 +117,7 @@ export function mountLearn({ app, announce }) {
     }
     foot.append(document.createTextNode(`Sources: ${s.sources.map((id) => `[${SOURCES.findIndex((x) => x.id === id) + 1}]`).join(' ')} (see Reference)`));
     card.append(foot);
-    root.append(card);
+    wraps.get(s.chapter).append(card);
   }
 
   app.transport.onStep(({ index, at }) => {
