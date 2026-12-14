@@ -21,6 +21,9 @@ export const holdDronePref = () => readPref('lce.holdDrone', false) === true;
 /** Whether "Show notation" is on: off unless the player turned it on (David, 2026-12-09). */
 export const showNotationPref = () => readPref('lce.showNotation', false) === true;
 
+/** Whether Learn shows notation: on unless the player turned it off, since the staves are part of the lesson (David, 2026-12-14). */
+export const learnNotationPref = () => readPref('lce.learnNotation', true) !== false;
+
 /** The saved Chord loop voicing: one of the given voicing ids, else 'close' (the default). */
 export function loopVoicingPref(ids) {
   const v = readPref('lce.loopVoicing', 'close');

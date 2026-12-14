@@ -12,7 +12,7 @@ import { parseChord, chordName, lydianAnalysis } from '../theory/chords.js';
 import { voiceProgression } from '../theory/voicing.js';
 import { spellerFor } from '../theory/spelling.js';
 import { drawStaff, staffChord } from './staff-view.js';
-import { notationOn, setNotation, onNotationChange } from './notation-state.js';
+import { learnNotationOn, setLearnNotation, onLearnNotationChange } from './notation-state.js';
 
 const TRADITION = { russell: 'Russell’s idea', classical: 'Classical voice leading', both: 'Both views' };
 const VIEW_NAMES = { practice: 'Practice', gravity: 'Gravity' };
@@ -258,14 +258,14 @@ export function mountLearn({ app, announce }) {
     wraps.get('voice-leading').append(box);
   }
 
-  // Learn's own Show notation switch shares its setting with Practice's.
+  // Learn's own Show notation switch: on unless the player turned it off.
   const toggle = document.getElementById('learn-notation');
   const showStaves = () => {
-    toggle.setAttribute('aria-pressed', String(notationOn()));
-    for (const b of staffBoxes) b.hidden = !(b.dataset.always || notationOn());
+    toggle.setAttribute('aria-pressed', String(learnNotationOn()));
+    for (const b of staffBoxes) b.hidden = !(b.dataset.always || learnNotationOn());
   };
-  toggle.addEventListener('click', () => setNotation(!notationOn()));
-  onNotationChange(showStaves);
+  toggle.addEventListener('click', () => setLearnNotation(!learnNotationOn()));
+  onLearnNotationChange(showStaves);
   showStaves();
 
   app.transport.onStep(({ index, at }) => {

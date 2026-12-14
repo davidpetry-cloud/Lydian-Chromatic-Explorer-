@@ -2086,12 +2086,11 @@ test('another site cannot frame the app', async () => {
 
 // ---------- Learn: progressions on the grand staff ----------
 
-test('Learn: with notation on, an example shows its chords in order on one grand staff', async () => {
+test('Learn: notation starts on, an example shows its chords in order on one grand staff', async () => {
   const { page, problems } = await open('/#learn');
   const box = page.locator('#learn-ingoing-outgoing .learn-staff');
-  assert.equal(await box.isVisible(), false, 'notation starts off');
-  await page.click('#learn-notation');
-  assert.equal(await page.getAttribute('#learn-notation', 'aria-pressed'), 'true');
+  assert.equal(await page.getAttribute('#learn-notation', 'aria-pressed'), 'true', 'notation starts on in Learn');
+  assert.equal(await box.isVisible(), true);
   assert.equal(await box.locator('svg.staff').count(), 1);
   const chords = (await page.locator('#learn-ingoing-outgoing .learn-chords li').allTextContents()).map((t) => t.split(' · ')[0]);
   assert.deepEqual(await box.locator('.staff-symbol').allTextContents(), chords);
@@ -2102,9 +2101,16 @@ test('Learn: with notation on, an example shows its chords in order on one grand
     assert.ok(next > at, `${name} after position ${at} in: ${label}`);
     at = next;
   }
-  // One switch: Practice's Show notation follows the same setting.
-  assert.equal(await page.getAttribute('#show-notation', 'aria-pressed'), 'true');
+  // Learn and Practice keep separate settings: Practice still starts off.
+  assert.equal(await page.getAttribute('#show-notation', 'aria-pressed'), 'false');
   await page.click('#learn-notation');
+  assert.equal(await page.getAttribute('#learn-notation', 'aria-pressed'), 'false');
+  assert.equal(await box.isVisible(), false);
+  assert.equal(await page.getAttribute('#show-notation', 'aria-pressed'), 'false');
+  // Turning it off is remembered.
+  await page.reload();
+  await page.waitForSelector('#learn-notation');
+  assert.equal(await page.getAttribute('#learn-notation', 'aria-pressed'), 'false');
   assert.equal(await box.isVisible(), false);
   assert.deepEqual(problems, []);
   await page.close();
@@ -2112,6 +2118,7 @@ test('Learn: with notation on, an example shows its chords in order on one grand
 
 test('Learn: voice-leading examples always show the grand staff', async () => {
   const { page } = await open('/#learn');
+  await page.click('#learn-notation');
   assert.equal(await page.getAttribute('#learn-notation', 'aria-pressed'), 'false');
   assert.equal(await page.isVisible('#learn-voice-leading-bass .learn-staff svg.staff'), true);
   await page.close();
@@ -2121,7 +2128,6 @@ test('Learn: at 320 px the staves scroll inside their own box, never the page', 
   const page = await browser.newPage({ viewport: { width: 320, height: 800 } });
   await page.goto(server.url + '/#learn');
   await page.waitForSelector('#learn-notation');
-  await page.click('#learn-notation');
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= 320), 'no sideways page scroll');
   const box = page.locator('#learn-voice-leading-bass .learn-staff');
   assert.ok(await box.evaluate((b) => b.scrollWidth > b.clientWidth), 'the long example scrolls inside its box');
@@ -2174,7 +2180,6 @@ test('Learn: How to use it fits a 390 px screen without sideways scrolling', asy
   const page = await browser.newPage({ viewport: { width: 390, height: 800 } });
   await page.goto(server.url + '/#learn');
   await page.waitForSelector('#howto-ear');
-  await page.click('#learn-notation');
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= 390));
   await page.close();
 });
@@ -2314,7 +2319,6 @@ test('Learn: Exercises fit a 390 px screen without sideways scrolling', async ()
   const page = await browser.newPage({ viewport: { width: 390, height: 800 } });
   await page.goto(server.url + '/#learn');
   await page.waitForSelector('#ex-voicing-into');
-  await page.click('#learn-notation');
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= 390));
   await page.close();
 });
@@ -2325,7 +2329,6 @@ test('Learn: Tension and release shows six sections; each example plays and draw
   const { page, problems } = await open('/#learn');
   const secs = page.locator('#learn-tension section.learn-section');
   assert.equal(await secs.count(), 6);
-  await page.click('#learn-notation');
   const pedal = page.locator('#learn-pedal-point');
   assert.ok(await pedal.locator('.learn-ideas li').count() >= 2);
   assert.ok(await pedal.locator('.learn-staff:not([hidden]) svg').count() === 1);
@@ -2407,7 +2410,6 @@ test('Learn: voice-leading staves number each note by its place in its own chord
   // The bass stop in the same chapter counts chord tones too.
   assert.match(await page.locator('#learn-voice-leading-bass .learn-staff svg').getAttribute('aria-label'), /chord tone/);
   // Elsewhere, the numbers are still gravity ranks.
-  await page.click('#learn-notation');
   assert.match(await page.locator('#learn-horizontal .learn-staff svg').getAttribute('aria-label'), /rank \d/);
   await page.close();
 });

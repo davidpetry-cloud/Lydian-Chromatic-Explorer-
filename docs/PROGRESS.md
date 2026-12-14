@@ -162,7 +162,8 @@ stands, so any future session (or person) can pick up from here.
    - **Part A: merged and live** (#36, Tasks 1–5):
      chapters and a contents list; "What it is" and "Why use it"; every
      Learn example on the grand staff (Learn has its own Show notation
-     switch, shared with Practice); eight "How to use it" cards; "Start
+     switch; since part C it keeps its own setting and starts on, while
+     Practice's starts off); eight "How to use it" cards; "Start
      here" and "What's this?" in Practice.
    - **Deferred from the part A review (small):** a sources-doc table row
      left stranded after the new subsections; cut claims listed inline
