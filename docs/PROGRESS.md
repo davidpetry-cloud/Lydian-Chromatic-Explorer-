@@ -160,7 +160,10 @@ stands, so any future session (or person) can pick up from here.
      on purpose, unlike classical rules. Wikipedia "Chord-scale system"
      says the system grew out of Russell's concept and contrasts one
      scale over a progression with a new scale per chord. Wikipedia's API
-     was rate-limiting at the stop; retry later or use other sources.
+     was rate-limiting at the stop and again on resuming. Next move: build
+     those two sections from facts already sourced in this project (the
+     glossary's Lydian Chromatic Concept entry and the rows in
+     `docs/theory-sources.md`), and add Wikipedia only if it answers.
    - **Optional:** the Sheet Music Analysis plugin could double-check the
      part C voice-leading examples; scores sent to it leave Claude.
    - **David's own follow-up:** require the `test` check in both
