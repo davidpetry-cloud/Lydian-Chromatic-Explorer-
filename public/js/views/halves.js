@@ -23,6 +23,9 @@ export function mountHalves(root, media = matchMedia('(max-width: 999px)')) {
 
   function apply() {
     if (media.matches) {
+      // Turning narrow (a tablet rotated, say) keeps the half that holds the focus.
+      const holder = panels.findIndex((p) => p.contains(document.activeElement));
+      if (holder >= 0) current = holder;
       list.hidden = false;
       list.setAttribute('role', 'tablist');
       list.setAttribute('aria-label', 'Practice halves');

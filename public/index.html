@@ -77,9 +77,9 @@
 
         <section class="card transport-card" id="transport" aria-labelledby="h-transport">
           <h2 id="h-transport">Play</h2>
-          <p class="hint">Playing: <strong id="selected-scale"></strong>. Pick a scale below, or press its ▶.</p>
+          <p class="hint">Chosen scale: <strong id="selected-scale"></strong>. Pick a row below, or press its <span aria-hidden="true">▶︎ </span>Play button.</p>
           <div class="control-row">
-            <button class="btn btn-primary" id="play-scale" type="button" aria-pressed="false"><span aria-hidden="true">▶</span> Play scale</button>
+            <button class="btn btn-primary" id="play-scale" type="button" aria-pressed="false"><span aria-hidden="true">▶︎</span> Play scale</button>
             <button class="btn" id="chord-loop" type="button" aria-pressed="false"><span aria-hidden="true">↻</span> Chord loop</button>
             <button class="btn" id="drone" type="button" aria-pressed="false"><span aria-hidden="true">◉</span> Drone</button>
             <button class="btn" id="stop" type="button" aria-keyshortcuts="Escape"><span aria-hidden="true">■</span> Stop</button>
@@ -164,13 +164,16 @@
         </section>
 
         <div class="halves" id="halves">
+        <div class="view-actions">
+          <button class="btn" id="show-notation" type="button" aria-pressed="false">Show notation</button>
+        </div>
         <div class="halves-tabs" id="halves-tabs" hidden>
           <button type="button" class="halves-tab" id="tab-scales">Scales</button>
           <button type="button" class="halves-tab" id="tab-voicings">Voicings</button>
         </div>
         <section class="ladder-section" id="panel-scales" aria-labelledby="h-ladder">
           <h2 id="h-ladder">Scales over this chord <span class="ladder-dir">ingoing → outgoing</span></h2>
-          <p class="hint">All seven principal scales on the Lydian tonic, from the snuggest fit to the furthest reach. Each row starts with the mode from your chord’s root. Press ▶ to hear one.</p>
+          <p class="hint">All seven principal scales on the Lydian tonic, from the snuggest fit to the furthest reach. Each row starts with the mode from your chord’s root; its <span aria-hidden="true">▶︎ </span>Play button plays it.</p>
           <ol class="ladder" id="ladder"></ol>
         </section>
 
@@ -178,8 +181,7 @@
           <div class="voicings-head">
             <h2 id="h-voicings">Voicings</h2>
             <div class="voicings-actions">
-              <button class="btn" id="show-notation" type="button" aria-pressed="false">Show notation</button>
-              <button class="btn" id="voicings-all" type="button" aria-pressed="false"><span aria-hidden="true">▶</span> Play all</button>
+              <button class="btn" id="voicings-all" type="button" aria-pressed="false"><span aria-hidden="true">▶︎</span> Play all</button>
             </div>
           </div>
           <p class="hint">The same chord, its notes arranged different ways. Press Play to hear one (it repeats each bar), and press it again to stop. Ranks show how far each note sits from your centre in the order of tonal gravity (1 home, 12 furthest).</p>

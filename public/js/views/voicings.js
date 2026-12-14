@@ -115,7 +115,7 @@ export function mountVoicings({ app, getChord, getCentre, start, droneFor, getBp
       // A toggle keeps its name; aria-pressed (and the row's aria-current) carry the state.
       b.setAttribute('aria-pressed', String(on));
       b.setAttribute('aria-label', `Play ${name.toLowerCase()}`);
-      b.textContent = '▶ Play';
+      b.textContent = '▶\uFE0E Play';
     }
     const all = ours() && app.transport.current()?.kind === 'voicings';
     $('voicings-all').setAttribute('aria-pressed', String(all));

@@ -134,6 +134,8 @@ input[type="number"] {
 .ladder-section, .keyboard-section, .transport-card, .halves { grid-column: 1 / -1; }
 .halves { display: grid; gap: 20px; align-items: start; }
 .halves > .ladder-section, .halves > .voicings-card { grid-column: auto; min-width: 0; }
+.halves > .view-actions, .halves > .halves-tabs { grid-column: 1 / -1; }
+.view-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 @media (min-width: 1000px) {
   .halves { grid-template-columns: 1fr 1fr; }
   .halves .ladder { grid-template-columns: 1fr; }
@@ -157,7 +159,7 @@ input[type="number"] {
   color: var(--white); font-weight: 600; list-style: none;
 }
 .sound-settings > summary::-webkit-details-marker { display: none; }
-.sound-settings > summary::before { content: '▸'; color: var(--amber); transition: transform .15s var(--ease); }
+.sound-settings > summary::before { content: '▸' / ''; color: var(--amber); transition: transform .15s var(--ease); }
 .sound-settings[open] > summary::before { transform: rotate(90deg); }
 .sound-settings[open] > summary { margin-bottom: 8px; }
 

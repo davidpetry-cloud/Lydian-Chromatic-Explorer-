@@ -245,7 +245,7 @@ export function mountPractice({ app, announce, initialText }) {
       play.setAttribute('aria-label', `Play ${lead}`);
       const icon = document.createElement('span');
       icon.setAttribute('aria-hidden', 'true');
-      icon.textContent = '▶';
+      icon.textContent = '▶\uFE0E';
       play.append(icon);
       play.addEventListener('click', () => { selectScale(row.scale.id); playScale(); });
       li.append(btn, play);

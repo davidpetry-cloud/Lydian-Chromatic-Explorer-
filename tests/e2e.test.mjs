@@ -93,6 +93,53 @@ test('the chord row is even: the chord and tonic cards share a row at 1280 px', 
   await page.close();
 });
 
+test('turning a tablet to portrait keeps the half that holds the focus', async () => {
+  const page = await fresh({ width: 1180, height: 820 });
+  await page.focus('#next-chord');
+  await page.setViewportSize({ width: 820, height: 1180 });
+  await page.waitForFunction(() => !document.getElementById('halves-tabs').hidden);
+  assert.equal(await page.getAttribute('#tab-voicings', 'aria-selected'), 'true');
+  assert.equal(await page.evaluate(() => document.activeElement.id), 'next-chord');
+  await page.close();
+});
+
+test('Show notation is reachable from the Scales tab on a phone', async () => {
+  const page = await fresh({ width: 390, height: 844 });
+  assert.equal(await page.getAttribute('#tab-scales', 'aria-selected'), 'true');
+  assert.equal(await page.isVisible('#show-notation'), true);
+  await page.click('#show-notation');
+  assert.ok(await page.locator('#ladder svg.staff-line-view').count() > 0, 'scale lines drawn');
+  await page.close();
+});
+
+test('decorative arrows stay silent and draw as text, not emoji', async () => {
+  const page = await fresh();
+  assert.doesNotMatch(await page.locator('#sound-settings > summary').ariaSnapshot(), /▸/);
+  const bad = await page.evaluate(() => {
+    const out = [];
+    const walk = document.createTreeWalker(document.getElementById('practice-root'), NodeFilter.SHOW_TEXT);
+    for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+      const t = n.textContent;
+      for (let i = t.indexOf('▶'); i >= 0; i = t.indexOf('▶', i + 1)) {
+        const el = n.parentElement;
+        if (t[i + 1] !== '︎') out.push(`no text style: ${el.id || el.className}`);
+        if (!el.closest('[aria-hidden="true"], [aria-label]')) out.push(`read aloud: ${el.id || el.className}`);
+      }
+    }
+    return out;
+  });
+  assert.deepEqual(bad, []);
+  await page.close();
+});
+
+test('the Play card names the chosen scale without claiming it is playing', async () => {
+  const page = await fresh();
+  assert.match(await page.textContent('#now-playing'), /^Silent/);
+  assert.doesNotMatch(await page.textContent('#transport .hint'), /^Playing/);
+  assert.ok((await page.textContent('#transport .hint')).includes(await page.textContent('#selected-scale')));
+  await page.close();
+});
+
 test('on a phone, Scales and Voicings are tabs, Scales first', async () => {
   const page = await fresh({ width: 390, height: 844 });
   assert.equal(await page.isVisible('#halves-tabs'), true);
