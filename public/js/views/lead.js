@@ -73,7 +73,7 @@ export function mountLead({ app, getChord, getVoicings, getCentreFor, stepDroneF
       }
       if (!to) {
         head.append(make('span', 'voicing-na', 'Not for this chord'));
-        li.append(head, make('p', 'voicing-desc hint', `${way.description} Sources: ${sourceRefs(way.sources)}`));
+        li.append(head, make('p', 'voicing-desc hint', `${way.description} Sources: ${sourceRefs(way.sources)}`), ruleLink(way));
         $('leads').append(li);
         continue;
       }
@@ -96,12 +96,26 @@ export function mountLead({ app, getChord, getVoicings, getCentreFor, stepDroneF
         ] }));
       }
       if (note) li.append(make('p', 'hint', note));
-      li.append(make('p', 'voicing-desc hint', `${way.description} Sources: ${sourceRefs(way.sources)}`));
+      li.append(make('p', 'voicing-desc hint', `${way.description} Sources: ${sourceRefs(way.sources)}`), ruleLink(way));
       $('leads').append(li);
       rows.push({ way: way.id, from, to });
     }
     showState();
     if (focused) buttons.get(focused)?.focus({ preventScroll: true });
+  }
+
+  // A link to the Learn rule this way follows; Learn opens with that rule's heading focused.
+  function ruleLink(way) {
+    const link = make('a', 'lead-rule', 'Read the rule in Learn');
+    link.href = '#learn';
+    link.setAttribute('aria-label', `Read the rule ${way.name} follows, in Learn`);
+    link.addEventListener('click', (e) => {
+      e.preventDefault();
+      // main.js shows Learn on hashchange first; then this moves focus on to the rule.
+      window.addEventListener('hashchange', () => document.getElementById(`vl-h-${way.rule}`)?.focus(), { once: true });
+      location.hash = '#learn';
+    });
+    return link;
   }
 
   function patternFor(wayId) {

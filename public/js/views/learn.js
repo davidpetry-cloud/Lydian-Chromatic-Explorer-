@@ -237,7 +237,7 @@ export function mountLearn({ app, announce }) {
       g.append(make('h4', { text: title }));
       for (const r of VOICE_RULES.filter((x) => x.tradition === tradition)) {
         const a = make('article', { cls: 'vl-rule', attrs: { id: `vl-${r.id}`, 'aria-labelledby': `vl-h-${r.id}` } });
-        a.append(make('h5', { text: r.rule, attrs: { id: `vl-h-${r.id}` } }), make('p', { text: r.why }));
+        a.append(make('h5', { text: r.rule, attrs: { id: `vl-h-${r.id}`, tabindex: '-1' } }), make('p', { text: r.why }));
         if (r.before) a.append(exampleBlock({ key: `vl-${r.id}-before`, example: r.before, heading: 'h6', always: true }));
         a.append(exampleBlock({ key: `vl-${r.id}-after`, example: r.after, heading: 'h6', always: true }));
         a.append(make('p', { cls: 'learn-foot hint', text: `Sources: ${sourceRefs(r.sources)} (see Reference)` }));

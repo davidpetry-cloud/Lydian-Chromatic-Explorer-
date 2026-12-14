@@ -2373,3 +2373,18 @@ test('Learn: the rules fit a 320 px screen without sideways scrolling', async ()
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= 320));
   await page.close();
 });
+
+test('Practice: each way into the next chord links to its rule in Learn, which takes focus', async () => {
+  const { page } = await open('/#practice');
+  await page.fill('#next-chord', 'C7');
+  await page.press('#next-chord', 'Enter');
+  await page.waitForSelector('#leads li');
+  const links = page.locator('#leads a.lead-rule');
+  assert.equal(await links.count(), 2);
+  assert.match(await links.first().textContent(), /Read the rule in Learn/);
+  assert.ok((await links.first().boundingBox()).height >= 44, 'a 44 px target');
+  await links.nth(1).click();
+  await page.waitForFunction(() => location.hash === '#learn' && !document.getElementById('view-learn').hidden
+    && document.activeElement?.id === 'vl-h-planing');
+  await page.close();
+});

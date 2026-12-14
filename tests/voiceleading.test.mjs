@@ -167,3 +167,16 @@ test('same shape onto the same chord reports a shift of 0', () => {
   assert.equal(planeInto('drop2', from, c('Dm7'), c('Dm7')).shift, 0);
   assert.equal(planeInto('drop2', from, c('Dm7'), c('Ebm7')).shift, 1);
 });
+
+test('Smooth and Same shape say which tradition they follow, and point to the Learn rule', async () => {
+  const { VOICE_RULES } = await import('../public/js/data/voicelead.js');
+  const smooth = WAYS.find((w) => w.id === 'smooth');
+  const plane = WAYS.find((w) => w.id === 'planing');
+  assert.match(smooth.description, /jazz and classical/);
+  assert.match(smooth.description, /doesn’t check for parallel fifths or octaves/);
+  assert.match(plane.description, /planing/);
+  assert.match(plane.description, /parallels on purpose/);
+  assert.equal(smooth.rule, 'common-tones');
+  assert.equal(plane.rule, 'planing');
+  for (const w of WAYS) assert.ok(VOICE_RULES.some((r) => r.id === w.rule), w.id);
+});

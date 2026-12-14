@@ -398,6 +398,7 @@ input[type="number"] {
 .vl-rule p { margin: 0; }
 .vl-rule .learn-example h6 { font-size: var(--fs-base); font-weight: 600; margin: 0 0 8px; }
 .vl-fault { border-left: 3px solid var(--amber); padding-left: 10px; }
+.lead-rule { display: inline-flex; align-items: center; min-height: 44px; }
 
 /* Practice: Start here and "What's this?" */
 .start-here-box { border: 1px solid var(--line); border-radius: var(--r); padding: 10px 16px; margin: 0 0 16px; max-width: 760px; }
