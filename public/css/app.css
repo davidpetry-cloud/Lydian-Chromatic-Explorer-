@@ -378,6 +378,14 @@ input[type="number"] {
 .howto-card .learn-example h5 { font-size: var(--fs-base); font-weight: 600; color: var(--white); margin: 0 0 8px; }
 .howto-try { justify-self: start; min-height: 44px; }
 
+/* Learn: Exercises */
+.learn-intro { margin: 0; max-width: 68ch; }
+.exercise { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; align-content: start; }
+.exercise h3 { margin: 4px 0 0; }
+.exercise > p { margin: 0; max-width: 68ch; }
+.exercise-steps { margin: 0; padding-left: 22px; display: grid; gap: 6px; max-width: 68ch; }
+.exercise-try { justify-self: start; min-height: 44px; }
+
 /* Practice: Start here and "What's this?" */
 .start-here-box { border: 1px solid var(--line); border-radius: var(--r); padding: 10px 16px; margin: 0 0 16px; max-width: 760px; }
 .start-here-title { margin: 0 0 4px; font-weight: 600; color: var(--white); }
