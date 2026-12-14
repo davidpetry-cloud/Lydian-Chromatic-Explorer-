@@ -38,9 +38,16 @@ export function mountLearn({ app, announce }) {
     active = null;
   }
 
+  const redraws = new WeakMap(); // example element → redraw its staff
+
   // One example: its chords, a grand staff (voiced as it plays), and Play and
-  // Stop. Used by the sections and by the How to use it cards.
-  function exampleBlock({ key, example, heading, always = false, chordTones = false }) {
+  // Stop. Used by the sections and by the How to use it cards. Each note is
+  // numbered by its place in its chord, unless the example asks for gravity
+  // ranks. withBass says whether the bass note plays (a rootless switch).
+  function exampleBlock({ key, example, heading, always = false, withBass = () => true }) {
+    const count = example.count === 'rank' ? 'rank' : 'member';
+    // Examples without their own tempo (the voice-leading rules) play at an unhurried 72.
+    const bpm = example.bpm ?? 72;
     const ex = make('div', { cls: 'learn-example' });
     ex.append(make(heading, { text: `Listen: ${example.label}` }));
     if (example.description) ex.append(make('p', { cls: 'hint', text: example.description }));
@@ -70,18 +77,22 @@ export function mountLearn({ app, announce }) {
     const voiced = chords.every((c) => c.midis)
       ? chords.map((c) => ({ bass: 36 + pc(c.chord.bass), upper: c.midis }))
       : voiceProgression(chords.map((c) => c.chord));
-    const staff = drawStaff({ chords: chords.map(({ chord }, i) => {
+    const drawn = () => drawStaff({ chords: chords.map(({ chord }, i) => {
       const centre = lydianAnalysis(chord).tonic ?? chord.root;
-      return staffChord(chord, centre, voiced[i].upper, spellerFor(chord, centre), { count: chordTones ? 'member' : 'rank' });
+      return staffChord(chord, centre, voiced[i].upper, spellerFor(chord, centre), { count, bass: withBass() });
     }) });
     const staffBox = make('div', { cls: 'learn-staff', attrs: {
       tabindex: '0', role: 'group',
       'aria-label': `Notation for ${example.label}.${example.fault ? ` ${example.fault}` : ''} Scrolls sideways when it is wider than the page.`,
     } });
-    staffBox.append(staff);
+    staffBox.append(drawn());
+    redraws.set(ex, () => staffBox.replaceChildren(drawn()));
     if (always) staffBox.dataset.always = 'true';
     staffBoxes.push(staffBox);
     ex.append(list, staffBox);
+    if (count === 'rank') {
+      ex.append(make('p', { cls: 'hint staff-numbers', text: 'The numbers on this staff are gravity ranks, not chord tones: 1 is home, and the higher the number, the further from home.' }));
+    }
     if (example.fault) {
       const fault = make('p', { cls: 'vl-fault' });
       fault.append(make('strong', { text: 'At fault:' }), document.createTextNode(` ${example.fault}`));
@@ -99,8 +110,8 @@ export function mountLearn({ app, announce }) {
       active = { id: key, items, now, label, play };
       play.setAttribute('aria-pressed', 'true');
       app.transport.play({
-        kind: 'progression', owner: 'learn', loop: false, bpm: example.bpm, label,
-        steps: voiced.map((v) => [v.bass, ...v.upper]),
+        kind: 'progression', owner: 'learn', loop: false, bpm, label,
+        steps: voiced.map((v) => (withBass() ? [v.bass, ...v.upper] : [...v.upper])),
         durations: chords.map((c) => c.beats),
       });
       if (!items[0].hasAttribute('aria-current')) now.textContent = `Playing: ${label}`;
@@ -130,10 +141,6 @@ export function mountLearn({ app, announce }) {
     contents.append(li);
     const wrap = make('section', { cls: 'learn-chapter', attrs: { id: `learn-${c.id}`, 'aria-labelledby': `learn-ch-${c.id}` } });
     wrap.append(make('h2', { text: c.title, attrs: { id: `learn-ch-${c.id}`, tabindex: '-1' } }));
-    // Voice leading reads each note against its own chord, so its staves count chord tones.
-    if (c.id === 'voice-leading') {
-      wrap.append(make('p', { cls: 'learn-intro vl-numbers', text: 'On this chapter’s staves, the number beside each note is its place in its own chord: 1 is the root, then 3, 5 and 7, and 9, 11 and 13 for the notes above. (Elsewhere in the app the numbers are gravity ranks.)' }));
-    }
     wraps.set(c.id, wrap);
   }
   nav.append(contents);
@@ -157,7 +164,7 @@ export function mountLearn({ app, announce }) {
 
     if (s.example) {
       const vl = s.chapter === 'voice-leading';
-      card.append(exampleBlock({ key: s.id, example: s.example, heading: 'h4', always: vl, chordTones: vl }));
+      card.append(exampleBlock({ key: s.id, example: s.example, heading: 'h4', always: vl }));
     }
 
     const foot = make('p', { cls: 'learn-foot hint' });
@@ -245,9 +252,27 @@ export function mountLearn({ app, announce }) {
       for (const r of VOICE_RULES.filter((x) => x.tradition === tradition)) {
         const a = make('article', { cls: 'vl-rule', attrs: { id: `vl-${r.id}`, 'aria-labelledby': `vl-h-${r.id}` } });
         a.append(make('h5', { text: r.rule, attrs: { id: `vl-h-${r.id}`, tabindex: '-1' } }), make('p', { text: r.why }));
-        if (r.before) a.append(exampleBlock({ key: `vl-${r.id}-before`, example: r.before, heading: 'h6', always: true, chordTones: true }));
-        a.append(exampleBlock({ key: `vl-${r.id}-after`, example: r.after, heading: 'h6', always: true, chordTones: true }));
-        r.also.forEach((ex, i) => a.append(exampleBlock({ key: `vl-${r.id}-also-${i}`, example: ex, heading: 'h6', always: true, chordTones: true })));
+        // Rootless rules play without the root until the player adds it.
+        let rootOn = !r.rootSwitch;
+        const withBass = () => rootOn;
+        const blocks = [];
+        if (r.rootSwitch) {
+          const sw = make('button', { cls: 'btn vl-root-toggle', text: 'Play the root in the bass', attrs: { type: 'button', 'aria-pressed': 'false' } });
+          sw.addEventListener('click', () => {
+            rootOn = !rootOn;
+            sw.setAttribute('aria-pressed', String(rootOn));
+            if (blocks.some((b) => b.contains(active?.play))) app.transport.stop('user');
+            for (const b of blocks) redraws.get(b)();
+            announce(rootOn ? 'Root on: the bass plays each chord’s root.' : 'Rootless: the bass is left out.');
+          });
+          const swRow = make('div', { cls: 'control-row' });
+          swRow.append(sw);
+          a.append(swRow);
+        }
+        const block = (k, ex) => { const b = exampleBlock({ key: `vl-${r.id}-${k}`, example: ex, heading: 'h6', always: true, withBass }); blocks.push(b); return b; };
+        if (r.before) a.append(block('before', r.before));
+        a.append(block('after', r.after));
+        r.also.forEach((ex, i) => a.append(block(`also-${i}`, ex)));
         a.append(make('p', { cls: 'learn-foot hint', text: `Sources: ${sourceRefs(r.sources)} (see Reference)` }));
         g.append(a);
       }

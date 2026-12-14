@@ -2356,6 +2356,24 @@ test('Learn: voice-leading rules sit side by side, Both above, Jazz and Classica
   const rootless = page.locator('#vl-rootless');
   assert.equal(await rootless.locator('.learn-staff:not([hidden]) svg').count(), 2);
   assert.match(await rootless.locator('h6').nth(1).textContent(), /D–9.*G13.*CΔ13/);
+  assert.match(await rootless.locator('h6').nth(0).textContent(), /D–9.*G13.*CΔ9/);
+  assert.deepEqual(problems, []);
+  await page.close();
+});
+
+test('Learn: every voice-leading rule example plays at a real tempo, with no audio errors', async () => {
+  const { page, problems } = await open('/#learn');
+  const plays = page.locator('#learn-rules .learn-play');
+  const n = await plays.count();
+  assert.ok(n >= 12);
+  for (let i = 0; i < n; i++) {
+    await plays.nth(i).click();
+    await page.waitForFunction((k) => document.querySelectorAll('#learn-rules .learn-play')[k].getAttribute('aria-pressed') === 'true', i);
+    const bpm = await page.evaluate(async () => (await import('/js/main.js')).app.transport.current()?.bpm);
+    assert.ok(Number.isFinite(bpm) && bpm > 0, `example ${i}: bpm ${bpm}`);
+    await page.locator('#learn-rules .learn-stop').nth(i).click();
+  }
+  await page.waitForTimeout(300);
   assert.deepEqual(problems, []);
   await page.close();
 });
@@ -2410,10 +2428,69 @@ test('Learn: voice-leading staves number each note by its place in its own chord
   const numbers = await staff.locator('text.staff-rank').allTextContents();
   assert.deepEqual(numbers, ['1', '1', '7', '3', '1', '5', '3', '1']);
   // The chapter says what the numbers mean.
-  assert.match(await page.locator('#learn-voice-leading .vl-numbers').textContent(), /1 is the root/);
+  assert.match(await page.locator('#learn-numbers').textContent(), /1 is the root/);
   // The bass stop in the same chapter counts chord tones too.
   assert.match(await page.locator('#learn-voice-leading-bass .learn-staff svg').getAttribute('aria-label'), /chord tone/);
-  // Elsewhere, the numbers are still gravity ranks.
-  assert.match(await page.locator('#learn-horizontal .learn-staff svg').getAttribute('aria-label'), /rank \d/);
+  // Learn numbers chord tones everywhere, except the one stop that teaches ranks.
+  assert.match(await page.locator('#learn-horizontal .learn-staff svg').getAttribute('aria-label'), /chord tone \d/);
+  assert.match(await page.locator('#learn-gravity-distance .learn-staff svg').getAttribute('aria-label'), /rank \d/);
+  assert.doesNotMatch(await page.locator('#learn-gravity-distance .learn-staff svg').getAttribute('aria-label'), /chord tone/);
+  assert.match(await page.locator('#learn-gravity-distance .staff-numbers').textContent(), /gravity rank/i);
+  await page.close();
+});
+
+// Chord-tone numbers per chord, in staff order, from a staff's label.
+const chordToneNumbers = (label) => label.split(/Chord \d+, /).slice(1).map((c) => [...c.matchAll(/chord tone (\d+)/g)].map((m) => m[1]));
+
+test('Learn: the suspension staff numbers G7sus4 as 1, 4, 5, 7, 1 and G7 as 1, 3, 5, 7, 1 (David, 2026-12-14)', async () => {
+  const { page } = await open('/#learn');
+  const label = await page.locator('#learn-suspension .learn-staff svg').getAttribute('aria-label');
+  const [, sus, dom] = chordToneNumbers(label);
+  assert.deepEqual(sus, ['1', '4', '5', '7', '1']);
+  assert.deepEqual(dom, ['1', '3', '5', '7', '1']);
+  // The top of Learn says what the numbers mean.
+  assert.match(await page.locator('#learn-numbers').textContent(), /place in its own chord/);
+  await page.close();
+});
+
+test('Learn: every staff note has a chord-tone number that belongs to its chord', async () => {
+  const { page } = await open('/#learn');
+  const labels = await page.locator('#view-learn .learn-staff svg').evaluateAll((svgs) => svgs
+    .filter((s) => !s.closest('#learn-gravity-distance')).map((s) => s.getAttribute('aria-label')));
+  for (const label of labels) assert.doesNotMatch(label, /rank \d/, label.slice(0, 80));
+  const allowed = new Set(['1', '2', '3', '4', '5', '6', '7', '9', '11', '13']);
+  let counted = 0;
+  for (const label of labels) {
+    for (const n of label.matchAll(/chord tone (\S+?)[.,]/g)) { assert.ok(allowed.has(n[1]), `${n[1]} in ${label}`); counted += 1; }
+  }
+  assert.ok(counted > 100, `${counted} numbered notes`);
+  await page.close();
+});
+
+test('Learn: the rootless rule plays without the root by default, with a switch to add it (David, 2026-12-14)', async () => {
+  const { page, problems } = await open('/#learn');
+  const rule = page.locator('#vl-rootless');
+  const toggle = rule.locator('.vl-root-toggle');
+  assert.equal(await toggle.getAttribute('aria-pressed'), 'false');
+  assert.match(await toggle.textContent(), /root/i);
+  // Rootless: no bass note on the staff, none in what plays.
+  const firstLabel = () => rule.locator('.learn-staff svg').first().getAttribute('aria-label');
+  assert.doesNotMatch(await firstLabel(), /D2/);
+  const played = async () => {
+    await rule.locator('.learn-play').first().click();
+    await page.waitForFunction(() => document.querySelector('#vl-rootless .learn-play[aria-pressed="true"]'));
+    const steps = await page.evaluate(async () => (await import('/js/main.js')).app.transport.current().steps);
+    await rule.locator('.learn-stop').first().click();
+    return steps;
+  };
+  assert.deepEqual((await played())[0], [53, 57, 60, 64]);
+  // With the root: the bass plays the root, and the staff shows it.
+  await toggle.click();
+  assert.equal(await toggle.getAttribute('aria-pressed'), 'true');
+  assert.match(await firstLabel(), /D2 chord tone 1/);
+  assert.deepEqual((await played())[0], [38, 53, 57, 60, 64]);
+  // The switch covers both examples in the rule.
+  assert.match(await rule.locator('.learn-staff svg').nth(1).getAttribute('aria-label'), /C2 chord tone 1/);
+  assert.deepEqual(problems, []);
   await page.close();
 });

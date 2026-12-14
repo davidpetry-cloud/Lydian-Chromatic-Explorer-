@@ -3,9 +3,10 @@
 // reserved; see LICENSE); every rule cites its sources (docs/theory-sources.md).
 // Examples are hand-written voicings: `midis` are the voices above the bass,
 // low to high; the bass is the chord's own bass note, played in octave 2.
+// A rule with `rootSwitch` plays rootless until the player adds the root.
 // A "before" with a fault names the voices at fault in `fault`; `also` holds
 // any further examples, shown after the "after".
-const rule = (r) => Object.freeze({ before: null, also: [], ...r });
+const rule = (r) => Object.freeze({ before: null, also: [], rootSwitch: false, ...r });
 const ch = (symbol, ...midis) => Object.freeze({ symbol, beats: 4, midis });
 
 export const VOICE_RULES = Object.freeze([
@@ -46,13 +47,14 @@ export const VOICE_RULES = Object.freeze([
     tradition: 'jazz',
     rule: 'Leave the root to the bass and keep the hand in one place: in rootless voicings each note moves a step at most, and from ii to V only one moves.',
     why: 'From D minor 9 to G13 just one note moves, the 7th falling to G’s 3rd. Into C major 9 the others step down while B holds.',
+    rootSwitch: true,
     after: {
-      label: 'Rootless ii–V–I',
+      label: 'Rootless ii–V–I: D–9, G13, CΔ9',
       chords: [ch('Dm9', 53, 57, 60, 64), ch('G13', 53, 57, 59, 64), ch('Cmaj9', 52, 55, 59, 62)],
     },
     also: [{
-      label: 'With the roots in the bass: D–9, G13, CΔ13',
-      description: 'The same hand over the roots, D, G and C: D F A C E, then G F A B E, then C E A B E. One note moves at each change. Into G13, C falls to B; into CΔ13, F slips down to E while A, B and E hold.',
+      label: 'Into CΔ13 instead: D–9, G13, CΔ13',
+      description: 'The same hand, then CΔ13: F A C E, F A B E, E A B E, with D, G and C in the bass when the root is on. One note moves at each change. Into G13, C falls to B; into CΔ13, F slips down to E while A, B and E hold.',
       chords: [ch('Dm9', 53, 57, 60, 64), ch('G13', 53, 57, 59, 64), ch('Cmaj13', 52, 57, 59, 64)],
     }],
     sources: ['keller-rootless', 'tjps-rootless'],

@@ -181,12 +181,18 @@ and that the planing example really moves every voice together.
 | Double the root of a root-position triad (classical) | hutchinson-doubling ("Always double the root in root position triads"; Principle 26.7.4 then doubles the 3rd in the minor-mode deceptive progression), sfcm-four-part ("All else being equal, it's best to double the root … not … a hard-and-fast rule") | **Differ on strictness.** The app says so in the rule. |
 | Planing: whole shapes move in parallel on purpose, as in Debussy (planing) | hutchinson-planing, learnmusictheory-planing | Agree |
 
-**Numbers on the voice-leading staves** (David, 2026-12-14): in the Voice
-leading chapter each note is numbered by its place in its own chord,
-counted from the root by letter (1, 3, 5, 7, then 9, 11, 13; 2 or 4 in a
-sus chord, 6 in a chord with no 7th). Everywhere else the numbers are
-gravity ranks. This is a labelling convention, computed and tested, not a
-theory claim.
+**Numbers on Learn's staves** (David, 2026-12-14): on every Learn staff
+each note is numbered by its place in its own chord, counted from the root
+by letter (1, 3, 5, 7, then 9, 11, 13; 2 or 4 in a sus chord, 6 in a chord
+with no 7th), so G7sus4 voiced G C D F G reads 1, 4, 5, 7, 1. The one
+exception is "Far tones, near tones", whose lesson is the gravity ranks;
+its staff shows ranks and says so. Practice's staves still show gravity
+ranks. This is a labelling convention, computed and tested, not a theory
+claim.
+
+**Rootless switch** (David, 2026-12-14): the rootless rule plays its
+examples without the root, as its name says, with a "Play the root in the
+bass" switch that adds it to the sound and the staff.
 
 Not claimed: that jazz "allows" parallel fifths, or forbids them. Keller
 notes that voicing everything in root position "means a lot of 'parallel'

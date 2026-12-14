@@ -71,11 +71,14 @@ function drawNote(g, p, noteX) {
  * it) then the voicing (spelled by `speller`, a MIDI → SpelledNote function),
  * each note with its rank counted from the centre.
  */
-export function staffChord(chord, centre, midis, speller, { count = 'rank' } = {}) {
+export function staffChord(chord, centre, midis, speller, { count = 'rank', bass = true } = {}) {
   // The bass is drawn in octave 2; a voicing note on that same key is the
   // same sound, so it is drawn once, not as a second notehead and rank.
+  // bass: false draws a rootless voicing, the upper notes only.
   const bassMidi = 36 + pc(chord.bass);
-  const notes = [spellMidi(bassMidi, [chord.bass]), ...midis.filter((m) => m !== bassMidi).map(speller)];
+  const notes = bass
+    ? [spellMidi(bassMidi, [chord.bass]), ...midis.filter((m) => m !== bassMidi).map(speller)]
+    : midis.map(speller);
   // count 'member' numbers each note by its place in the chord (1, 3, 5, 7 …)
   // instead of its gravity rank; the voice-leading chapter uses it.
   const ranks = count === 'member' ? notes.map((n) => chordMember(chord, n)) : notes.map((n) => rankFrom(centre, n.midi % 12));
