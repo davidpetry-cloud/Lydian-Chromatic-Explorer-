@@ -144,6 +144,8 @@ stands, so any future session (or person) can pick up from here.
      keyboard, then two halves: Scales (horizontal, each row led by its
      mode name with its own Play button) and Voicings (vertical). Phones
      get Scales | Voicings tabs.
+   - **Repository:** `main` is protected by a "Protect main" ruleset
+     (David, 2026-12-14), matching the website's.
    - **Resume here:** write the build plan from that design (the
      writing-plans step), then build it on branch
      `claude/practice-layout-1797216547`, in draft PR #35.
