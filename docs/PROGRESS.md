@@ -1,6 +1,6 @@
 # Progress bookmark
 
-Last updated: 2026-12-14 (Learn part A live (#36); part B built in a draft PR, waiting for David's yes).
+Last updated: 2026-12-14 (Learn parts A (#36) and B (#37) live; part C built in a draft PR, waiting for David's yes).
 stands, so any future session (or person) can pick up from here.
 
 ## Live
@@ -141,7 +141,7 @@ stands, so any future session (or person) can pick up from here.
    - **Practice layout: merged** (#35, live 2026-12-14): chord strip,
      one Play row with Sound settings, keyboard, then Scales | Voicings
      (tabs on phones), each scale row led by its mode name with its own ▶.
-   - **Learn course: part A live, part B in progress.** David
+   - **Learn course: complete once part C merges.** David
      (2026-12-14): done means the app fully explains the concept, its
      theory, its purpose, practical exercises, inventive tension and
      release, and proper voice leading, shown on a grand staff. Voice
@@ -151,7 +151,14 @@ stands, so any future session (or person) can pick up from here.
      - Plan: `docs/superpowers/plans/2026-12-14-how-to-use.md` (11 tasks,
        three pull requests: A = Tasks 1–5, B = 6–8, C = 9–11; each merges
        only on David's yes).
-     - David chose **native** for part A.
+     - David chose **native** for every part.
+     - **Finish line (the design's six points), all built:** 1 the
+       concept ("What it is"); 2 its theory (home and away, ingoing and
+       outgoing, vertical, horizontal); 3 its purpose ("Why use it", eight
+       How to use it cards); 4 exercises (five drills); 5 tension and
+       release (six stops); 6 voice leading (the bass stop plus seven
+       rules, jazz and classical side by side with planing, each on the
+       grand staff).
    - **Part A: merged and live** (#36, Tasks 1–5):
      chapters and a contents list; "What it is" and "Why use it"; every
      Learn example on the grand staff (Learn has its own Show notation
@@ -163,21 +170,32 @@ stands, so any future session (or person) can pick up from here.
      links opened in a new tab land on Practice; the minor-seven card
      repeats the vertical stop's example; every staff box is a tab stop
      even when it doesn't scroll.
-   - **Part B: built** (Tasks 6–8) on branch
-     `claude/learn-part-b-1797273621`, in a draft PR: five Exercises
+   - **Part B: merged and live** (#37, Tasks 6–8): five Exercises
      (gravity ladder, one scale per chorus, one sound across a ii–V, guide
      tones, two ways into the next chord) and six Tension and release stops
      (scale dial, far and near tones, pedal point, harmonic rhythm, one line
-     over moving chords, suspension). Final review done, its four
-     important findings fixed. **Waiting for David's yes** to merge.
+     over moving chords, suspension).
    - **Deferred from the part B review (small):** the Gravity drill
      describes keyboard steps only (add a tap route); "climb two rows down"
      wording; duplicate Try button names, and labels say Dm7 where the app
      shows D–7; a few tests could pin more; the vamp idea appears three
      times; a section's "Try it in Practice" link doesn't load its chord.
-   - **Resume here (after part B merges):** part C, Tasks 9–11 (voice
-     leading on the grand staff, jazz and classical side by side; label
-     the app's own ways), on a new branch from `main`.
+   - **Part C: built** (Tasks 9–11) on branch
+     `claude/learn-part-c-1797275888`, in a draft PR: seven voice-leading
+     rules (keep common tones; guide tones; rootless voicings; no parallel
+     fifths or octaves; resolve tendency tones, with Hutchinson's free
+     resolution named; double the root, where the sources differ on
+     strictness; planing), each with a hand-written before and after on
+     the grand staff, a before naming the voices at fault. Smooth and
+     Same shape now say what they follow and link to their rule. Final
+     review done; its critical and important findings fixed. **Waiting
+     for David's yes** to merge.
+   - **Deferred from the part C review (small):** the tests check
+     parallel and contrary fifths and octaves but not direct ones or
+     spacing; rule example headings read "Listen: Before: …";
+     Ctrl/Cmd-click on a rule link is swallowed.
+   - **After part C merges:** the course is complete. Left: the small
+     deferred items above, and the two claims waiting on sources below.
    - **Research:** David searches Google Scholar himself and uploads
      papers as PDFs (see CLAUDE.md). Two claims wait on better sources:
      the 1953 date (Wikipedia only) and Russell's influence on modal jazz
