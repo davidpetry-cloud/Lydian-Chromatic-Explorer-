@@ -792,7 +792,8 @@ test('chord names are shown in jazz style, and read aloud in words', async () =>
   await enterChord(page, 'Dm7');
   assert.equal(await page.textContent('#h-voicings'), 'Voicings of D–7');
   assert.match(await page.textContent('#chord-name'), /for D–7 /);
-  assert.match(await page.textContent('#live'), /D minor 7: Lydian tonic F,/);
+  // The announcement is written on the next frame (main.js announce()), so wait for it.
+  await page.waitForFunction(() => /D minor 7: Lydian tonic F,/.test(document.getElementById('live').textContent));
   assert.deepEqual(problems, []);
   await page.close();
 });
