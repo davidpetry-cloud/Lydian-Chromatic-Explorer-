@@ -18,6 +18,8 @@ async function open(path = '/', { init, initArg } = {}) {
   if (init) await page.addInitScript(init, initArg);
   await page.goto(server.url + path);
   await page.waitForFunction(() => document.getElementById('tonic')?.textContent.length > 0, null, { timeout: 5000 });
+  // Sound settings start folded away; most tests use the controls inside.
+  await page.evaluate(() => { const d = document.getElementById('sound-settings'); if (d) d.open = true; });
   return { page, problems };
 }
 
@@ -30,6 +32,65 @@ async function enterChord(page, text) {
   await page.fill('#chord-text', text);
   await page.press('#chord-text', 'Enter');
 }
+
+// The Practice layout (docs/superpowers/specs/2026-12-14-practice-layout-design.md).
+async function fresh(viewport) {
+  const page = await browser.newPage(viewport ? { viewport } : undefined);
+  page.setDefaultTimeout(5000);
+  await page.goto(server.url + '/');
+  await page.waitForFunction(() => document.getElementById('tonic')?.textContent.length > 0);
+  return page;
+}
+const SOUND_IDS = ['direction', 'start-on', 'hold-tonic', 'drone-on', 'drone-other-field', 'drone-sound', 'loop-voicing', 'volume', 'stop-after', 'stop-after-hint'];
+
+test('Practice reads chord, tonic, transport, keyboard, then the two halves', async () => {
+  const page = await fresh();
+  const order = await page.$$eval('#practice-root > *', (els) => els.map((e) => e.id || e.className));
+  const at = (k) => order.findIndex((o) => o.includes(k));
+  const seq = ['chord-card', 'result-card', 'transport', 'keyboard-section', 'halves'].map(at);
+  assert.ok(seq.every((i) => i >= 0), order.join(' | '));
+  assert.deepEqual([...seq].sort((a, b) => a - b), seq, order.join(' | '));
+  const inside = await page.$$eval('#halves > section', (els) => els.map((e) => e.className));
+  assert.ok(inside.findIndex((c) => c.includes('ladder-section')) < inside.findIndex((c) => c.includes('voicings-card')), inside.join(' | '));
+  await page.close();
+});
+
+test('the transport row keeps the play buttons and tempo in view and folds the rest under Sound settings', async () => {
+  const page = await fresh();
+  assert.equal(await page.$eval('#sound-settings', (d) => d.open), false);
+  for (const id of ['play-scale', 'chord-loop', 'drone', 'stop', 'bpm-number']) assert.ok(await page.isVisible('#' + id), id);
+  for (const id of ['drone-sound', 'volume', 'stop-after']) assert.ok(!(await page.isVisible('#' + id)), id);
+  for (const id of SOUND_IDS) assert.equal(await page.locator('#sound-settings #' + id).count(), 1, id);
+  await page.close();
+});
+
+test('Sound settings open from the keyboard', async () => {
+  const page = await fresh();
+  await page.focus('#sound-settings summary');
+  await page.keyboard.press('Enter');
+  assert.equal(await page.$eval('#sound-settings', (d) => d.open), true);
+  assert.ok(await page.isVisible('#drone-sound'));
+  await page.keyboard.press('Tab');
+  assert.ok(await page.evaluate(() => document.getElementById('sound-settings').contains(document.activeElement)));
+  await page.close();
+});
+
+test('every Practice control id appears exactly once', async () => {
+  const page = await fresh();
+  for (const id of 'chord-root chord-quality chord-text play-scale direction start-on hold-tonic drone drone-on drone-other drone-sound loop-voicing chord-loop stop bpm-number bpm volume stop-after now-playing selected-scale ladder voicings keyboard'.split(' ')) {
+    assert.equal(await page.evaluate((i) => document.querySelectorAll('#' + i).length, id), 1, id);
+  }
+  await page.close();
+});
+
+test('the chord row is even: the chord and tonic cards share a row at 1280 px', async () => {
+  const page = await fresh({ width: 1280, height: 900 });
+  const [c, r, t] = await page.$$eval('.chord-card, .result-card, #transport', (els) => els.map((e) => e.getBoundingClientRect().toJSON()));
+  assert.ok(c && r && t, 'all three exist');
+  assert.equal(Math.round(c.top), Math.round(r.top));
+  assert.ok(t.top >= Math.max(c.bottom, r.bottom), `${t.top} vs ${c.bottom}, ${r.bottom}`);
+  await page.close();
+});
 
 test('the app carries its maker’s name: in the header, the footer and the page metadata', async () => {
   const { page, problems } = await open();
@@ -166,6 +227,7 @@ test('the Stop bar fits a 320 px screen and covers nothing', async () => {
   const page = await browser.newPage({ viewport: { width: 320, height: 640 } });
   await page.goto(server.url + '/');
   await page.waitForFunction(() => document.querySelectorAll('#voicings li').length > 0);
+  await page.click('#sound-settings > summary'); // Stop after lives under Sound settings
   await page.selectOption('#stop-after', '0'); // keep playing through the whole tab-through
   await page.click('#chord-loop');
   await page.waitForFunction(() => !document.getElementById('stop-bar').hidden);

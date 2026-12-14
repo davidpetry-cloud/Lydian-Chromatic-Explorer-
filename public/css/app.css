@@ -129,7 +129,19 @@ input[type="number"] {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
   align-items: start;
 }
-.ladder-section, .keyboard-section { grid-column: 1 / -1; }
+.ladder-section, .keyboard-section, .transport-card, .halves { grid-column: 1 / -1; }
+.halves { display: grid; gap: 20px; align-items: start; }
+
+/* Sound settings: the rarely changed controls, folded away until wanted. */
+.sound-settings { border-top: 1px solid var(--line); margin-top: 12px; padding-top: 4px; }
+.sound-settings > summary {
+  min-height: 44px; display: flex; align-items: center; gap: 8px; cursor: pointer;
+  color: var(--white); font-weight: 600; list-style: none;
+}
+.sound-settings > summary::-webkit-details-marker { display: none; }
+.sound-settings > summary::before { content: '▸'; color: var(--amber); transition: transform .15s var(--ease); }
+.sound-settings[open] > summary::before { transform: rotate(90deg); }
+.sound-settings[open] > summary { margin-bottom: 8px; }
 
 .chord-input { display: grid; grid-template-columns: 1fr 1.4fr; gap: 12px; }
 .field-wide { grid-column: 1 / -1; }
@@ -272,6 +284,7 @@ input[type="number"] {
 
 /* ---------- Motion ---------- */
 @media (prefers-reduced-motion: reduce) {
+  .sound-settings > summary::before { transition: none; }
   *, *::before, *::after {
     animation-duration: 0.01ms !important; animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important; scroll-behavior: auto !important;
