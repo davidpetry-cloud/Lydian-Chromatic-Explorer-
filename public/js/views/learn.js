@@ -4,8 +4,11 @@
 // marked in the list (aria-current plus a ring).
 import { LEARN, CHAPTERS } from '../data/learn.js';
 import { SOURCES } from '../data/sources.js';
-import { parseChord, chordName } from '../theory/chords.js';
+import { parseChord, chordName, lydianAnalysis } from '../theory/chords.js';
 import { voiceProgression } from '../theory/voicing.js';
+import { spellerFor } from '../theory/spelling.js';
+import { drawStaff, staffChord } from './staff-view.js';
+import { notationOn, setNotation, onNotationChange } from './notation-state.js';
 
 const TRADITION = { russell: 'Russell’s idea', classical: 'Classical voice leading', both: 'Both views' };
 const VIEW_NAMES = { practice: 'Practice', gravity: 'Gravity' };
@@ -20,12 +23,14 @@ const make = (tag, { cls, text, attrs } = {}) => {
 
 export function mountLearn({ app, announce }) {
   const root = document.getElementById('learn-root');
-  let active = null; // { id, items, now }
+  let active = null; // { id, items, now, label, play }
+  const staffBoxes = [];
 
   function clearActive() {
     if (!active) return;
     active.items.forEach((li) => li.removeAttribute('aria-current'));
     active.now.textContent = 'Silent.';
+    active.play.setAttribute('aria-pressed', 'false');
     active = null;
   }
 
@@ -85,21 +90,36 @@ export function mountLearn({ app, announce }) {
         b.append(make('span', { text: symbol, attrs: { 'aria-hidden': 'true' } }), document.createTextNode(` ${words}`));
         return b;
       };
-      const play = button('btn btn-primary learn-play', '▶', 'Play example');
-      const stop = button('btn learn-stop', '■', 'Stop');
+      const play = button('btn btn-primary learn-play', '▶\uFE0E', 'Play example');
+      play.setAttribute('aria-pressed', 'false');
+      const stop = button('btn learn-stop', '■\uFE0E', 'Stop');
       stop.setAttribute('aria-keyshortcuts', 'Escape'); // Esc stops all sound anywhere in the app
       const now = make('p', { cls: 'now-playing learn-now', text: 'Silent.', attrs: { 'aria-hidden': 'true' } });
       row.append(play, stop);
-      ex.append(list, row, now);
+      // Every chord of the example on one grand staff, voiced as it plays.
+      // Voice-leading examples always show it; the rest follow Show notation.
+      const voiced = voiceProgression(chords.map((c) => c.chord));
+      const staff = drawStaff({ chords: chords.map(({ chord }, i) => {
+        const centre = lydianAnalysis(chord).tonic ?? chord.root;
+        return staffChord(chord, centre, voiced[i].upper, spellerFor(chord, centre));
+      }) });
+      const staffBox = make('div', { cls: 'learn-staff', attrs: {
+        tabindex: '0', role: 'group', 'aria-label': `Notation for ${s.example.label}; scrolls sideways when it is wider than the page`,
+      } });
+      staffBox.append(staff);
+      if (s.chapter === 'voice-leading') staffBox.dataset.always = 'true';
+      staffBoxes.push(staffBox);
+      ex.append(list, staffBox, row, now);
       card.append(ex);
 
       play.addEventListener('click', async () => {
         if (!(await app.transport.whenReady(app.engine.resume()))) return;
-        const voices = voiceProgression(chords.map((c) => c.chord));
+        const voices = voiced;
         const label = `${s.example.label}: ${chords.map((c) => chordName(c.chord)).join(', ')}`;
         // Mark this example active before playing: the first step fires at once.
         clearActive();
-        active = { id: s.id, items, now, label };
+        active = { id: s.id, items, now, label, play };
+        play.setAttribute('aria-pressed', 'true');
         app.transport.play({
           kind: 'progression', owner: 'learn', loop: false, bpm: s.example.bpm, label,
           steps: voices.map((v) => [v.bass, ...v.upper]),
@@ -119,6 +139,16 @@ export function mountLearn({ app, announce }) {
     card.append(foot);
     wraps.get(s.chapter).append(card);
   }
+
+  // Learn's own Show notation switch shares its setting with Practice's.
+  const toggle = document.getElementById('learn-notation');
+  const showStaves = () => {
+    toggle.setAttribute('aria-pressed', String(notationOn()));
+    for (const b of staffBoxes) b.hidden = !(b.dataset.always || notationOn());
+  };
+  toggle.addEventListener('click', () => setNotation(!notationOn()));
+  onNotationChange(showStaves);
+  showStaves();
 
   app.transport.onStep(({ index, at }) => {
     if (!active || app.transport.current()?.label !== active.label) return;

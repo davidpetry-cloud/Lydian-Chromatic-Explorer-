@@ -14,7 +14,7 @@ import { spellMidi } from '../theory/spelling.js';
 import { rankFrom } from '../theory/reading.js';
 import { createFlashGate } from './flash-gate.js';
 import { writePref, volumePref, dronePref, describeLimit, loopVoicingPref, holdDronePref } from '../prefs.js';
-import { notationOn, setNotation } from './notation-state.js';
+import { notationOn, setNotation, onNotationChange } from './notation-state.js';
 import { VOICINGS, voiceAs } from '../theory/voicings.js';
 import { resolveDrone } from '../audio/drone.js';
 import { INSTRUMENTS, DRONE_SOUNDS, BASS_FALLBACK_WORDS, droneMidis as droneMidisFor } from '../audio/instruments.js';
@@ -466,8 +466,8 @@ export function mountPractice({ app, announce, initialText }) {
   // Into a next chord and the scale cards. It redraws; sound carries on.
   const showNotation = () => $('show-notation').setAttribute('aria-pressed', String(notationOn()));
   showNotation();
-  $('show-notation').addEventListener('click', () => {
-    setNotation(!notationOn());
+  $('show-notation').addEventListener('click', () => setNotation(!notationOn()));
+  onNotationChange(() => {
     showNotation();
     renderLadder(chordNotes(state.chord));
     voicings.refresh();

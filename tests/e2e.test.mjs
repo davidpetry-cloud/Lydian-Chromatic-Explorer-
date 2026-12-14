@@ -1057,7 +1057,8 @@ test('staves draw at their own size, with ranks at least 12 px, and never stretc
   await page.setViewportSize({ width: 1280, height: 900 });
   await enterChord(page, 'Dm7');
   await notationOn(page);
-  const sizes = await page.evaluate(() => [...document.querySelectorAll('svg.staff, svg.staff-line-view')].map((svg) => {
+  // Practice's staves (Learn's sit in a hidden view and have no size here).
+  const sizes = await page.evaluate(() => [...document.querySelectorAll('#view-practice svg.staff, #view-practice svg.staff-line-view')].map((svg) => {
     const vb = svg.viewBox.baseVal;
     const rank = svg.querySelector('.staff-rank');
     return { scale: svg.getBoundingClientRect().width / vb.width, rankPx: rank.getBoundingClientRect().height };
@@ -2081,4 +2082,62 @@ test('another site cannot frame the app', async () => {
     await page.close();
     await new Promise((r) => evil.close(r));
   }
+});
+
+// ---------- Learn: progressions on the grand staff ----------
+
+test('Learn: with notation on, an example shows its chords in order on one grand staff', async () => {
+  const { page, problems } = await open('/#learn');
+  const box = page.locator('#learn-ingoing-outgoing .learn-staff');
+  assert.equal(await box.isVisible(), false, 'notation starts off');
+  await page.click('#learn-notation');
+  assert.equal(await page.getAttribute('#learn-notation', 'aria-pressed'), 'true');
+  assert.equal(await box.locator('svg.staff').count(), 1);
+  const chords = (await page.locator('#learn-ingoing-outgoing .learn-chords li').allTextContents()).map((t) => t.split(' · ')[0]);
+  assert.deepEqual(await box.locator('.staff-symbol').allTextContents(), chords);
+  const label = await box.locator('svg.staff').getAttribute('aria-label');
+  let at = -1;
+  for (const name of ['C major 7', 'C major 7, sharp 5', 'C 7, sharp 11', 'C major 7']) {
+    const next = label.indexOf(name, at + 1);
+    assert.ok(next > at, `${name} after position ${at} in: ${label}`);
+    at = next;
+  }
+  // One switch: Practice's Show notation follows the same setting.
+  assert.equal(await page.getAttribute('#show-notation', 'aria-pressed'), 'true');
+  await page.click('#learn-notation');
+  assert.equal(await box.isVisible(), false);
+  assert.deepEqual(problems, []);
+  await page.close();
+});
+
+test('Learn: voice-leading examples always show the grand staff', async () => {
+  const { page } = await open('/#learn');
+  assert.equal(await page.getAttribute('#learn-notation', 'aria-pressed'), 'false');
+  assert.equal(await page.isVisible('#learn-voice-leading-bass .learn-staff svg.staff'), true);
+  await page.close();
+});
+
+test('Learn: at 320 px the staves scroll inside their own box, never the page', async () => {
+  const page = await browser.newPage({ viewport: { width: 320, height: 800 } });
+  await page.goto(server.url + '/#learn');
+  await page.waitForSelector('#learn-notation');
+  await page.click('#learn-notation');
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= 320), 'no sideways page scroll');
+  const box = page.locator('#learn-voice-leading-bass .learn-staff');
+  assert.ok(await box.evaluate((b) => b.scrollWidth > b.clientWidth), 'the long example scrolls inside its box');
+  assert.equal(await box.getAttribute('tabindex'), '0');
+  assert.match(await box.getAttribute('aria-label'), /notation/i);
+  await page.close();
+});
+
+test('Learn: pressing one example, then another, leaves only the second marked as playing', async () => {
+  const { page } = await open('/#learn');
+  await page.locator('#learn-home-away .learn-play').click();
+  await page.waitForFunction(() => document.querySelector('#learn-home-away .learn-play')?.getAttribute('aria-pressed') === 'true');
+  await page.locator('#learn-vertical .learn-play').click();
+  await page.waitForFunction(() => document.querySelector('#learn-vertical .learn-play')?.getAttribute('aria-pressed') === 'true');
+  assert.equal(await page.locator('.learn-play[aria-pressed="true"]').count(), 1);
+  await page.locator('#learn-vertical .learn-stop').click();
+  await page.waitForFunction(() => document.querySelectorAll('.learn-play[aria-pressed="true"]').length === 0);
+  await page.close();
 });
