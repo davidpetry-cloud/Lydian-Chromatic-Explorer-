@@ -126,10 +126,42 @@ input[type="number"] {
 
 .practice-grid {
   display: grid; gap: 20px;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  grid-template-columns: minmax(0, 1fr);
   align-items: start;
 }
-.ladder-section, .keyboard-section { grid-column: 1 / -1; }
+/* The chord strip: the chord and its Lydian tonic share the row evenly. */
+@media (min-width: 700px) { .practice-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.ladder-section, .keyboard-section, .transport-card, .halves { grid-column: 1 / -1; }
+.halves { display: grid; gap: 20px; align-items: start; }
+.halves > .ladder-section, .halves > .voicings-card { grid-column: auto; min-width: 0; }
+.halves > .view-actions, .halves > .halves-tabs { grid-column: 1 / -1; }
+.view-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+@media (min-width: 1000px) {
+  .halves { grid-template-columns: 1fr 1fr; }
+  .halves .ladder { grid-template-columns: 1fr; }
+}
+/* Narrow screens: Scales | Voicings tabs (halves.js sets data-tab). */
+.halves-tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--border); }
+.halves-tabs[hidden] { display: none; }
+.halves-tab {
+  flex: 1; min-height: 44px; font: inherit; font-weight: 500; color: var(--text);
+  background: none; border: 0; border-bottom: 3px solid transparent; cursor: pointer;
+}
+.halves-tab[aria-selected="true"] { color: var(--white); font-weight: 700; border-bottom-color: var(--amber); }
+@media (max-width: 999px) {
+  .halves[data-tab="scales"] > .voicings-card, .halves[data-tab="voicings"] > .ladder-section { display: none; }
+}
+
+/* Sound settings: the rarely changed controls, folded away until wanted. */
+.sound-settings { border-top: 1px solid var(--line); margin-top: 12px; padding-top: 4px; }
+.sound-settings > summary {
+  min-height: 44px; display: flex; align-items: center; gap: 8px; cursor: pointer;
+  color: var(--white); font-weight: 600; list-style: none;
+}
+.sound-settings > summary::-webkit-details-marker { display: none; }
+.sound-settings > summary::before { content: '▸' / ''; color: var(--amber); transition: transform .15s var(--ease); }
+.sound-settings[open] > summary::before { transform: rotate(90deg); }
+.sound-settings[open] > summary { margin-bottom: 8px; }
 
 .chord-input { display: grid; grid-template-columns: 1fr 1.4fr; gap: 12px; }
 .field-wide { grid-column: 1 / -1; }
@@ -154,19 +186,32 @@ input[type="number"] {
   list-style: none; margin: 0; padding: 0; display: grid; gap: 10px;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
 }
+.ladder-row {
+  display: grid; grid-template-columns: 1fr auto; align-items: start;
+  background: var(--card); border: 1px solid var(--border); border-radius: var(--r-lg);
+}
+.ladder-row:has(.ladder-card:hover) { background: var(--card-hover); }
+.ladder-row:has(.ladder-card[aria-pressed="true"]) { border-color: var(--amber); box-shadow: inset 0 0 0 1px var(--amber); background: var(--amber-dim); }
+.ladder-row > .staff-line-view { grid-column: 1 / -1; margin: 0 0 8px; }
 .ladder-card {
   width: 100%; min-height: 44px; text-align: left; display: grid; gap: 4px;
-  padding: 14px 16px 14px 52px; position: relative; font: inherit; color: var(--text);
-  background: var(--card); border: 1px solid var(--border); border-radius: var(--r-lg); cursor: pointer;
+  padding: 14px 8px 14px 52px; position: relative; font: inherit; color: var(--text);
+  background: none; border: 0; border-radius: var(--r-lg); cursor: pointer;
 }
-.ladder-card:hover { background: var(--card-hover); }
-.ladder-card[aria-pressed="true"] { border-color: var(--amber); box-shadow: inset 0 0 0 1px var(--amber); background: var(--amber-dim); }
+.ladder-mode { color: var(--white); font-size: var(--fs-xl); font-weight: 600; line-height: 1.2; }
+.ladder-play {
+  min-width: 44px; min-height: 44px; margin: 10px 10px 0 0; display: grid; place-items: center;
+  font: inherit; color: var(--amber); background: var(--card); cursor: pointer;
+  border: 1px solid var(--border2); border-radius: 50%;
+}
+.ladder-play:hover { background: var(--amber-dim); border-color: var(--amber); }
 .ladder-rank {
   position: absolute; left: 14px; top: 14px; width: 28px; height: 28px; border-radius: 50%;
   display: grid; place-items: center; font-family: var(--mono); font-size: var(--fs-sm);
   border: 1px solid var(--border2); color: var(--white);
 }
-.ladder-name { color: var(--white); font-weight: 600; }
+.ladder-name { color: var(--text); font-weight: 600; }
+.ladder-name.is-repeat { display: none; }
 .ladder-notes { color: var(--text); }
 .ladder-degrees { color: var(--muted2); font-size: var(--fs-sm); }
 .ladder-fit { font-size: var(--fs-sm); }
@@ -272,6 +317,7 @@ input[type="number"] {
 
 /* ---------- Motion ---------- */
 @media (prefers-reduced-motion: reduce) {
+  .sound-settings > summary::before { transition: none; }
   *, *::before, *::after {
     animation-duration: 0.01ms !important; animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important; scroll-behavior: auto !important;
@@ -311,4 +357,3 @@ input[type="number"] {
 .staff-rank { font-family: var(--mono); font-size: var(--fs-xs); fill: var(--amber); }
 .staff-symbol { font-family: var(--sans); font-size: var(--fs-sm); fill: var(--white); }
 .staff-ring { fill: none; stroke: var(--teal); stroke-width: 1.5; }
-.ladder li { display: flex; flex-direction: column; }

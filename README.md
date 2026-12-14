@@ -7,10 +7,14 @@ improvisers and composers, built on George Russell's *Lydian Chromatic
 Concept of Tonal Organization*.
 
 - **Practice:** pick or type a chord (`Cmaj7`, `Dm7`, `G7`, `B♭6`…) to see
-  its Lydian tonic and parent scale. All seven principal scales are laid out
-  from ingoing to outgoing. Play any of them, with or without the drone
-  held underneath, or loop the chord (in the voicing you pick) or a drone.
-  Slide or type the tempo (88 bpm to start). Got a MIDI keyboard?
+  its Lydian tonic and parent scale. One row of buttons above the keyboard
+  plays the scale, loops the chord (in the voicing you pick) or holds a
+  drone; the rarer settings fold away under **Sound settings**. Below the
+  keyboard sit two halves: **Scales**, all seven principal scales from
+  ingoing to outgoing, each row led by its mode from your chord's root
+  ("D Dorian") with its own ▶; and **Voicings**, the chord stacked different
+  ways. On a phone the two halves are tabs. Slide or type the tempo (88 bpm
+  to start). Got a MIDI keyboard?
   Press **Connect MIDI keyboard** and just hold the chord (Chrome, Edge or
   Firefox; Safari doesn't support MIDI).
 - **Gravity:** the twelve tones placed round the circle of fifths and

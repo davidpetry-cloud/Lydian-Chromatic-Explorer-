@@ -75,55 +75,14 @@
           <p class="hint" id="gravity-text"></p>
         </section>
 
-        <section class="card controls-card" aria-labelledby="h-controls">
-          <h2 id="h-controls">Practice</h2>
-          <p class="hint">Playing: <strong id="selected-scale"></strong>. Pick another scale below, then press Play scale.</p>
+        <section class="card transport-card" id="transport" aria-labelledby="h-transport">
+          <h2 id="h-transport">Play</h2>
+          <p class="hint">Chosen scale: <strong id="selected-scale"></strong>. Pick a row below, or press its <span aria-hidden="true">▶︎ </span>Play button.</p>
           <div class="control-row">
-            <button class="btn btn-primary" id="play-scale" type="button" aria-pressed="false"><span aria-hidden="true">▶</span> Play scale</button>
-            <div class="field">
-              <label for="direction">Direction</label>
-              <select id="direction">
-                <option value="up">Up</option>
-                <option value="down">Down</option>
-                <option value="updown">Up and down</option>
-              </select>
-            </div>
-            <div class="field">
-              <label for="start-on">Start on</label>
-              <select id="start-on">
-                <option value="tonic">Lydian tonic</option>
-                <option value="root">Chord root</option>
-              </select>
-            </div>
-            <label class="check"><input type="checkbox" id="hold-tonic"> Hold the drone underneath</label>
-          </div>
-          <div class="control-row">
-            <button class="btn" id="drone" type="button" aria-pressed="false"><span aria-hidden="true">◉</span> Drone</button>
-            <div class="field">
-              <label for="drone-on">Drone on</label>
-              <select id="drone-on">
-                <option value="bass">Bass note</option>
-                <option value="tonic">Lydian tonic</option>
-                <option value="root">Chord root</option>
-                <option value="other">Other note…</option>
-              </select>
-            </div>
-            <div class="field" id="drone-other-field" hidden>
-              <label for="drone-other">Note</label>
-              <select id="drone-other"></select>
-            </div>
-            <div class="field">
-              <label for="drone-sound">Drone sound</label>
-              <select id="drone-sound"></select>
-            </div>
-            <div class="field">
-              <label for="loop-voicing">Loop voicing</label>
-              <select id="loop-voicing"></select>
-            </div>
+            <button class="btn btn-primary" id="play-scale" type="button" aria-pressed="false"><span aria-hidden="true">▶︎</span> Play scale</button>
             <button class="btn" id="chord-loop" type="button" aria-pressed="false"><span aria-hidden="true">↻</span> Chord loop</button>
+            <button class="btn" id="drone" type="button" aria-pressed="false"><span aria-hidden="true">◉</span> Drone</button>
             <button class="btn" id="stop" type="button" aria-keyshortcuts="Escape"><span aria-hidden="true">■</span> Stop</button>
-          </div>
-          <div class="control-row">
             <div class="field">
               <label for="bpm-number">Tempo (bpm)</label>
               <div class="tempo-row">
@@ -131,37 +90,98 @@
                 <input id="bpm" type="range" min="40" max="200" step="1" value="88" aria-label="Tempo slider">
               </div>
             </div>
-            <div class="field">
-              <label for="volume">Volume <output id="volume-out" for="volume">70</output>%</label>
-              <input id="volume" type="range" min="0" max="100" step="1" value="70">
-            </div>
-            <div class="field">
-              <label for="stop-after">Stop after</label>
-              <select id="stop-after" class="stop-after" aria-describedby="stop-after-hint">
-                <option value="2">2 bars</option>
-                <option value="4">4 bars</option>
-                <option value="6">6 bars</option>
-                <option value="8">8 bars</option>
-                <option value="0">Until I press Stop</option>
-              </select>
-            </div>
           </div>
-          <p class="hint" id="stop-after-hint">Drones, chord loops and scale runs fade out after this many bars.</p>
           <p class="now-playing" id="now-playing" aria-hidden="true">Silent. Press a play button to start.</p>
+          <details class="sound-settings" id="sound-settings">
+            <summary>Sound settings</summary>
+            <div class="control-row">
+              <div class="field">
+                <label for="direction">Direction</label>
+                <select id="direction">
+                  <option value="up">Up</option>
+                  <option value="down">Down</option>
+                  <option value="updown">Up and down</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="start-on">Start on</label>
+                <select id="start-on">
+                  <option value="tonic">Lydian tonic</option>
+                  <option value="root">Chord root</option>
+                </select>
+              </div>
+              <label class="check"><input type="checkbox" id="hold-tonic"> Hold the drone underneath</label>
+            </div>
+            <div class="control-row">
+              <div class="field">
+                <label for="drone-on">Drone on</label>
+                <select id="drone-on">
+                  <option value="bass">Bass note</option>
+                  <option value="tonic">Lydian tonic</option>
+                  <option value="root">Chord root</option>
+                  <option value="other">Other note…</option>
+                </select>
+              </div>
+              <div class="field" id="drone-other-field" hidden>
+                <label for="drone-other">Note</label>
+                <select id="drone-other"></select>
+              </div>
+              <div class="field">
+                <label for="drone-sound">Drone sound</label>
+                <select id="drone-sound"></select>
+              </div>
+              <div class="field">
+                <label for="loop-voicing">Loop voicing</label>
+                <select id="loop-voicing"></select>
+              </div>
+            </div>
+            <div class="control-row">
+              <div class="field">
+                <label for="volume">Volume <output id="volume-out" for="volume">70</output>%</label>
+                <input id="volume" type="range" min="0" max="100" step="1" value="70">
+              </div>
+              <div class="field">
+                <label for="stop-after">Stop after</label>
+                <select id="stop-after" class="stop-after" aria-describedby="stop-after-hint">
+                  <option value="2">2 bars</option>
+                  <option value="4">4 bars</option>
+                  <option value="6">6 bars</option>
+                  <option value="8">8 bars</option>
+                  <option value="0">Until I press Stop</option>
+                </select>
+              </div>
+            </div>
+            <p class="hint" id="stop-after-hint">Drones, chord loops and scale runs fade out after this many bars.</p>
+          </details>
         </section>
 
-        <section class="ladder-section" aria-labelledby="h-ladder">
+        <section class="keyboard-section" aria-labelledby="h-keyboard">
+          <h2 id="h-keyboard">Keyboard</h2>
+          <p class="hint" id="keyboard-hint">Filled keys are in the scale; ringed keys are chord tones. Tab to the keyboard, then use the arrow keys and Enter to play.</p>
+          <div class="keyboard-scroll">
+            <svg id="keyboard" class="keyboard" role="group" aria-labelledby="h-keyboard" aria-describedby="keyboard-hint"></svg>
+          </div>
+        </section>
+
+        <div class="halves" id="halves">
+        <div class="view-actions">
+          <button class="btn" id="show-notation" type="button" aria-pressed="false">Show notation</button>
+        </div>
+        <div class="halves-tabs" id="halves-tabs" hidden>
+          <button type="button" class="halves-tab" id="tab-scales">Scales</button>
+          <button type="button" class="halves-tab" id="tab-voicings">Voicings</button>
+        </div>
+        <section class="ladder-section" id="panel-scales" aria-labelledby="h-ladder">
           <h2 id="h-ladder">Scales over this chord <span class="ladder-dir">ingoing → outgoing</span></h2>
-          <p class="hint">All seven principal scales on the Lydian tonic, from the snuggest fit to the furthest reach. Pick one, then press Play scale.</p>
+          <p class="hint">All seven principal scales on the Lydian tonic, from the snuggest fit to the furthest reach. Each row starts with the mode from your chord’s root; its <span aria-hidden="true">▶︎ </span>Play button plays it.</p>
           <ol class="ladder" id="ladder"></ol>
         </section>
 
-        <section class="card voicings-card" aria-labelledby="h-voicings">
+        <section class="card voicings-card" id="panel-voicings" aria-labelledby="h-voicings">
           <div class="voicings-head">
             <h2 id="h-voicings">Voicings</h2>
             <div class="voicings-actions">
-              <button class="btn" id="show-notation" type="button" aria-pressed="false">Show notation</button>
-              <button class="btn" id="voicings-all" type="button" aria-pressed="false"><span aria-hidden="true">▶</span> Play all</button>
+              <button class="btn" id="voicings-all" type="button" aria-pressed="false"><span aria-hidden="true">▶︎</span> Play all</button>
             </div>
           </div>
           <p class="hint">The same chord, its notes arranged different ways. Press Play to hear one (it repeats each bar), and press it again to stop. Ranks show how far each note sits from your centre in the order of tonal gravity (1 home, 12 furthest).</p>
@@ -188,13 +208,7 @@
           </section>
         </section>
 
-        <section class="keyboard-section" aria-labelledby="h-keyboard">
-          <h2 id="h-keyboard">Keyboard</h2>
-          <p class="hint" id="keyboard-hint">Filled keys are in the scale; ringed keys are chord tones. Tab to the keyboard, then use the arrow keys and Enter to play.</p>
-          <div class="keyboard-scroll">
-            <svg id="keyboard" class="keyboard" role="group" aria-labelledby="h-keyboard" aria-describedby="keyboard-hint"></svg>
-          </div>
-        </section>
+        </div>
       </div>
     </section>
 

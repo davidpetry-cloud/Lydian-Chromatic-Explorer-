@@ -1,6 +1,6 @@
 # Progress bookmark
 
-Last updated: 2026-12-14 (#29–#33 merged; nothing open).
+Last updated: 2026-12-14 (Practice layout built in draft PR #35; waiting for David's yes).
 stands, so any future session (or person) can pick up from here.
 
 ## Live
@@ -138,9 +138,16 @@ stands, so any future session (or person) can pick up from here.
      be typed yet (normalise ♭/♯ in `asShown`), and the sources doc wrongly
      says C–(Δ7) can; the 32 px glyph size is a literal; the 320 px test
      uses only the easy chord pair.
-   - **Next design:** the Practice layout. Vertical voicings and horizontal
-     scale lines become two halves, near the keyboard; scale lines
-     currently sit under their cards, not inside them.
+   - **Practice layout: built** in draft PR #35 (branch
+     `claude/practice-layout-1797216547`), from
+     `docs/superpowers/specs/2026-12-14-practice-layout-design.md`. A chord
+     strip, a transport row (Sound settings folded away), the keyboard, then
+     two halves: Scales (each row led by its mode name, with its own ▶) and
+     Voicings. Phones get Scales | Voicings tabs. Accessibility and
+     security reviews done.
+   - **Repository:** `main` is protected by a "Protect main" ruleset
+     (David, 2026-12-14), matching the website's.
+   - **Resume here:** David reviews the PR #35 preview; merge on his yes.
 
 1. **GitHub About section:** done. One topic is misspelled,
    `george-russel` (missing an "l"). David can fix it in the repo's About

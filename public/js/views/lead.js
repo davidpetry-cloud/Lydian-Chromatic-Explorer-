@@ -131,7 +131,7 @@ export function mountLead({ app, getChord, getVoicings, getCentreFor, stepDroneF
       // A toggle keeps its name; aria-pressed and the row's aria-current carry the state.
       b.setAttribute('aria-pressed', String(on));
       b.setAttribute('aria-label', `Play ${name} lead`);
-      b.textContent = '▶ Play';
+      b.textContent = '▶\uFE0E Play';
     }
     for (const li of $('leads').children) {
       if (li.dataset.way && li.dataset.way === playingWay()) li.setAttribute('aria-current', 'true');

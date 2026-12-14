@@ -18,6 +18,8 @@ async function open(path = '/', { init, initArg } = {}) {
   if (init) await page.addInitScript(init, initArg);
   await page.goto(server.url + path);
   await page.waitForFunction(() => document.getElementById('tonic')?.textContent.length > 0, null, { timeout: 5000 });
+  // Sound settings start folded away; most tests use the controls inside.
+  await page.evaluate(() => { const d = document.getElementById('sound-settings'); if (d) d.open = true; });
   return { page, problems };
 }
 
@@ -30,6 +32,178 @@ async function enterChord(page, text) {
   await page.fill('#chord-text', text);
   await page.press('#chord-text', 'Enter');
 }
+
+// The Practice layout (docs/superpowers/specs/2026-12-14-practice-layout-design.md).
+async function fresh(viewport) {
+  const page = await browser.newPage(viewport ? { viewport } : undefined);
+  page.setDefaultTimeout(5000);
+  await page.goto(server.url + '/');
+  await page.waitForFunction(() => document.getElementById('tonic')?.textContent.length > 0);
+  return page;
+}
+const SOUND_IDS = ['direction', 'start-on', 'hold-tonic', 'drone-on', 'drone-other-field', 'drone-sound', 'loop-voicing', 'volume', 'stop-after', 'stop-after-hint'];
+
+test('Practice reads chord, tonic, transport, keyboard, then the two halves', async () => {
+  const page = await fresh();
+  const order = await page.$$eval('#practice-root > *', (els) => els.map((e) => e.id || e.className));
+  const at = (k) => order.findIndex((o) => o.includes(k));
+  const seq = ['chord-card', 'result-card', 'transport', 'keyboard-section', 'halves'].map(at);
+  assert.ok(seq.every((i) => i >= 0), order.join(' | '));
+  assert.deepEqual([...seq].sort((a, b) => a - b), seq, order.join(' | '));
+  const inside = await page.$$eval('#halves > section', (els) => els.map((e) => e.className));
+  assert.ok(inside.findIndex((c) => c.includes('ladder-section')) < inside.findIndex((c) => c.includes('voicings-card')), inside.join(' | '));
+  await page.close();
+});
+
+test('the transport row keeps the play buttons and tempo in view and folds the rest under Sound settings', async () => {
+  const page = await fresh();
+  assert.equal(await page.$eval('#sound-settings', (d) => d.open), false);
+  for (const id of ['play-scale', 'chord-loop', 'drone', 'stop', 'bpm-number']) assert.ok(await page.isVisible('#' + id), id);
+  for (const id of ['drone-sound', 'volume', 'stop-after']) assert.ok(!(await page.isVisible('#' + id)), id);
+  for (const id of SOUND_IDS) assert.equal(await page.locator('#sound-settings #' + id).count(), 1, id);
+  await page.close();
+});
+
+test('Sound settings open from the keyboard', async () => {
+  const page = await fresh();
+  await page.focus('#sound-settings summary');
+  await page.keyboard.press('Enter');
+  assert.equal(await page.$eval('#sound-settings', (d) => d.open), true);
+  assert.ok(await page.isVisible('#drone-sound'));
+  await page.keyboard.press('Tab');
+  assert.ok(await page.evaluate(() => document.getElementById('sound-settings').contains(document.activeElement)));
+  await page.close();
+});
+
+test('every Practice control id appears exactly once', async () => {
+  const page = await fresh();
+  for (const id of 'chord-root chord-quality chord-text play-scale direction start-on hold-tonic drone drone-on drone-other drone-sound loop-voicing chord-loop stop bpm-number bpm volume stop-after now-playing selected-scale ladder voicings keyboard'.split(' ')) {
+    assert.equal(await page.evaluate((i) => document.querySelectorAll('#' + i).length, id), 1, id);
+  }
+  await page.close();
+});
+
+test('the chord row is even: the chord and tonic cards share a row at 1280 px', async () => {
+  const page = await fresh({ width: 1280, height: 900 });
+  const [c, r, t] = await page.$$eval('.chord-card, .result-card, #transport', (els) => els.map((e) => e.getBoundingClientRect().toJSON()));
+  assert.ok(c && r && t, 'all three exist');
+  assert.equal(Math.round(c.top), Math.round(r.top));
+  assert.ok(t.top >= Math.max(c.bottom, r.bottom), `${t.top} vs ${c.bottom}, ${r.bottom}`);
+  assert.ok(Math.abs(c.width - r.width) < 2 && Math.abs(r.right - t.right) < 2, 'the two cards split the row evenly, no empty gap');
+  await page.close();
+});
+
+test('turning a tablet to portrait keeps the half that holds the focus', async () => {
+  const page = await fresh({ width: 1180, height: 820 });
+  await page.focus('#next-chord');
+  await page.setViewportSize({ width: 820, height: 1180 });
+  await page.waitForFunction(() => !document.getElementById('halves-tabs').hidden);
+  assert.equal(await page.getAttribute('#tab-voicings', 'aria-selected'), 'true');
+  assert.equal(await page.evaluate(() => document.activeElement.id), 'next-chord');
+  await page.close();
+});
+
+test('Show notation is reachable from the Scales tab on a phone', async () => {
+  const page = await fresh({ width: 390, height: 844 });
+  assert.equal(await page.getAttribute('#tab-scales', 'aria-selected'), 'true');
+  assert.equal(await page.isVisible('#show-notation'), true);
+  await page.click('#show-notation');
+  assert.ok(await page.locator('#ladder svg.staff-line-view').count() > 0, 'scale lines drawn');
+  await page.close();
+});
+
+test('decorative arrows stay silent and draw as text, not emoji', async () => {
+  const page = await fresh();
+  assert.doesNotMatch(await page.locator('#sound-settings > summary').ariaSnapshot(), /▸/);
+  const bad = await page.evaluate(() => {
+    const out = [];
+    const walk = document.createTreeWalker(document.getElementById('practice-root'), NodeFilter.SHOW_TEXT);
+    for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+      const t = n.textContent;
+      for (let i = t.indexOf('▶'); i >= 0; i = t.indexOf('▶', i + 1)) {
+        const el = n.parentElement;
+        if (t[i + 1] !== '︎') out.push(`no text style: ${el.id || el.className}`);
+        if (!el.closest('[aria-hidden="true"], [aria-label]')) out.push(`read aloud: ${el.id || el.className}`);
+      }
+    }
+    return out;
+  });
+  assert.deepEqual(bad, []);
+  await page.close();
+});
+
+test('the Play card names the chosen scale without claiming it is playing', async () => {
+  const page = await fresh();
+  assert.match(await page.textContent('#now-playing'), /^Silent/);
+  assert.doesNotMatch(await page.textContent('#transport .hint'), /^Playing/);
+  assert.ok((await page.textContent('#transport .hint')).includes(await page.textContent('#selected-scale')));
+  await page.close();
+});
+
+test('on a phone, Scales and Voicings are tabs, Scales first', async () => {
+  const page = await fresh({ width: 390, height: 844 });
+  assert.equal(await page.isVisible('#halves-tabs'), true);
+  assert.equal(await page.getAttribute('#halves-tabs', 'role'), 'tablist');
+  assert.equal(await page.getAttribute('#tab-scales', 'aria-selected'), 'true');
+  assert.equal(await page.isVisible('.ladder-section'), true);
+  assert.equal(await page.isVisible('.voicings-card'), false);
+  await page.close();
+});
+
+test('tabs switch by click and by arrow keys', async () => {
+  const page = await fresh({ width: 390, height: 844 });
+  await page.click('#tab-voicings');
+  assert.equal(await page.isVisible('.voicings-card'), true);
+  assert.equal(await page.isVisible('.ladder-section'), false);
+  await page.focus('#tab-voicings');
+  await page.keyboard.press('ArrowLeft');
+  assert.equal(await page.getAttribute('#tab-scales', 'aria-selected'), 'true');
+  assert.equal(await page.evaluate(() => document.activeElement.id), 'tab-scales');
+  await page.keyboard.press('End');
+  assert.equal(await page.getAttribute('#tab-voicings', 'aria-selected'), 'true');
+  assert.equal(await page.evaluate(() => document.activeElement.id), 'tab-voicings');
+  await page.close();
+});
+
+test("switching tabs doesn't stop what is playing", async () => {
+  const page = await fresh({ width: 390, height: 844 });
+  await page.click('#drone');
+  await playing(page);
+  await page.click('#tab-voicings');
+  assert.match(await page.textContent('#now-playing'), /^Playing/);
+  await page.click('#stop');
+  await page.close();
+});
+
+test('a new chord keeps the chosen tab', async () => {
+  const page = await fresh({ width: 390, height: 844 });
+  await page.click('#tab-voicings');
+  await enterChord(page, 'G7');
+  await page.waitForFunction(() => document.getElementById('tonic').textContent.includes('F')); // G7's Lydian tonic
+  assert.equal(await page.getAttribute('#tab-voicings', 'aria-selected'), 'true');
+  assert.equal(await page.isVisible('.voicings-card'), true);
+  assert.ok(await page.locator('#voicings li').count() > 0);
+  await page.close();
+});
+
+test('on a wide screen both halves show and there are no tab roles', async () => {
+  const page = await fresh({ width: 1280, height: 800 });
+  assert.equal(await page.isVisible('#halves-tabs'), false);
+  assert.equal(await page.isVisible('.ladder-section'), true);
+  assert.equal(await page.isVisible('.voicings-card'), true);
+  const [a, b] = [await page.locator('.ladder-section').boundingBox(), await page.locator('.voicings-card').boundingBox()];
+  assert.ok(Math.abs(a.y - b.y) < 2 && b.x > a.x, 'side by side');
+  assert.equal(await page.locator('#halves [role="tabpanel"], #halves [role="tab"]').count(), 0);
+  await page.close();
+  const phone = await fresh({ width: 390, height: 844 });
+  await phone.click('#tab-voicings');
+  await phone.setViewportSize({ width: 1280, height: 800 });
+  await phone.waitForFunction(() => document.getElementById('halves-tabs').hidden);
+  assert.equal(await phone.isVisible('.ladder-section'), true);
+  assert.equal(await phone.isVisible('.voicings-card'), true);
+  assert.equal(await phone.locator('#halves [role="tab"], #halves [role="tabpanel"], #halves [tabindex]').count(), 0);
+  await phone.close();
+});
 
 test('the app carries its maker’s name: in the header, the footer and the page metadata', async () => {
   const { page, problems } = await open();
@@ -166,6 +340,7 @@ test('the Stop bar fits a 320 px screen and covers nothing', async () => {
   const page = await browser.newPage({ viewport: { width: 320, height: 640 } });
   await page.goto(server.url + '/');
   await page.waitForFunction(() => document.querySelectorAll('#voicings li').length > 0);
+  await page.click('#sound-settings > summary'); // Stop after lives under Sound settings
   await page.selectOption('#stop-after', '0'); // keep playing through the whole tab-through
   await page.click('#chord-loop');
   await page.waitForFunction(() => !document.getElementById('stop-bar').hidden);
@@ -914,6 +1089,7 @@ test('changing the drone note recounts the scale cards’ ranks', async () => {
 test('a lead row with notation fits a 320 px screen', async () => {
   const { page, problems } = await open();
   await page.setViewportSize({ width: 320, height: 800 });
+  await page.click('#tab-voicings'); // narrow screens show one half at a time
   await notationOn(page);
   await page.fill('#next-chord', 'G7');
   await page.press('#next-chord', 'Enter');
@@ -922,6 +1098,10 @@ test('a lead row with notation fits a 320 px screen', async () => {
   const fits = await page.evaluate(() => [...document.querySelectorAll('#leads svg.staff, #voicings svg.staff, #ladder svg.staff-line-view')]
     .every((svg) => svg.getBoundingClientRect().width <= svg.parentElement.getBoundingClientRect().width + 0.5));
   assert.ok(fits, 'every staff fits its row');
+  await page.click('#tab-scales');
+  assert.ok(await page.evaluate(() => [...document.querySelectorAll('#ladder svg.staff-line-view')]
+    .every((svg) => svg.getBoundingClientRect().width > 0 && svg.getBoundingClientRect().width <= svg.parentElement.getBoundingClientRect().width + 0.5)), 'every scale line fits its row');
+  await page.click('#tab-voicings');
   assert.match(await page.locator('#leads svg.staff').first().getAttribute('aria-label'), /^From C major 7: Bass staff.*To G 7: Bass staff/);
   assert.deepEqual(problems, []);
   await page.close();
@@ -1116,6 +1296,7 @@ test('a MIDI chord change keeps focus without scrolling the page', async () => {
   const page = await browser.newPage({ viewport: { width: 390, height: 700 } });
   await page.goto(server.url + '/');
   await page.waitForFunction(() => document.querySelectorAll('#voicings li').length > 0);
+  await page.click('#tab-voicings'); // a phone shows the Voicings half on its tab
   await row(page, 'Drop 2').locator('button').focus();
   await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
   const before = await page.evaluate(() => window.scrollY);
@@ -1517,12 +1698,85 @@ test('scale cards show the notes from the chord root, with the familiar mode nam
   const { page } = await open();
   await enterChord(page, 'Cm7');
   const first = page.locator('.ladder-card').first();
-  assert.match(await first.textContent(), /From C: C D E♭ F G A B♭ · C Dorian/);
+  assert.equal(await first.locator('.ladder-mode').textContent(), 'C Dorian');
+  assert.match(await first.textContent(), /From C: C D E♭ F G A B♭(?! ·)/);
   await page.selectOption('#start-on', 'root');
   await page.click('#play-scale');
   await playing(page);
   assert.match(await page.textContent('#now-playing'), /E♭ Lydian from C \(C Dorian\)/);
   await page.click('#stop');
+  await page.close();
+});
+
+test('each scale row leads with its mode name and has its own Play', async () => {
+  const { page } = await open();
+  await enterChord(page, 'Cm7');
+  const first = page.locator('#ladder > li.ladder-row').first();
+  assert.equal(await first.locator('.ladder-card > span').first().getAttribute('class'), 'ladder-mode');
+  assert.equal(await first.locator('.ladder-mode').textContent(), 'C Dorian');
+  assert.equal(await page.getAttribute('#ladder-play-0', 'aria-label'), 'Play C Dorian');
+  const rows = await page.locator('#ladder > li').count();
+  assert.ok(rows > 1);
+  for (let i = 0; i < rows; i++) {
+    const row = page.locator('#ladder > li').nth(i);
+    assert.equal(await row.locator('button.ladder-play').count(), 1, `row ${i} has one Play`);
+    const box = await row.locator('button.ladder-play').boundingBox();
+    assert.ok(box.height >= 24 && box.width >= 24, `row ${i} Play is at least 24 px`);
+  }
+  await page.close();
+});
+
+test('a row says its scale name once when the mode name is the same', async () => {
+  const { page } = await open();
+  await enterChord(page, 'Dm7');
+  const rows = await page.locator('#ladder > li').count();
+  for (let i = 0; i < rows; i++) {
+    const row = page.locator('#ladder > li').nth(i);
+    const same = (await row.locator('.ladder-mode').textContent()) === (await row.locator('.ladder-name').textContent());
+    assert.equal(await row.locator('.ladder-name').isVisible(), !same, `row ${i}`);
+  }
+  await page.close();
+});
+
+test("a row's Play picks that scale and plays it", async () => {
+  const { page } = await open();
+  await enterChord(page, 'Cm7');
+  const name = await page.locator('.ladder-name').nth(1).textContent();
+  await page.click('#ladder-play-1');
+  assert.equal(await page.getAttribute('.ladder-card >> nth=1', 'aria-pressed'), 'true');
+  await playing(page);
+  assert.ok((await page.textContent('#now-playing')).includes(name), 'now playing names the second scale');
+  await page.click('#stop');
+  await page.close();
+});
+
+test("when the chord root isn't in a scale, the row leads with the Lydian scale name", async () => {
+  const { page } = await open();
+  for (const [chord, root] of [['Cmaj7', 'C'], ['Cm7', 'C'], ['G7', 'G'], ['Bm7b5', 'B']]) {
+    await enterChord(page, chord);
+    const rows = await page.locator('#ladder > li').count();
+    for (let i = 0; i < rows; i++) {
+      const row = page.locator('#ladder > li').nth(i);
+      const lead = await row.locator('.ladder-mode').textContent();
+      if ((await row.locator('.ladder-from').textContent()).includes("isn't in this scale")) {
+        assert.equal(lead, await row.locator('.ladder-name').textContent(), `${chord} row ${i}`);
+      } else {
+        // The root is in the scale: lead with its mode, or with the scale's own name when that mode has none.
+        assert.ok(lead.startsWith(root + ' ') || lead === await row.locator('.ladder-name').textContent(), `${chord} row ${i} leads with ${root}: ${lead}`);
+      }
+      assert.equal(await row.locator('button.ladder-play').getAttribute('aria-label'), 'Play ' + lead);
+    }
+  }
+  await page.close();
+});
+
+test('the staff line sits inside its row card', async () => {
+  const { page } = await open();
+  await page.click('#show-notation');
+  const line = page.locator('#ladder li svg.staff-line-view').first();
+  assert.equal(await line.evaluate((el) => el.closest('li')?.classList.contains('ladder-row')), true);
+  const [a, b] = [await line.boundingBox(), await page.locator('#ladder > li').first().boundingBox()];
+  assert.ok(a.x >= b.x - 1 && a.y >= b.y - 1 && a.x + a.width <= b.x + b.width + 1 && a.y + a.height <= b.y + b.height + 1, 'inside the row');
   await page.close();
 });
 

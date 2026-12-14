@@ -173,12 +173,19 @@ export function mountPractice({ app, announce, initialText }) {
     if (!matchMedia('(prefers-reduced-motion: reduce)').matches) keyboard.flash(midi, 600);
   }
 
-  // "From C: C D E♭ F G A B♭ · C Dorian": the same notes, read from the chord root.
+  // "From C: C D E♭ F G A B♭": the same notes, read from the chord root.
   function fromRootLine(notes) {
     const root = noteName(state.chord.root);
     const m = modeFrom(notes, state.chord.root);
     if (!m) return `From ${root}: ${root} isn't in this scale`;
-    return `From ${root}: ${names(m.notes)}${m.name ? ` · ${root} ${m.name}` : ''}`;
+    return `From ${root}: ${names(m.notes)}`;
+  }
+
+  // What a row leads with: the familiar mode from the chord root ("C Dorian"),
+  // or the Lydian scale's own name when the root isn't in it or the mode has no name.
+  function rowLead(row) {
+    const m = modeFrom(row.notes, state.chord.root);
+    return m && m.name ? `${noteName(state.chord.root)} ${m.name}` : `${noteName(state.analysis.tonic)} ${row.scale.name}`;
   }
 
   // The horizontal view: the mode from the chord root as a line of whole
@@ -195,12 +202,15 @@ export function mountPractice({ app, announce, initialText }) {
     ladder.replaceChildren();
     state.analysis.ladder.forEach((row, i) => {
       const li = document.createElement('li');
+      li.className = 'ladder-row';
+      const lead = rowLead(row);
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'ladder-card';
       btn.dataset.scale = row.scale.id;
       btn.setAttribute('aria-pressed', String(row.scale.id === state.scaleId));
       const parts = [
+        ['span', 'ladder-mode', lead],
         ['span', 'ladder-rank', String(i + 1)],
         ['span', 'ladder-name', `${noteName(state.analysis.tonic)} ${row.scale.name}`],
         ['span', 'ladder-notes mono', names(row.notes)],
@@ -216,15 +226,29 @@ export function mountPractice({ app, announce, initialText }) {
         s.textContent = text;
         btn.append(s);
       });
-      btn.setAttribute('aria-labelledby', `${ids[0]} ${ids[1]}`);
-      btn.setAttribute('aria-describedby', `${ids[4]} ${ids[2]} ${ids[5]}`);
+      const scaleName = parts[2][2];
+      // Said once: when the mode is the scale itself, the lead already names it.
+      if (lead === scaleName) btn.querySelector('.ladder-name').classList.add('is-repeat');
+      btn.setAttribute('aria-labelledby', lead === scaleName ? `${ids[1]} ${ids[0]}` : `${ids[1]} ${ids[0]} ${ids[2]}`);
+      btn.setAttribute('aria-describedby', `${ids[5]} ${ids[3]} ${ids[6]}`);
       // Picking a card only selects it. Sound starts from Play scale; if a scale
       // is already sounding, it switches to the new one.
       btn.addEventListener('click', () => {
         selectScale(row.scale.id);
         if (app.transport.current()?.kind === 'scale') playScale();
       });
-      li.append(btn);
+      // Each row plays its own scale: one press picks it and starts it.
+      const play = document.createElement('button');
+      play.type = 'button';
+      play.className = 'ladder-play';
+      play.id = `ladder-play-${i}`;
+      play.setAttribute('aria-label', `Play ${lead}`);
+      const icon = document.createElement('span');
+      icon.setAttribute('aria-hidden', 'true');
+      icon.textContent = '▶\uFE0E';
+      play.append(icon);
+      play.addEventListener('click', () => { selectScale(row.scale.id); playScale(); });
+      li.append(btn, play);
       if (notationOn()) li.append(...modeLine(row.notes, chordTones));
       ladder.append(li);
     });
