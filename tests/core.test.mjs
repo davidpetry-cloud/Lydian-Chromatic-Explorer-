@@ -418,8 +418,10 @@ test('stopAfterPref reads the saved limit in bars, defaulting to 2 (David, 2026-
     assert.equal(stopAfterPref(), 8);
     box['lce.stopAfterBars'] = '4';
     assert.equal(stopAfterPref(), 4);
+    // "Until I press Stop" lasts one visit only: next time it's 2 bars again,
+    // so nothing loops endlessly by default (David, 2026-12-14).
     box['lce.stopAfterBars'] = '0';
-    assert.equal(stopAfterPref(), 0);
+    assert.equal(stopAfterPref(), 2);
     box['lce.stopAfterBars'] = '30';
     assert.equal(stopAfterPref(), 2);
     box['lce.stopAfterBars'] = '"x"';

@@ -17,7 +17,10 @@
   <a class="skip" id="skip" href="#main">Skip to content</a>
 
   <header class="app-header">
-    <p class="brand"><span class="brand-mark" aria-hidden="true">◐</span> Lydian Chromatic Explorer <span class="brand-by">by <a href="https://david-petry-site.davidpetry.workers.dev/">David Petry</a></span></p>
+    <p class="brand">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><circle class="brand-ring" cx="16" cy="16" r="13.5"/><path class="brand-half" d="M16 2.5a13.5 13.5 0 0 0 0 27z"/></svg>
+      <span class="brand-text"><span class="brand-name">Lydian Chromatic Explorer</span> <span class="brand-by">by <a href="https://david-petry-site.davidpetry.workers.dev/">David Petry</a></span></span>
+    </p>
     <nav class="tabs" aria-label="Views">
       <a class="tab" id="tab-practice" href="#practice" aria-current="page">Practice</a>
       <a class="tab" id="tab-gravity" href="#gravity">Gravity</a>
@@ -160,7 +163,7 @@
                 </select>
               </div>
             </div>
-            <p class="hint" id="stop-after-hint">Drones, chord loops and scale runs fade out after this many bars.</p>
+            <p class="hint" id="stop-after-hint">Drones, chord loops and scale runs fade out after this many bars. “Until I press Stop” lasts for this visit only.</p>
           </details>
         </section>
 
@@ -257,7 +260,7 @@
                 </select>
               </div>
             </div>
-            <p class="hint" id="gravity-stop-after-hint">The drone fades out after this many bars, at 80 bpm. Each tone you play restarts the count.</p>
+            <p class="hint" id="gravity-stop-after-hint">The drone fades out after this many bars, at 80 bpm. Each tone you play restarts the count. “Until I press Stop” lasts for this visit only.</p>
             <div class="control-row">
               <button class="btn" id="gravity-stop" type="button" aria-keyshortcuts="Escape"><span aria-hidden="true">■</span> Stop</button>
               <p class="now-playing" id="gravity-status" aria-hidden="true">Silent.</p>

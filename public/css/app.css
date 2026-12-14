@@ -51,9 +51,15 @@ a:hover { color: var(--accent-top); }
   backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--line);
 }
-.brand { margin: 0; font-weight: 600; color: var(--white); display: flex; align-items: center; gap: 8px; }
-.brand-mark { color: var(--amber); font-size: 1.3em; }
-.brand-by { color: var(--muted2); font-weight: 400; font-size: var(--fs-sm); }
+/* The app's name leads the page: a half-lit circle (home and away) beside
+   the name in the display serif (David, 2026-12-14). */
+.brand { margin: 0; color: var(--white); display: flex; align-items: center; gap: 12px; flex: 1 1 auto; min-width: 0; }
+.brand-mark { width: 36px; height: 36px; flex: none; color: var(--amber); }
+.brand-ring { fill: none; stroke: currentColor; stroke-width: 2.5; }
+.brand-half { fill: currentColor; }
+.brand-text { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 10px; min-width: 0; }
+.brand-name { font-family: var(--serif); font-weight: 700; font-size: var(--fs-2xl); line-height: 1.15; }
+.brand-by { color: var(--muted2); font-weight: 400; font-size: var(--fs-base); }
 .brand-by a { color: inherit; }
 .tabs { display: flex; gap: 4px; margin-left: auto; flex-wrap: wrap; }
 .tab {
@@ -122,7 +128,7 @@ input[type="number"] {
 .hint { color: var(--muted2); font-size: var(--fs-sm); }
 .error { color: var(--amber); font-weight: 500; min-height: 1.6em; margin: 0; }
 .check { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer; }
-.check input { width: 22px; height: 22px; accent-color: var(--amber); }
+.check input { width: 24px; height: 24px; accent-color: var(--amber); } /* WCAG 2.5.8 */
 
 .practice-grid {
   display: grid; gap: 20px;
@@ -320,6 +326,16 @@ input[type="number"] {
   h1 { font-size: var(--fs-2xl); }
   .tabs { margin-left: 0; width: 100%; order: 3; }
   #themeToggle { margin-left: auto; }
+  .app-header { row-gap: 6px; }
+  .brand { flex: 1 1 0; gap: 10px; }
+  .brand-mark { width: 32px; height: 32px; }
+  .brand-name { font-size: var(--fs-xl); }
+  .brand-by { font-size: var(--fs-md); }
+}
+/* Narrow phones: the four tabs share one row, so the sticky header stays two rows. */
+@media (max-width: 400px) {
+  .tabs { justify-content: space-between; gap: 0; flex-wrap: nowrap; }
+  .tab { padding: 0 8px; font-size: var(--fs-md); }
   main { padding-top: 20px; }
 }
 
@@ -363,7 +379,8 @@ input[type="number"] {
 .staff-glyph { font-family: 'LCE Notation'; font-size: 32px; fill: var(--text); }
 .staff-clef { fill: var(--muted2); }
 .staff-rank { font-family: var(--mono); font-size: var(--fs-xs); fill: var(--amber); }
-.staff-symbol { font-family: var(--sans); font-size: var(--fs-sm); fill: var(--white); }
+/* 14.4 drawing units × the staff's 1.25 scale = 18 px (staff-view.js). */
+.staff-symbol { font-family: var(--sans); font-size: 14.4px; font-weight: 600; fill: var(--white); }
 .staff-ring { fill: none; stroke: var(--teal); stroke-width: 1.5; }
 
 /* Learn: How to use it */

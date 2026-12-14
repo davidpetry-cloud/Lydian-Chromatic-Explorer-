@@ -24,7 +24,7 @@ export const EXERCISES = Object.freeze([
     title: 'One scale per chorus',
     goal: 'Feel the dial from ingoing to outgoing over a single chord.',
     steps: [
-      'Load D minor 7 in Practice. Under Sound settings, set Stop after to Until I press Stop, so the loop lasts the whole walk.',
+      'Load D minor 7 in Practice. Under Sound settings, set Stop after to 8 bars, so the loop lasts the whole walk, then stops on its own.',
       'Press Chord loop and play the top scale in the list, the most ingoing one, for a few times round.',
       'Every few times round, move one row down the list.',
       'Then climb back up, one row at a time, and finish on the top row.',

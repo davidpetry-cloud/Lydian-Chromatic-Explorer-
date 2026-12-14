@@ -45,8 +45,15 @@ export function staffLabel(placed, rankOf, count = 'rank') {
   }).filter(Boolean).join(' ');
 }
 
+// Notation draws 1.25 times its drawing units, so chord names (14.4 units)
+// read at 18 px semibold, as David asked (2026-12-14).
+const SCALE = 1.25;
+const SYMBOL_UNITS = 14.4;
+// A generous width estimate for a chord name in the sans face, in units.
+const symbolWidth = (t) => (t ? [...t].length * SYMBOL_UNITS * 0.62 : 0);
+
 function svgFor(width, height, cls, label, staves = ['treble', 'bass']) {
-  const svg = el('svg', { class: cls, viewBox: `0 0 ${width} ${height}`, width, height, role: 'img', 'aria-label': label, focusable: 'false' });
+  const svg = el('svg', { class: cls, viewBox: `0 0 ${width} ${height}`, width: width * SCALE, height: height * SCALE, role: 'img', 'aria-label': label, focusable: 'false' });
   const lines = el('g', { class: 'staff-lines', 'aria-hidden': 'true' });
   for (const staff of staves) {
     for (const step of STAFF_LINES[staff]) lines.append(el('line', { x1: 4, x2: width - 4, y1: y(staff, step), y2: y(staff, step) }));
@@ -64,7 +71,7 @@ function drawNote(g, p, noteX) {
   const ny = y(p.staff, p.step);
   for (const l of p.ledgers) g.append(el('line', { class: 'staff-ledger', x1: x - 4, x2: x + NOTE_W + 4, y1: y(p.staff, l), y2: y(p.staff, l) }));
   if (p.note.acc) g.append(el('text', { class: 'staff-glyph', x: noteX - ACC_W * (p.accColumn + 1), y: ny }, GLYPH.acc[p.note.acc]));
-  g.append(el('text', { class: 'staff-glyph', x, y: ny }, GLYPH.whole));
+  g.append(el('text', { class: 'staff-glyph staff-head', x, y: ny }, GLYPH.whole));
   return { cx: x + NOTE_W / 2, cy: ny };
 }
 
@@ -108,7 +115,13 @@ export function drawStaff({ chords }) {
       return col;
     });
     const cols = Math.max(0, ...rankCols) + 1;
-    return { c, placed, rankCols, accCols, width: accCols * ACC_W + sides * NOTE_W + 6 + cols * RANK_W };
+    // The chord name is centred over its noteheads; a long name pads the
+    // block so it never runs into its neighbour.
+    const noteCentre = accCols * ACC_W + (sides * NOTE_W) / 2;
+    const half = symbolWidth(c.symbol) / 2;
+    const pad = Math.max(0, half - noteCentre);
+    const base = accCols * ACC_W + sides * NOTE_W + 6 + cols * RANK_W;
+    return { c, placed, rankCols, accCols, pad, noteCentre, width: pad + Math.max(base, noteCentre + half) };
   });
   const width = CLEF_W + blocks.reduce((w, b) => w + b.width + 12, 0) + 8;
   const height = y('bass', -16) + 8;
@@ -122,12 +135,14 @@ export function drawStaff({ chords }) {
   const g = el('g', { 'aria-hidden': 'true' });
   let x = CLEF_W + 8;
   for (const b of blocks) {
-    const noteX = x + b.accCols * ACC_W;
-    if (b.c.symbol) g.append(el('text', { class: 'staff-symbol', x, y: 14 }, b.c.symbol));
+    const chordG = el('g', { class: 'staff-chord' });
+    g.append(chordG);
+    const noteX = x + b.pad + b.accCols * ACC_W;
+    if (b.c.symbol) chordG.append(el('text', { class: 'staff-symbol', x: x + b.pad + b.noteCentre, y: 16, 'text-anchor': 'middle' }, b.c.symbol));
     const rankX = noteX + (b.placed.some((p) => p.side) ? 2 : 1) * NOTE_W + 4;
     b.placed.forEach((p, i) => {
-      const { cy } = drawNote(g, p, noteX);
-      g.append(el('text', { class: 'staff-rank', x: rankX + b.rankCols[i] * RANK_W, y: cy + 4 }, String(rankOf(b.c)(p.note))));
+      const { cy } = drawNote(chordG, p, noteX);
+      chordG.append(el('text', { class: 'staff-rank', x: rankX + b.rankCols[i] * RANK_W, y: cy + 4 }, String(rankOf(b.c)(p.note))));
     });
     x += b.width + 12;
   }
