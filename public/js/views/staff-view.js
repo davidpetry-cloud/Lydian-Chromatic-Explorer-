@@ -8,7 +8,7 @@ import { layoutChord, layoutLine, STAFF_LINES } from '../theory/staff.js';
 import { spokenName, pc } from '../theory/notes.js';
 import { spellMidi } from '../theory/spelling.js';
 import { rankFrom } from '../theory/reading.js';
-import { chordName, spokenChord, chordMember } from '../theory/chords.js';
+import { chordName, spokenChord, chordToneLabel } from '../theory/chords.js';
 
 const NS = 'http://www.w3.org/2000/svg';
 const SPACE = 8;
@@ -39,7 +39,9 @@ const spoken = (n) => `${spokenName(n)}${n.acc ? ' ' : ''}${n.octave}`;
 export function staffLabel(placed, rankOf, count = 'rank') {
   return ['bass', 'treble'].map((staff) => {
     const notes = placed.filter((p) => p.staff === staff);
-    return notes.length ? `${staff === 'bass' ? 'Bass' : 'Treble'} staff: ${notes.map((p) => `${spoken(p.note)} ${count === 'member' ? 'chord tone' : 'rank'} ${rankOf(p.note)}`).join(', ')}.` : '';
+    // Screen readers say ♯5 as "sharp 5", not a symbol name.
+    const say = (n) => String(n).replace('♯', 'sharp ').replace('♭', 'flat ');
+    return notes.length ? `${staff === 'bass' ? 'Bass' : 'Treble'} staff: ${notes.map((p) => `${spoken(p.note)} ${count === 'member' ? 'chord tone' : 'rank'} ${say(rankOf(p.note))}`).join(', ')}.` : '';
   }).filter(Boolean).join(' ');
 }
 
@@ -81,7 +83,7 @@ export function staffChord(chord, centre, midis, speller, { count = 'rank', bass
     : midis.map(speller);
   // count 'member' numbers each note by its place in the chord (1, 3, 5, 7 …)
   // instead of its gravity rank; the voice-leading chapter uses it.
-  const ranks = count === 'member' ? notes.map((n) => chordMember(chord, n)) : notes.map((n) => rankFrom(centre, n.midi % 12));
+  const ranks = count === 'member' ? notes.map((n) => chordToneLabel(chord, n)) : notes.map((n) => rankFrom(centre, n.midi % 12));
   return { notes, ranks, count, symbol: chordName(chord), spoken: spokenChord(chord) };
 }
 

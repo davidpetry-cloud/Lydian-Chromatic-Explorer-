@@ -355,3 +355,25 @@ test('chordMember follows the chord’s own spelling, whatever the note is calle
   assert.equal(member('C+maj7', 'A♭'), 5, 'A♭ sounds as the chord’s G♯');
   assert.equal(member('Dm7/G', 'G'), 11, 'a bass outside the chord is counted from the root');
 });
+
+// ---------- Altered chord tones (David, 2026-12-14) ----------
+import { chordToneLabel } from '../public/js/theory/chords.js';
+const tone = (symbol, note) => chordToneLabel(parseChord(symbol), parseNote(note));
+
+test('chordToneLabel marks altered 5ths and tensions with ♯ or ♭', () => {
+  assert.equal(tone('C+maj7', 'G♯'), '♯5');
+  assert.equal(tone('C7#11', 'F♯'), '♯11');
+  assert.equal(tone('Cm7b5', 'G♭'), '♭5');
+  assert.equal(tone('C7b9', 'D♭'), '♭9');
+  assert.equal(tone('C7#9', 'D♯'), '♯9');
+  assert.equal(tone('C7alt', 'A♭'), '♭13');
+});
+
+test('chordToneLabel leaves 3rds, 7ths and natural tensions plain', () => {
+  assert.deepEqual(['G', 'B', 'D', 'F'].map((n) => tone('G7', n)), ['1', '3', '5', '7']);
+  assert.deepEqual(['D', 'F', 'A', 'C', 'E'].map((n) => tone('Dm9', n)), ['1', '3', '5', '7', '9']);
+  assert.deepEqual(['F', 'A', 'B', 'E'].map((n) => tone('G13', n)), ['7', '9', '3', '13']);
+  assert.equal(tone('G7sus4', 'C'), '4');
+  assert.equal(tone('Dm7/G', 'G'), '11');
+  assert.equal(tone('D/C', 'C'), '7');
+});

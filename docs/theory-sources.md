@@ -184,7 +184,9 @@ and that the planing example really moves every voice together.
 **Numbers on Learn's staves** (David, 2026-12-14): on every Learn staff
 each note is numbered by its place in its own chord, counted from the root
 by letter (1, 3, 5, 7, then 9, 11, 13; 2 or 4 in a sus chord, 6 in a chord
-with no 7th), so G7sus4 voiced G C D F G reads 1, 4, 5, 7, 1. The one
+with no 7th), so G7sus4 voiced G C D F G reads 1, 4, 5, 7, 1. Altered 5ths
+and tensions carry their sign (♭5, ♯5, ♭9, ♯9, ♯11, ♭13); 3rds and 7ths
+stay plain, since the chord symbol already says which they are. The one
 exception is "Far tones, near tones", whose lesson is the gravity ranks;
 its staff shows ranks and says so. Practice's staves still show gravity
 ranks. This is a labelling convention, computed and tested, not a theory

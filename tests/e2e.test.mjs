@@ -2458,11 +2458,18 @@ test('Learn: every staff note has a chord-tone number that belongs to its chord'
   const labels = await page.locator('#view-learn .learn-staff svg').evaluateAll((svgs) => svgs
     .filter((s) => !s.closest('#learn-gravity-distance')).map((s) => s.getAttribute('aria-label')));
   for (const label of labels) assert.doesNotMatch(label, /rank \d/, label.slice(0, 80));
-  const allowed = new Set(['1', '2', '3', '4', '5', '6', '7', '9', '11', '13']);
+  const allowed = /^((sharp|flat) (5|9|11|13)|1|2|3|4|5|6|7|9|11|13)$/;
   let counted = 0;
   for (const label of labels) {
-    for (const n of label.matchAll(/chord tone (\S+?)[.,]/g)) { assert.ok(allowed.has(n[1]), `${n[1]} in ${label}`); counted += 1; }
+    for (const n of label.matchAll(/chord tone ([^.,]+)[.,]/g)) { assert.match(n[1], allowed, `${n[1]} in ${label}`); counted += 1; }
   }
+  // Altered tones say so: G♯ in CΔ7♯5 is the ♯5, F♯ in C7♯11 the ♯11.
+  const io = await page.locator('#learn-ingoing-outgoing .learn-staff svg').getAttribute('aria-label');
+  assert.match(io, /G sharp 4 chord tone sharp 5/);
+  assert.match(io, /F sharp 4 chord tone sharp 11/);
+  const texts = await page.locator('#learn-ingoing-outgoing .learn-staff svg text').allTextContents();
+  assert.equal(texts.filter((t) => t === '♯5').length, 1);
+  assert.equal(texts.filter((t) => t === '♯11').length, 1);
   assert.ok(counted > 100, `${counted} numbered notes`);
   await page.close();
 });
@@ -2492,5 +2499,24 @@ test('Learn: the rootless rule plays without the root by default, with a switch 
   // The switch covers both examples in the rule.
   assert.match(await rule.locator('.learn-staff svg').nth(1).getAttribute('aria-label'), /C2 chord tone 1/);
   assert.deepEqual(problems, []);
+  await page.close();
+});
+
+test('Learn: staff numbers never overlap, even three-character ones like ♯11', async () => {
+  const { page } = await open('/#learn');
+  const clashes = await page.$$eval('#view-learn .learn-staff svg', (svgs) => {
+    const out = [];
+    for (const svg of svgs) {
+      const boxes = [...svg.querySelectorAll('text.staff-rank, .staff-glyph:not(.staff-clef), text.staff-symbol')].map((t) => ({ t: t.textContent, r: t.getBoundingClientRect() }));
+      for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) {
+        const a = boxes[i].r; const b = boxes[j].r;
+        const ix = Math.min(a.right, b.right) - Math.max(a.left, b.left);
+        const iy = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+        if (ix > 1 && iy > 1 && (/\d/.test(boxes[i].t) || /\d/.test(boxes[j].t))) out.push(`${boxes[i].t} × ${boxes[j].t}`);
+      }
+    }
+    return out;
+  });
+  assert.deepEqual(clashes, []);
   await page.close();
 });

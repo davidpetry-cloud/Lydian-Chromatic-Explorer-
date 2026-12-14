@@ -156,6 +156,21 @@ export function chordMember(chord, note) {
   return [1, null, 3, null, 5, null, 7][step];
 }
 
+// Half steps above the root for each plain chord tone that can be altered.
+const PLAIN = { 5: 7, 9: 2, 11: 5, 13: 9 };
+
+/**
+ * chordMember as it reads on a staff: altered 5ths and tensions carry their
+ * ♯ or ♭ (♯5, ♭9, ♯11, ♭13); the 3rd and 7th stay plain, since the chord's
+ * quality already says which they are (David, 2026-12-14).
+ */
+export function chordToneLabel(chord, note) {
+  const n = chordMember(chord, note);
+  if (!(n in PLAIN)) return String(n);
+  const diff = ((pc(note) - pc(chord.root) - PLAIN[n]) % 12 + 18) % 12 - 6;
+  return `${diff > 0 ? '♯' : diff < 0 ? '♭' : ''}${n}`;
+}
+
 /** Every Lydian tonic that holds the chord, most ingoing first (see sus.js). */
 export const lydianTonics = (chord) => lydianTonicsFor(chordNotes(chord).map(pc));
 
