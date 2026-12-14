@@ -334,3 +334,24 @@ test('slash chords speak their bass', async () => {
   assert.equal(spokenChord(parseChord('Dm7/G')), 'D minor 7, over G');
   assert.equal(spokenChord(parseChord('Bbmaj7')), 'B flat major 7');
 });
+
+// ---------- Chord-tone numbers (voice-leading staves; David, 2026-12-14) ----------
+import { chordMember } from '../public/js/theory/chords.js';
+
+const member = (symbol, note) => chordMember(parseChord(symbol), parseNote(note));
+
+test('chordMember numbers a note by its place in the chord, from the root', () => {
+  assert.deepEqual(['G', 'B', 'D', 'F'].map((n) => member('G7', n)), [1, 3, 5, 7]);
+  assert.deepEqual(['C', 'E', 'G', 'B'].map((n) => member('Cmaj7', n)), [1, 3, 5, 7]);
+  assert.deepEqual(['D', 'F', 'A', 'C', 'E'].map((n) => member('Dm9', n)), [1, 3, 5, 7, 9]);
+  assert.deepEqual(['F', 'A', 'B', 'E'].map((n) => member('G13', n)), [7, 9, 3, 13]);
+  assert.equal(member('C+maj7', 'G♯'), 5);
+  assert.equal(member('G7sus4', 'C'), 4, 'a sus chord has a 4th, not an 11th');
+  assert.equal(member('C6', 'A'), 6, 'no 7th, so a 6th');
+  assert.equal(member('C', 'C'), 1);
+});
+
+test('chordMember follows the chord’s own spelling, whatever the note is called', () => {
+  assert.equal(member('C+maj7', 'A♭'), 5, 'A♭ sounds as the chord’s G♯');
+  assert.equal(member('Dm7/G', 'G'), 11, 'a bass outside the chord is counted from the root');
+});

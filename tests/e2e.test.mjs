@@ -2391,3 +2391,23 @@ test('Practice: each way into the next chord links to its rule in Learn, which t
     && document.activeElement?.id === 'vl-h-planing');
   await page.close();
 });
+
+test('Learn: voice-leading staves number each note by its place in its own chord; other staves keep gravity ranks', async () => {
+  const { page } = await open('/#learn');
+  // Tendency tones, after: G7 is G2 G3 F4 B4, so 1 1 7 3; C is C2 G3 E4 C5, so 1 5 3 1.
+  const staff = page.locator('#vl-tendency-tones .learn-staff').nth(1);
+  const label = await staff.locator('svg').getAttribute('aria-label');
+  assert.match(label, /G2 chord tone 1/);
+  assert.match(label, /F4 chord tone 7/);
+  assert.match(label, /B4 chord tone 3/);
+  const numbers = await staff.locator('text.staff-rank').allTextContents();
+  assert.deepEqual(numbers, ['1', '1', '7', '3', '1', '5', '3', '1']);
+  // The chapter says what the numbers mean.
+  assert.match(await page.locator('#learn-voice-leading .vl-numbers').textContent(), /1 is the root/);
+  // The bass stop in the same chapter counts chord tones too.
+  assert.match(await page.locator('#learn-voice-leading-bass .learn-staff svg').getAttribute('aria-label'), /chord tone/);
+  // Elsewhere, the numbers are still gravity ranks.
+  await page.click('#learn-notation');
+  assert.match(await page.locator('#learn-horizontal .learn-staff svg').getAttribute('aria-label'), /rank \d/);
+  await page.close();
+});

@@ -8,7 +8,7 @@ import { layoutChord, layoutLine, STAFF_LINES } from '../theory/staff.js';
 import { spokenName, pc } from '../theory/notes.js';
 import { spellMidi } from '../theory/spelling.js';
 import { rankFrom } from '../theory/reading.js';
-import { chordName, spokenChord } from '../theory/chords.js';
+import { chordName, spokenChord, chordMember } from '../theory/chords.js';
 
 const NS = 'http://www.w3.org/2000/svg';
 const SPACE = 8;
@@ -36,10 +36,10 @@ function el(name, attrs = {}, text = null) {
 const spoken = (n) => `${spokenName(n)}${n.acc ? ' ' : ''}${n.octave}`;
 
 /** "Bass staff: D2 rank 1, A3 rank 2. Treble staff: C4 rank 10." */
-export function staffLabel(placed, rankOf) {
+export function staffLabel(placed, rankOf, count = 'rank') {
   return ['bass', 'treble'].map((staff) => {
     const notes = placed.filter((p) => p.staff === staff);
-    return notes.length ? `${staff === 'bass' ? 'Bass' : 'Treble'} staff: ${notes.map((p) => `${spoken(p.note)} rank ${rankOf(p.note)}`).join(', ')}.` : '';
+    return notes.length ? `${staff === 'bass' ? 'Bass' : 'Treble'} staff: ${notes.map((p) => `${spoken(p.note)} ${count === 'member' ? 'chord tone' : 'rank'} ${rankOf(p.note)}`).join(', ')}.` : '';
   }).filter(Boolean).join(' ');
 }
 
@@ -71,12 +71,15 @@ function drawNote(g, p, noteX) {
  * it) then the voicing (spelled by `speller`, a MIDI → SpelledNote function),
  * each note with its rank counted from the centre.
  */
-export function staffChord(chord, centre, midis, speller) {
+export function staffChord(chord, centre, midis, speller, { count = 'rank' } = {}) {
   // The bass is drawn in octave 2; a voicing note on that same key is the
   // same sound, so it is drawn once, not as a second notehead and rank.
   const bassMidi = 36 + pc(chord.bass);
   const notes = [spellMidi(bassMidi, [chord.bass]), ...midis.filter((m) => m !== bassMidi).map(speller)];
-  return { notes, ranks: notes.map((n) => rankFrom(centre, n.midi % 12)), symbol: chordName(chord), spoken: spokenChord(chord) };
+  // count 'member' numbers each note by its place in the chord (1, 3, 5, 7 …)
+  // instead of its gravity rank; the voice-leading chapter uses it.
+  const ranks = count === 'member' ? notes.map((n) => chordMember(chord, n)) : notes.map((n) => rankFrom(centre, n.midi % 12));
+  return { notes, ranks, count, symbol: chordName(chord), spoken: spokenChord(chord) };
 }
 
 /**
@@ -106,10 +109,10 @@ export function drawStaff({ chords }) {
   const height = y('bass', -16) + 8;
   const rankOf = (c) => (n) => c.ranks[c.notes.indexOf(n)];
   const label = chords.length === 1
-    ? staffLabel(blocks[0].placed, rankOf(chords[0]))
+    ? staffLabel(blocks[0].placed, rankOf(chords[0]), chords[0].count)
     : chords.length === 2
-      ? blocks.map((b, i) => `${i ? 'To' : 'From'} ${b.c.spoken}: ${staffLabel(b.placed, rankOf(b.c))}`).join(' ')
-      : blocks.map((b, i) => `Chord ${i + 1}, ${b.c.spoken}: ${staffLabel(b.placed, rankOf(b.c))}`).join(' ');
+      ? blocks.map((b, i) => `${i ? 'To' : 'From'} ${b.c.spoken}: ${staffLabel(b.placed, rankOf(b.c), b.c.count)}`).join(' ')
+      : blocks.map((b, i) => `Chord ${i + 1}, ${b.c.spoken}: ${staffLabel(b.placed, rankOf(b.c), b.c.count)}`).join(' ');
   const svg = svgFor(width, height, 'staff', label);
   const g = el('g', { 'aria-hidden': 'true' });
   let x = CLEF_W + 8;

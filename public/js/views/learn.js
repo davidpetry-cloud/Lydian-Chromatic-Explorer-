@@ -40,7 +40,7 @@ export function mountLearn({ app, announce }) {
 
   // One example: its chords, a grand staff (voiced as it plays), and Play and
   // Stop. Used by the sections and by the How to use it cards.
-  function exampleBlock({ key, example, heading, always = false }) {
+  function exampleBlock({ key, example, heading, always = false, chordTones = false }) {
     const ex = make('div', { cls: 'learn-example' });
     ex.append(make(heading, { text: `Listen: ${example.label}` }));
     if (example.description) ex.append(make('p', { cls: 'hint', text: example.description }));
@@ -72,7 +72,7 @@ export function mountLearn({ app, announce }) {
       : voiceProgression(chords.map((c) => c.chord));
     const staff = drawStaff({ chords: chords.map(({ chord }, i) => {
       const centre = lydianAnalysis(chord).tonic ?? chord.root;
-      return staffChord(chord, centre, voiced[i].upper, spellerFor(chord, centre));
+      return staffChord(chord, centre, voiced[i].upper, spellerFor(chord, centre), { count: chordTones ? 'member' : 'rank' });
     }) });
     const staffBox = make('div', { cls: 'learn-staff', attrs: {
       tabindex: '0', role: 'group',
@@ -130,6 +130,10 @@ export function mountLearn({ app, announce }) {
     contents.append(li);
     const wrap = make('section', { cls: 'learn-chapter', attrs: { id: `learn-${c.id}`, 'aria-labelledby': `learn-ch-${c.id}` } });
     wrap.append(make('h2', { text: c.title, attrs: { id: `learn-ch-${c.id}`, tabindex: '-1' } }));
+    // Voice leading reads each note against its own chord, so its staves count chord tones.
+    if (c.id === 'voice-leading') {
+      wrap.append(make('p', { cls: 'learn-intro vl-numbers', text: 'On this chapter’s staves, the number beside each note is its place in its own chord: 1 is the root, then 3, 5 and 7, and 9, 11 and 13 for the notes above. (Elsewhere in the app the numbers are gravity ranks.)' }));
+    }
     wraps.set(c.id, wrap);
   }
   nav.append(contents);
@@ -151,7 +155,10 @@ export function mountLearn({ app, announce }) {
       card.append(ul);
     }
 
-    if (s.example) card.append(exampleBlock({ key: s.id, example: s.example, heading: 'h4', always: s.chapter === 'voice-leading' }));
+    if (s.example) {
+      const vl = s.chapter === 'voice-leading';
+      card.append(exampleBlock({ key: s.id, example: s.example, heading: 'h4', always: vl, chordTones: vl }));
+    }
 
     const foot = make('p', { cls: 'learn-foot hint' });
     if (s.try) {
@@ -238,8 +245,8 @@ export function mountLearn({ app, announce }) {
       for (const r of VOICE_RULES.filter((x) => x.tradition === tradition)) {
         const a = make('article', { cls: 'vl-rule', attrs: { id: `vl-${r.id}`, 'aria-labelledby': `vl-h-${r.id}` } });
         a.append(make('h5', { text: r.rule, attrs: { id: `vl-h-${r.id}`, tabindex: '-1' } }), make('p', { text: r.why }));
-        if (r.before) a.append(exampleBlock({ key: `vl-${r.id}-before`, example: r.before, heading: 'h6', always: true }));
-        a.append(exampleBlock({ key: `vl-${r.id}-after`, example: r.after, heading: 'h6', always: true }));
+        if (r.before) a.append(exampleBlock({ key: `vl-${r.id}-before`, example: r.before, heading: 'h6', always: true, chordTones: true }));
+        a.append(exampleBlock({ key: `vl-${r.id}-after`, example: r.after, heading: 'h6', always: true, chordTones: true }));
         a.append(make('p', { cls: 'learn-foot hint', text: `Sources: ${sourceRefs(r.sources)} (see Reference)` }));
         g.append(a);
       }

@@ -135,6 +135,27 @@ export function chordNotes(chord) {
   return QUALITIES[chord.quality].degrees.map((d) => transpose(chord.root, d));
 }
 
+const LETTER_ORDER = 'CDEFGAB';
+const letterSteps = (from, to) => (LETTER_ORDER.indexOf(to.letter) - LETTER_ORDER.indexOf(from.letter) + 7) % 7;
+
+/**
+ * A note's place in its chord, counted from the root: 1, 3, 5, 7, then 9,
+ * 11 and 13. A chord with no 3rd (sus) has a 2 or 4 instead of a 9 or 11;
+ * one with no 7th has a 6 instead of a 13. A note the chord holds is counted
+ * by the chord's own spelling (A♭ in C+maj7 is its G♯, the 5th); any other
+ * note, such as a bass outside the chord, by its own letter.
+ */
+export function chordMember(chord, note) {
+  const tones = chordNotes(chord);
+  const own = tones.find((t) => pc(t) === pc(note)) ?? note;
+  const has = (steps) => tones.some((t) => letterSteps(chord.root, t) === steps);
+  const step = letterSteps(chord.root, own);
+  if (step === 1) return has(2) ? 9 : 2;
+  if (step === 3) return has(2) ? 11 : 4;
+  if (step === 5) return has(6) ? 13 : 6;
+  return [1, null, 3, null, 5, null, 7][step];
+}
+
 /** Every Lydian tonic that holds the chord, most ingoing first (see sus.js). */
 export const lydianTonics = (chord) => lydianTonicsFor(chordNotes(chord).map(pc));
 
