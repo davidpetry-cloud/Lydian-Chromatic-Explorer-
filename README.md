@@ -20,10 +20,16 @@ Concept of Tonal Organization*.
 - **Gravity:** the twelve tones placed round the circle of fifths and
   numbered by their pull toward the tonic. Walk them with the arrow keys
   and hear each one against home.
-- **Learn:** six short, playable stops on tonal gravity: home and away,
-  ingoing and outgoing, vertical and horizontal, voice leading and the bass
-  (harmonic rhythm, inversions, pedal points), and Russell's view next to
-  classical voice leading.
+- **Learn:** a short course in chapters, with a contents list: what the
+  concept is; the theory (home and away, ingoing and outgoing, vertical
+  and horizontal); why use it, with eight "How to use it" cards for real
+  playing situations (each loads its chord into Practice); and voice
+  leading and the bass. Every example plays, and shows its chords on the
+  grand staff with Show notation on. Exercises, tension and release, and
+  more voice leading come next.
+- **Start here:** three steps at the top of Practice, and "What's this?"
+  buttons that open plain meanings of Lydian tonic, ingoing and outgoing,
+  and ranks.
 - **Reference:** a searchable glossary, the chord table, and the sources.
 
 Type slash chords (`Cmaj7/E`, `Dm7/G`) to choose the bass note; the drone

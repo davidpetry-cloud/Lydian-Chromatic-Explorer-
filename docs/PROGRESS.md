@@ -1,6 +1,6 @@
 # Progress bookmark
 
-Last updated: 2026-12-14 (Learn course designed and planned, part A next; repository settings finished).
+Last updated: 2026-12-14 (Learn course part A built in draft PR #36; waiting for David's yes).
 stands, so any future session (or person) can pick up from here.
 
 ## Live
@@ -152,18 +152,18 @@ stands, so any future session (or person) can pick up from here.
        three pull requests: A = Tasks 1–5, B = 6–8, C = 9–11; each merges
        only on David's yes). Branch `claude/how-to-use-1797237289`.
      - David chose **native** for part A.
-   - **Resume here:** part A, Task 1, Step 1 (research for "What it is"
-     and "Why use it"). Nothing is coded yet. Found so far: Hutchinson's
-     open textbook §31.10 lists chord–scale pairings and says the key can
-     decide Dorian or natural minor; §31.7 says guide tones (3rds and 7ths)
-     move by step in a ii–V–I; §32.1 says planing moves voices in parallel
-     on purpose, unlike classical rules. Wikipedia "Chord-scale system"
-     says the system grew out of Russell's concept and contrasts one
-     scale over a progression with a new scale per chord. Wikipedia's API
-     was rate-limiting at the stop and again on resuming. Next move: build
-     those two sections from facts already sourced in this project (the
-     glossary's Lydian Chromatic Concept entry and the rows in
-     `docs/theory-sources.md`), and add Wikipedia only if it answers.
+   - **Part A: built** (Tasks 1–5) on the same branch, in draft PR #36:
+     chapters and a contents list; "What it is" and "Why use it"; every
+     Learn example on the grand staff (Learn has its own Show notation
+     switch, shared with Practice); eight "How to use it" cards; "Start
+     here" and "What's this?" in Practice. Accessibility and security
+     checks done. **Waiting for David's yes** to merge.
+   - **Resume here (after part A merges):** part B, Tasks 6–8
+     (exercises; tension and release), on a new branch from `main`.
+   - **Research:** David searches Google Scholar himself and uploads
+     papers as PDFs (see CLAUDE.md). Two claims wait on better sources:
+     the 1953 date (Wikipedia only) and Russell's influence on modal jazz
+     (left out).
    - **Optional:** the Sheet Music Analysis plugin could double-check the
      part C voice-leading examples; scores sent to it leave Claude.
    - **Repository settings (done 2026-12-14):** both repositories'
