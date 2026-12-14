@@ -247,6 +247,7 @@ export function mountLearn({ app, announce }) {
         a.append(make('h5', { text: r.rule, attrs: { id: `vl-h-${r.id}`, tabindex: '-1' } }), make('p', { text: r.why }));
         if (r.before) a.append(exampleBlock({ key: `vl-${r.id}-before`, example: r.before, heading: 'h6', always: true, chordTones: true }));
         a.append(exampleBlock({ key: `vl-${r.id}-after`, example: r.after, heading: 'h6', always: true, chordTones: true }));
+        r.also.forEach((ex, i) => a.append(exampleBlock({ key: `vl-${r.id}-also-${i}`, example: ex, heading: 'h6', always: true, chordTones: true })));
         a.append(make('p', { cls: 'learn-foot hint', text: `Sources: ${sourceRefs(r.sources)} (see Reference)` }));
         g.append(a);
       }

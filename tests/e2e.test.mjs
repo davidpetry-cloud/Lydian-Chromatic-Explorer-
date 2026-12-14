@@ -2352,6 +2352,10 @@ test('Learn: voice-leading rules sit side by side, Both above, Jazz and Classica
   assert.equal(await par.locator('.learn-staff:not([hidden]) svg').count(), 2);
   assert.match(await par.locator('.vl-fault').textContent(), /parallel fifths.*parallel octaves/);
   assert.match(await par.locator('.learn-staff').first().getAttribute('aria-label'), /parallel fifths/);
+  // The rootless rule also shows the same ii–V–I with the roots in the bass.
+  const rootless = page.locator('#vl-rootless');
+  assert.equal(await rootless.locator('.learn-staff:not([hidden]) svg').count(), 2);
+  assert.match(await rootless.locator('h6').nth(1).textContent(), /D–9.*G13.*CΔ13/);
   assert.deepEqual(problems, []);
   await page.close();
 });

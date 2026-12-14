@@ -3,8 +3,9 @@
 // reserved; see LICENSE); every rule cites its sources (docs/theory-sources.md).
 // Examples are hand-written voicings: `midis` are the voices above the bass,
 // low to high; the bass is the chord's own bass note, played in octave 2.
-// A "before" with a fault names the voices at fault in `fault`.
-const rule = (r) => Object.freeze({ before: null, ...r });
+// A "before" with a fault names the voices at fault in `fault`; `also` holds
+// any further examples, shown after the "after".
+const rule = (r) => Object.freeze({ before: null, also: [], ...r });
 const ch = (symbol, ...midis) => Object.freeze({ symbol, beats: 4, midis });
 
 export const VOICE_RULES = Object.freeze([
@@ -49,6 +50,11 @@ export const VOICE_RULES = Object.freeze([
       label: 'Rootless ii–V–I',
       chords: [ch('Dm9', 53, 57, 60, 64), ch('G13', 53, 57, 59, 64), ch('Cmaj9', 52, 55, 59, 62)],
     },
+    also: [{
+      label: 'With the roots in the bass: D–9, G13, CΔ13',
+      description: 'The same hand over the roots, D, G and C: D F A C E, then G F A B E, then C E A B E. One note moves at each change. Into G13, C falls to B; into CΔ13, F slips down to E while A, B and E hold.',
+      chords: [ch('Dm9', 53, 57, 60, 64), ch('G13', 53, 57, 59, 64), ch('Cmaj13', 52, 57, 59, 64)],
+    }],
     sources: ['keller-rootless', 'tjps-rootless'],
   }),
   rule({

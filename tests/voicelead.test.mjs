@@ -153,3 +153,26 @@ test('guide tones: the half-step claim is limited to a major ii–V–I', () => 
 test('doubling: Hutchinson’s exception for the deceptive progression is named', () => {
   assert.match(rule('doubling').why, /deceptive/);
 });
+
+test('rootless rule: a second example puts the roots back, D–9, G13, C△13 (David, 2026-12-14)', () => {
+  const ex = rule('rootless').also;
+  assert.equal(ex.length, 1);
+  const [one] = ex;
+  assert.deepEqual(one.chords.map((c) => c.symbol), ['Dm9', 'G13', 'Cmaj13']);
+  // D F A C E, G F A B E, C E A B E: the bass plays each root; these are the notes above it.
+  assert.deepEqual(one.chords.map((c) => c.midis), [[53, 57, 60, 64], [53, 57, 59, 64], [52, 57, 59, 64]]);
+  for (const c of one.chords) assert.equal(c.midis.length, 4);
+  // One upper note moves at each change, by a step.
+  const m = one.chords.map((c) => c.midis);
+  for (let i = 0; i + 1 < m.length; i++) {
+    const moved = m[i].map((n, v) => m[i + 1][v] - n).filter((d) => d !== 0);
+    assert.equal(moved.length, 1, `change ${i}`);
+    assert.ok(Math.abs(moved[0]) <= 2);
+  }
+  // Every note belongs to its chord.
+  for (const c of one.chords) {
+    const tones = new Set(chordNotes(parseChord(c.symbol)).map(pc));
+    for (const n of c.midis) assert.ok(tones.has(n % 12), `${c.symbol} ${n}`);
+  }
+  assert.match(one.description, /F slips down to E/);
+});
