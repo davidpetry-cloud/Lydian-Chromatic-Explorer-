@@ -96,6 +96,35 @@ comping, writing, ear training).
 - A guided tour overlay: rejected; it hides the page, is hard to make
   accessible, and is gone once dismissed.
 
+## Notation (David, 2026-12-14)
+
+"We also need to use a grand staff (treble and bass clef) to convey this
+voice leading." Every voice-leading example, and every Learn example that
+plays a progression, shows its chords on a grand staff (the app's own
+notation, split by pitch as in Voicings), each chord in order, so a
+player can see each voice move as they hear it. The staves have the same
+text alternatives as the Voicings staves.
+
+## Calls made after the builder check
+
+- **#35 is merged** (Practice layout, live 2026-12-14); this builds on
+  `main`.
+- **Delivery:** one plan, three pull requests, each with its own reviews
+  and David's yes: (A) concept, theory, purpose, How to use it, Start here
+  and plain meanings; (B) exercises and tension and release; (C) voice
+  leading on the grand staff.
+- **Thin sources:** the project rule stands. A claim ships only with two
+  independent sources; where sources differ the text says so by name;
+  a claim with one source is left out and listed in
+  `docs/theory-sources.md` under "Sources differ, or not enough found".
+- **Rule examples** may use hand-written voicings (the no-hand-written
+  rule covers scales, not voicings), drawn on the grand staff, so a
+  before-and-after can show a fault such as parallel fifths.
+- **Horizontal material** plays and draws whole progressions inside
+  Learn; "Try it in Practice" still loads one chord. The "Form & Gravity
+  lab" sentence is reworded to point at these chapters; the lab stays an
+  idea, not a promise.
+
 ## Who it's for (my call)
 
 Players who can read chord symbols like Dm7 or G7 but have never met
