@@ -35,7 +35,7 @@ test('the app carries its maker’s name: in the header, the footer and the page
   const { page, problems } = await open();
   const by = page.locator('.app-header .brand-by a');
   assert.equal(await by.textContent(), 'David Petry');
-  assert.equal(await by.getAttribute('href'), 'https://www.davidpetry.workers.dev/');
+  assert.equal(await by.getAttribute('href'), 'https://david-petry-site.davidpetry.workers.dev/');
   assert.doesNotMatch(await page.content(), /david-petry\.netlify\.app/, 'no link to the old address');
   assert.equal(await page.getAttribute('meta[name="author"]', 'content'), 'David Petry');
   assert.match(await page.textContent('.app-footer'), /Made by David Petry/);
