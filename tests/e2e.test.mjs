@@ -89,6 +89,7 @@ test('the chord row is even: the chord and tonic cards share a row at 1280 px', 
   assert.ok(c && r && t, 'all three exist');
   assert.equal(Math.round(c.top), Math.round(r.top));
   assert.ok(t.top >= Math.max(c.bottom, r.bottom), `${t.top} vs ${c.bottom}, ${r.bottom}`);
+  assert.ok(Math.abs(c.width - r.width) < 2 && Math.abs(r.right - t.right) < 2, 'the two cards split the row evenly, no empty gap');
   await page.close();
 });
 
@@ -1674,6 +1675,18 @@ test('each scale row leads with its mode name and has its own Play', async () =>
     assert.equal(await row.locator('button.ladder-play').count(), 1, `row ${i} has one Play`);
     const box = await row.locator('button.ladder-play').boundingBox();
     assert.ok(box.height >= 24 && box.width >= 24, `row ${i} Play is at least 24 px`);
+  }
+  await page.close();
+});
+
+test('a row says its scale name once when the mode name is the same', async () => {
+  const { page } = await open();
+  await enterChord(page, 'Dm7');
+  const rows = await page.locator('#ladder > li').count();
+  for (let i = 0; i < rows; i++) {
+    const row = page.locator('#ladder > li').nth(i);
+    const same = (await row.locator('.ladder-mode').textContent()) === (await row.locator('.ladder-name').textContent());
+    assert.equal(await row.locator('.ladder-name').isVisible(), !same, `row ${i}`);
   }
   await page.close();
 });

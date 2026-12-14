@@ -227,6 +227,8 @@ export function mountPractice({ app, announce, initialText }) {
         btn.append(s);
       });
       const scaleName = parts[2][2];
+      // Said once: when the mode is the scale itself, the lead already names it.
+      if (lead === scaleName) btn.querySelector('.ladder-name').classList.add('is-repeat');
       btn.setAttribute('aria-labelledby', lead === scaleName ? `${ids[1]} ${ids[0]}` : `${ids[1]} ${ids[0]} ${ids[2]}`);
       btn.setAttribute('aria-describedby', `${ids[5]} ${ids[3]} ${ids[6]}`);
       // Picking a card only selects it. Sound starts from Play scale; if a scale

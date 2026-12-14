@@ -126,9 +126,11 @@ input[type="number"] {
 
 .practice-grid {
   display: grid; gap: 20px;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  grid-template-columns: minmax(0, 1fr);
   align-items: start;
 }
+/* The chord strip: the chord and its Lydian tonic share the row evenly. */
+@media (min-width: 700px) { .practice-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .ladder-section, .keyboard-section, .transport-card, .halves { grid-column: 1 / -1; }
 .halves { display: grid; gap: 20px; align-items: start; }
 .halves > .ladder-section, .halves > .voicings-card { grid-column: auto; min-width: 0; }
@@ -207,6 +209,7 @@ input[type="number"] {
   border: 1px solid var(--border2); color: var(--white);
 }
 .ladder-name { color: var(--text); font-weight: 600; }
+.ladder-name.is-repeat { display: none; }
 .ladder-notes { color: var(--text); }
 .ladder-degrees { color: var(--muted2); font-size: var(--fs-sm); }
 .ladder-fit { font-size: var(--fs-sm); }
