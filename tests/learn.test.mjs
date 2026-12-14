@@ -178,3 +178,10 @@ test('suspension cites a textbook second source, not Wikipedia, and names both r
   assert.ok(sec('suspension').sources.includes('omt-embellishing'));
   assert.match(text('suspension'), /non-chord tone/);
 });
+
+test('the bass example climbs by step out of C△7/E: E, F, G (David, 2026-12-14)', () => {
+  const chords = LEARN.find((s) => s.id === 'voice-leading-bass').example.chords.map((c) => c.symbol);
+  assert.deepEqual(chords.slice(5), ['Cmaj7/E', 'Dm7/F', 'G7', 'Cmaj7/G']);
+  const bass = chords.slice(5).map((s) => parseChord(s).bass?.letter ?? parseChord(s).root.letter);
+  assert.deepEqual(bass, ['E', 'F', 'G', 'G']);
+});

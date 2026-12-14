@@ -289,12 +289,12 @@ export const LEARN = Object.freeze([
     ],
     example: {
       label: 'One progression, three bass lines, two harmonic rhythms',
-      description: 'The same ii–V–I three times. First with the roots in the bass, four beats each, ending on a plain C chord. Then with inversions, so the bass moves by step: F, F, E. Then over a G pedal, with ii and V at twice the harmonic rhythm.',
+      description: 'The same ii–V–I three times. First with the roots in the bass, four beats each, ending on a plain C chord. Then with inversions, so the bass moves by step: F, F, E. Then the bass climbs on by step, F to G, and holds G under the last C, with ii and V at twice the harmonic rhythm.',
       bpm: 84,
       chords: [
         { symbol: 'Dm7', beats: 4 }, { symbol: 'G7', beats: 4 }, { symbol: 'C', beats: 4 },
         { symbol: 'Dm7/F', beats: 4 }, { symbol: 'G7/F', beats: 4 }, { symbol: 'Cmaj7/E', beats: 4 },
-        { symbol: 'Dm7/G', beats: 2 }, { symbol: 'G7', beats: 2 }, { symbol: 'Cmaj7/G', beats: 4 },
+        { symbol: 'Dm7/F', beats: 2 }, { symbol: 'G7', beats: 2 }, { symbol: 'Cmaj7/G', beats: 4 },
       ],
     },
     try: 'practice',
