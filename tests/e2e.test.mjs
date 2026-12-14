@@ -2162,11 +2162,11 @@ test('Learn: How to use it shows eight cards, each with steps, an example and a 
 test('Learn: a card’s Try button loads its chord into Practice and goes there', async () => {
   const { page } = await open('/#learn');
   await page.click('#howto-minor-seven .howto-try');
-  await page.waitForFunction(() => location.hash === '#practice');
-  assert.equal(await page.isVisible('#view-practice'), true);
+  // The address changes first; the view switches on the hashchange event after it.
+  await page.waitForFunction(() => location.hash === '#practice' && !document.getElementById('view-practice').hidden
+    && document.activeElement?.id === 'h-practice');
   assert.equal(await page.inputValue('#chord-text'), 'Cm7');
   await page.waitForFunction(() => /E♭/.test(document.getElementById('tonic').textContent));
-  assert.equal(await page.evaluate(() => document.activeElement?.id), 'h-practice');
   await page.close();
 });
 
