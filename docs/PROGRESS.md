@@ -10,7 +10,7 @@ stands, so any future session (or person) can pick up from here.
   configured by `wrangler.jsonc`. Every merge to `main` redeploys; every pull
   request gets a preview build.
 - **Linked from:** David's site, on the exercises page (under Drum Studio):
-  https://david-petry.netlify.app/drum-exercises
+  https://david-petry-site.davidpetry.workers.dev/drum-exercises
 - **Tests:** `npm test` runs on every pull request (GitHub Actions).
   Unit tests, plus Playwright tests under the real security headers.
 

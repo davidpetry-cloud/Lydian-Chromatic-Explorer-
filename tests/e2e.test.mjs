@@ -35,7 +35,8 @@ test('the app carries its maker’s name: in the header, the footer and the page
   const { page, problems } = await open();
   const by = page.locator('.app-header .brand-by a');
   assert.equal(await by.textContent(), 'David Petry');
-  assert.equal(await by.getAttribute('href'), 'https://david-petry.netlify.app/');
+  assert.equal(await by.getAttribute('href'), 'https://david-petry-site.davidpetry.workers.dev/');
+  assert.doesNotMatch(await page.content(), /david-petry\.netlify\.app/, 'no link to the old address');
   assert.equal(await page.getAttribute('meta[name="author"]', 'content'), 'David Petry');
   assert.match(await page.textContent('.app-footer'), /Made by David Petry/);
   assert.equal(await page.getAttribute('.app-footer a[href*="LICENSE"]', 'href'), 'https://github.com/davidpetry-cloud/Lydian-Chromatic-Explorer-/blob/main/LICENSE');
@@ -791,7 +792,8 @@ test('chord names are shown in jazz style, and read aloud in words', async () =>
   await enterChord(page, 'Dm7');
   assert.equal(await page.textContent('#h-voicings'), 'Voicings of D–7');
   assert.match(await page.textContent('#chord-name'), /for D–7 /);
-  assert.match(await page.textContent('#live'), /D minor 7: Lydian tonic F,/);
+  // The announcement is written on the next frame (main.js announce()), so wait for it.
+  await page.waitForFunction(() => /D minor 7: Lydian tonic F,/.test(document.getElementById('live').textContent));
   assert.deepEqual(problems, []);
   await page.close();
 });
