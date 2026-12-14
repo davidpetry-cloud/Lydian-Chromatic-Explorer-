@@ -1579,12 +1579,73 @@ test('scale cards show the notes from the chord root, with the familiar mode nam
   const { page } = await open();
   await enterChord(page, 'Cm7');
   const first = page.locator('.ladder-card').first();
-  assert.match(await first.textContent(), /From C: C D E♭ F G A B♭ · C Dorian/);
+  assert.equal(await first.locator('.ladder-mode').textContent(), 'C Dorian');
+  assert.match(await first.textContent(), /From C: C D E♭ F G A B♭(?! ·)/);
   await page.selectOption('#start-on', 'root');
   await page.click('#play-scale');
   await playing(page);
   assert.match(await page.textContent('#now-playing'), /E♭ Lydian from C \(C Dorian\)/);
   await page.click('#stop');
+  await page.close();
+});
+
+test('each scale row leads with its mode name and has its own Play', async () => {
+  const { page } = await open();
+  await enterChord(page, 'Cm7');
+  const first = page.locator('#ladder > li.ladder-row').first();
+  assert.equal(await first.locator('.ladder-card > span').first().getAttribute('class'), 'ladder-mode');
+  assert.equal(await first.locator('.ladder-mode').textContent(), 'C Dorian');
+  assert.equal(await page.getAttribute('#ladder-play-0', 'aria-label'), 'Play C Dorian');
+  const rows = await page.locator('#ladder > li').count();
+  assert.ok(rows > 1);
+  for (let i = 0; i < rows; i++) {
+    const row = page.locator('#ladder > li').nth(i);
+    assert.equal(await row.locator('button.ladder-play').count(), 1, `row ${i} has one Play`);
+    const box = await row.locator('button.ladder-play').boundingBox();
+    assert.ok(box.height >= 24 && box.width >= 24, `row ${i} Play is at least 24 px`);
+  }
+  await page.close();
+});
+
+test("a row's Play picks that scale and plays it", async () => {
+  const { page } = await open();
+  await enterChord(page, 'Cm7');
+  const name = await page.locator('.ladder-name').nth(1).textContent();
+  await page.click('#ladder-play-1');
+  assert.equal(await page.getAttribute('.ladder-card >> nth=1', 'aria-pressed'), 'true');
+  await playing(page);
+  assert.ok((await page.textContent('#now-playing')).includes(name), 'now playing names the second scale');
+  await page.click('#stop');
+  await page.close();
+});
+
+test("when the chord root isn't in a scale, the row leads with the Lydian scale name", async () => {
+  const { page } = await open();
+  for (const [chord, root] of [['Cmaj7', 'C'], ['Cm7', 'C'], ['G7', 'G'], ['Bm7b5', 'B']]) {
+    await enterChord(page, chord);
+    const rows = await page.locator('#ladder > li').count();
+    for (let i = 0; i < rows; i++) {
+      const row = page.locator('#ladder > li').nth(i);
+      const lead = await row.locator('.ladder-mode').textContent();
+      if ((await row.locator('.ladder-from').textContent()).includes("isn't in this scale")) {
+        assert.equal(lead, await row.locator('.ladder-name').textContent(), `${chord} row ${i}`);
+      } else {
+        // The root is in the scale: lead with its mode, or with the scale's own name when that mode has none.
+        assert.ok(lead.startsWith(root + ' ') || lead === await row.locator('.ladder-name').textContent(), `${chord} row ${i} leads with ${root}: ${lead}`);
+      }
+      assert.equal(await row.locator('button.ladder-play').getAttribute('aria-label'), 'Play ' + lead);
+    }
+  }
+  await page.close();
+});
+
+test('the staff line sits inside its row card', async () => {
+  const { page } = await open();
+  await page.click('#show-notation');
+  const line = page.locator('#ladder li svg.staff-line-view').first();
+  assert.equal(await line.evaluate((el) => el.closest('li')?.classList.contains('ladder-row')), true);
+  const [a, b] = [await line.boundingBox(), await page.locator('#ladder > li').first().boundingBox()];
+  assert.ok(a.x >= b.x - 1 && a.y >= b.y - 1 && a.x + a.width <= b.x + b.width + 1 && a.y + a.height <= b.y + b.height + 1, 'inside the row');
   await page.close();
 });
 
