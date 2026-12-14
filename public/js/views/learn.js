@@ -77,6 +77,8 @@ export function mountLearn({ app, announce }) {
     ex.append(list, staffBox, row, now);
 
     play.addEventListener('click', async () => {
+      // A second press stops it, like Practice's Play toggles.
+      if (active?.play === play) { app.transport.stop('user'); return; }
       if (!(await app.transport.whenReady(app.engine.resume()))) return;
       const label = `${example.label}: ${chords.map((c) => chordName(c.chord)).join(', ')}`;
       // Mark this example active before playing: the first step fires at once.

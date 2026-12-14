@@ -2202,7 +2202,7 @@ test('Practice: Start here lists three steps in order, under the intro', async (
   const steps = (await page.locator('#start-here li').allTextContents()).map((t) => t.replace(/\s+/g, ' ').trim());
   assert.equal(steps.length, 3);
   assert.match(steps[0], /^Pick or type a chord\.$/);
-  assert.match(steps[1], /^Press Drone to hear its home\.$/);
+  assert.match(steps[1], /^Under Sound settings, set Drone on to Lydian tonic, then press Drone to hear its home\.$/);
   assert.match(steps[2], /^Press a scale’s ▶︎? ?Play button, top row first\.$/);
   assert.equal(await page.evaluate(() => document.querySelector('#view-practice .lede').nextElementSibling.contains(document.getElementById('start-here'))), true);
   await page.close();
@@ -2250,5 +2250,27 @@ test('Practice: Start here and the meanings fit a 390 px screen', async () => {
   await page.waitForFunction(() => document.getElementById('tonic')?.textContent.length > 0);
   for (const b of await page.locator('#view-practice button.whats-this').all()) if (await b.isVisible()) await b.click();
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= 390));
+  await page.close();
+});
+
+test('Practice: following Start here step 2 drones the Lydian tonic, not the bass', async () => {
+  const { page } = await open();
+  assert.match(await page.locator('#start-here li').nth(1).textContent(), /Drone on.*Lydian tonic/);
+  await enterChord(page, 'Dm7');
+  await page.selectOption('#drone-on', 'tonic');
+  await page.click('#drone');
+  await page.waitForFunction(async () => /^Drone on F,/.test((await import('/js/main.js')).app.transport.current()?.label ?? ''));
+  await page.click('#stop');
+  await page.close();
+});
+
+test('Learn: pressing a playing example’s Play again stops it, like Practice’s toggles', async () => {
+  const { page } = await open('/#learn');
+  const play = page.locator('#learn-home-away .learn-play');
+  await play.click();
+  await page.waitForFunction(() => document.querySelector('#learn-home-away .learn-play')?.getAttribute('aria-pressed') === 'true');
+  await play.click();
+  await page.waitForFunction(() => document.querySelector('#learn-home-away .learn-play')?.getAttribute('aria-pressed') === 'false');
+  assert.equal(await page.evaluate(async () => (await import('/js/main.js')).app.transport.current()), null);
   await page.close();
 });

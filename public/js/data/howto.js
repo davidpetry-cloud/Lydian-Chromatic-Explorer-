@@ -11,7 +11,7 @@ export const HOWTO = Object.freeze([
     title: 'One chord for a while',
     when: 'The band sits on one chord for many bars: a vamp, a modal tune, a long ending.',
     how: [
-      'Turn on the drone so the chord’s Lydian tonic hums underneath.',
+      'Under Sound settings, set Drone on to Lydian tonic, then press Drone: the chord’s Lydian tonic hums underneath.',
       'Start on the top scale in the list, the most ingoing one.',
       'Every few bars, move one row down and listen to the pull grow.',
       'Come back to the top row to land.',
@@ -58,7 +58,7 @@ export const HOWTO = Object.freeze([
     differ: 'Russell makes Lydian the home of every major chord. Jazz textbooks list either the major scale or Lydian for a plain major 7, and Lydian when the chord has a sharp 11.',
     example: {
       label: 'Major 7, then major 7 sharp 11',
-      description: 'C major 7, then the same chord with F♯ added on top.',
+      description: 'C major 7, then the same chord with F♯ added.',
       bpm: 72,
       chords: [{ symbol: 'Cmaj7', beats: 4 }, { symbol: 'Cmaj7#11', beats: 4 }],
     },
@@ -70,15 +70,15 @@ export const HOWTO = Object.freeze([
     title: 'Dominant 7: pick a colour',
     when: 'A dominant 7 chord, where you want anything from bluesy to bright.',
     how: [
-      'In Practice, scale rows marked ● hold every note of the chord; rows marked ◐ change one.',
+      'In Practice, scale rows marked ● hold every note of the chord; rows marked ◐ change one or more, and say which.',
       'A plain C7 sits in the Lydian scale a whole step down: B♭ Lydian.',
       'For C7 with a sharp 11, use the Lydian Flat Seventh scale on C.',
     ],
     ideas: [false, false, false],
-    differ: 'Jazz textbooks call that last scale Lydian dominant: the same notes under another name. For an augmented C7 (C7♯5) they reach for the whole-tone scale; this app doesn’t give Russell’s scale for 7♯5 yet, because its sources for it disagree.',
+    differ: 'Jazz textbooks call that last scale Lydian dominant: the same notes under another name. For an augmented C7 (C7♯5), Russell’s home is E Lydian Augmented, a major third up, while textbooks reach for the whole-tone scale.',
     example: {
       label: 'C7, then C7 sharp 11',
-      description: 'The same dominant twice, the second time with F♯ on top.',
+      description: 'The same dominant twice, the second time with F♯ added.',
       bpm: 72,
       chords: [{ symbol: 'C7', beats: 4 }, { symbol: 'C7#11', beats: 4 }],
     },
@@ -142,7 +142,7 @@ export const HOWTO = Object.freeze([
     title: 'Training your ear with the drone',
     when: 'You want to hear gravity, not just read about it.',
     how: [
-      'Hold the drone on the Lydian tonic.',
+      'Under Sound settings, set Drone on to Lydian tonic, then press Drone.',
       'Walk the Gravity view’s tones in order: each one sits a little further from home.',
       'Say out loud how far each one feels before you look at its rank.',
       'Sing a tone before you play it, then check.',

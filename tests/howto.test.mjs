@@ -45,3 +45,34 @@ test('the dominant card does not pair 7♭9 with a scale (only one source does)'
   const c = HOWTO.find((x) => x.id === 'dominant');
   assert.doesNotMatch([c.when, ...c.how, c.differ].join(' '), /♭9.*(diminished|octatonic)|(diminished|octatonic).*♭9/i);
 });
+
+// ---------- Final review fixes ----------
+import { voiceProgression } from '../public/js/theory/voicing.js';
+import { lydianAnalysis } from '../public/js/theory/chords.js';
+import { readFileSync } from 'node:fs';
+
+test('the dominant card gives Russell’s 7♯5 scale, which the app ships, next to the textbook whole-tone', () => {
+  const c = HOWTO.find((x) => x.id === 'dominant');
+  const a = lydianAnalysis(parseChord('C7#5'));
+  assert.equal(a.tonic.letter, 'E');
+  assert.doesNotMatch(c.differ, /doesn’t give Russell’s scale/);
+  assert.match(c.differ, /E Lydian Augmented/);
+  assert.match(c.differ, /whole-tone/);
+});
+
+test('an example that says a note sits “on top” really voices it highest', () => {
+  for (const c of HOWTO) {
+    if (!c.example || !/on top/.test(c.example.description)) continue;
+    const chords = c.example.chords.map((x) => parseChord(x.symbol));
+    const last = voiceProgression(chords).at(-1).upper;
+    assert.equal(Math.max(...last) % 12, 6, `${c.id}: F♯ is not the top voice (${last})`);
+  }
+});
+
+test('the ◐ step does not claim a row changes exactly one tone', () => {
+  assert.doesNotMatch(HOWTO.find((x) => x.id === 'dominant').how.join(' '), /◐ change one\./);
+});
+
+test('drone steps say how to put the drone on the Lydian tonic (it plays the bass note by default)', () => {
+  for (const id of ['vamp', 'ear']) assert.match(HOWTO.find((x) => x.id === id).how[0], /Drone on.*Lydian tonic/, id);
+});

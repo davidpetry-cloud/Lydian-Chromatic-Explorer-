@@ -114,7 +114,7 @@ export const LEARN = Object.freeze([
     tradition: 'russell',
     paragraphs: [
       'A dial, not a rulebook. Over any chord, Russell’s scales run from ingoing, hugging home, to outgoing, reaching away from it. You choose how much tension you want, instead of sorting notes into right and wrong.',
-      'One home across several chords. Many jazz method books pair each chord with its own scale, so the scale changes every time the chord does. Some players do the opposite and keep one scale over a whole passage, and listeners often accept it. Russell offers a reason both can work: several chords can sit in the same Lydian scale, so a passage can lean toward one centre while the chords move underneath.',
+      'One home across several chords. Many jazz method books pair each chord with its own scale, so the scale changes every time the chord does. Some players do the opposite and keep one scale over a whole passage, and listeners often accept it. Russell’s concept gives one way to hear the second habit: several chords can sit in the same Lydian scale, so a passage can lean toward one centre while the chords move underneath.',
     ],
     ideas: [
       'Pick one chord and play its scales from the top of the list to the bottom. Listen for the row where it stops sounding like home.',

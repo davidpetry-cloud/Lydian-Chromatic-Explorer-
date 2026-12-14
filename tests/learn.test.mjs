@@ -87,3 +87,13 @@ test('no Learn text still describes the old layout or the unbuilt lab', () => {
   assert.doesNotMatch(text, /side by side/);
   assert.doesNotMatch(text, /Form & Gravity lab/);
 });
+
+test('why use it does not credit Russell with explaining the one-scale habit', () => {
+  const text = LEARN.find((s) => s.id === 'why-use-it').paragraphs.join(' ');
+  assert.doesNotMatch(text, /Russell offers a reason/);
+});
+
+test('the sources doc names no environment detail', async () => {
+  const { readFileSync } = await import('node:fs');
+  assert.doesNotMatch(readFileSync(new URL('../docs/theory-sources.md', import.meta.url), 'utf8'), /blocked here/);
+});

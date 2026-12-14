@@ -85,14 +85,14 @@ leading). Two new sections:
 |---|---|---|
 | The concept is a theory of tonal gravity with Lydian as home (What it is) | wikipedia-lcc, french-2018 | Agree |
 | Stacking fifths from C gives the seven tones of C Lydian (What it is) | french-2018, mcclimon | As in §1 |
-| First published in 1953 (What it is) | wikipedia-lcc, wikipedia-chord-scale | Both are Wikipedia; nothing better was reachable (Google Scholar is blocked here). Check the date against the book's own front matter (russell-2001). |
+| First published in 1953 (What it is) | wikipedia-lcc, wikipedia-chord-scale | Both are Wikipedia; nothing better was reachable. Check the date against the book's own front matter (russell-2001). |
 | Fourth edition, 2001 (What it is) | mcclimon, russell-2001 | Agree |
 | Russell pairs a major chord with Lydian where many teachers use the major scale (What it is) | wikipedia-chord-scale, italianpiano | As in the chord table |
 | Chord–scale theory grew out of Russell's concept (What it is) | wikipedia-chord-scale ("Originating with…"), mcclimon (slide "Chord/Scale Theory after Russell", listing Aebersold, Levine and the Berklee jazz harmony book) | Agree |
 | Ingoing ↔ outgoing as a dial over any chord (Why use it) | mcclimon, french-2018 | As in §2 |
 | Many method books pair each chord with its own scale (Why use it) | hutchinson-chord-scale (§31.10), wikipedia-chord-scale | Agree |
 | Some players keep one scale over a whole passage, and listeners often accept it (Why use it) | hutchinson-chord-scale (§31.9, the blues scale "over any and every chord"), wikipedia-chord-scale (one scale "throughout all chords") | Agree |
-| Several chords can share one Lydian scale, so a passage leans to one centre (Why use it) | italianpiano, cafesaxophone | As in §4 |
+| Several chords can share one Lydian scale, so a passage leans to one centre (Why use it); offered as one way to hear the one-scale habit, not as Russell's account of it | italianpiano, cafesaxophone | As in §4 |
 
 **Left out (one kind of source only):** that Russell's ideas shaped modal
 jazz and *Kind of Blue*. Both Wikipedia articles say so; no textbook or
@@ -113,7 +113,7 @@ claims, card by card:
 | Major 7 ♯11: Lydian holds every chord tone | hutchinson-chord-scale, wikipedia-lydian-chord | Agree |
 | Dominant: a plain 7 sits in the Lydian a whole step down | italianpiano, cafesaxophone | As in the chord table |
 | Dominant: 7♯11 takes Lydian Flat Seventh, which textbooks call Lydian dominant | french-lydian-dominant, wikipedia-chord-scale, hutchinson-chord-scale | Agree |
-| Dominant: textbooks use the whole-tone scale for 7♯5 | hutchinson-chord-scale, wikipedia-chord-scale | Agree. Russell's scale for 7♯5 stays unmapped (see "Sources differ"). |
+| Dominant: textbooks use the whole-tone scale for 7♯5 | hutchinson-chord-scale, wikipedia-chord-scale | Agree. Russell's own home for 7♯5 (Lydian Augmented, a major third up) is in the chord table. |
 | Minor 7: Russell's home is the Lydian a minor third up, the notes of Dorian from the root | italianpiano, wikipedia-mode | As in §3 |
 | Minor 7: the key decides; ii takes Dorian, vi takes natural minor | hutchinson-chord-scale ("All the Things You Are": F–7 as vi), mcclimon (Levine's table: Dorian on ii, Aeolian on vi) | Agree |
 | Comping: keep common tones, move the rest the shortest way | harmony-musicianship-common-tone, rwu-part-writing | Agree |
