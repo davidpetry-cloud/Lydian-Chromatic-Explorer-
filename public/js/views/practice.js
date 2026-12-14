@@ -1,6 +1,7 @@
 // The Practice view: the chord's Lydian tonic and parent scale, the ladder
 // of seven principal scales (ingoing → outgoing), the keyboard, and the
 // practice controls. Every sound is mirrored on screen and in text.
+import { GLOSSARY } from '../data/glossary.js';
 import { noteName, spokenName, pc, ascendingMidis, degreeLabel } from '../theory/notes.js';
 import { scaleById, scaleNotes } from '../theory/scales.js';
 import { modeFrom } from '../theory/modes.js';
@@ -461,6 +462,19 @@ export function mountPractice({ app, announce, initialText }) {
       ? droneMidisFor(app.droneSound, pc(resolveDrone(droneChoice(), chord, lydianAnalysis(chord).tonic)))
       : null),
   });
+
+  // "What's this?": each button opens the glossary's plain meaning in place.
+  // Static markup, so it stays open while the chord changes.
+  for (const button of document.querySelectorAll('#view-practice button.whats-this')) {
+    const entry = GLOSSARY.find((g) => g.id === button.dataset.term);
+    const panel = $(button.getAttribute('aria-controls'));
+    panel.append(document.createTextNode(`${entry.body} `), Object.assign(document.createElement('a'), { href: '#reference', textContent: 'More in Reference' }));
+    button.addEventListener('click', () => {
+      const open = button.getAttribute('aria-expanded') !== 'true';
+      button.setAttribute('aria-expanded', String(open));
+      panel.hidden = !open;
+    });
+  }
 
   // "Show notation" (off until turned on, remembered): staves in Voicings,
   // Into a next chord and the scale cards. It redraws; sound carries on.

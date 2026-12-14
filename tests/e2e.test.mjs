@@ -2194,3 +2194,61 @@ test('Learn: Try while a voicing plays in Practice moves that one sound to the n
   await page.click('#stop');
   await page.close();
 });
+
+// ---------- Practice: Start here and plain meanings ----------
+
+test('Practice: Start here lists three steps in order, under the intro', async () => {
+  const { page } = await open();
+  const steps = (await page.locator('#start-here li').allTextContents()).map((t) => t.replace(/\s+/g, ' ').trim());
+  assert.equal(steps.length, 3);
+  assert.match(steps[0], /^Pick or type a chord\.$/);
+  assert.match(steps[1], /^Press Drone to hear its home\.$/);
+  assert.match(steps[2], /^Press a scale’s ▶︎? ?Play button, top row first\.$/);
+  assert.equal(await page.evaluate(() => document.querySelector('#view-practice .lede').nextElementSibling.contains(document.getElementById('start-here'))), true);
+  await page.close();
+});
+
+test('Practice: each What’s this? opens and closes its plain meaning with Enter and Space', async () => {
+  const { page, problems } = await open();
+  const buttons = page.locator('#view-practice button.whats-this');
+  assert.equal(await buttons.count(), 3);
+  for (let i = 0; i < 3; i += 1) {
+    const b = buttons.nth(i);
+    const panel = page.locator(`#${await b.getAttribute('aria-controls')}`);
+    assert.equal(await b.getAttribute('aria-expanded'), 'false');
+    assert.equal(await panel.isVisible(), false);
+    assert.match(await b.evaluate((el) => el.textContent.replace(/\s+/g, ' ')), /What’s this\? \S/);
+    const box = await b.boundingBox();
+    assert.ok(box.height >= 44 && box.width >= 44, `44 px target (${box.width}×${box.height})`);
+    await b.focus();
+    await page.keyboard.press('Enter');
+    assert.equal(await b.getAttribute('aria-expanded'), 'true');
+    assert.equal(await panel.isVisible(), true);
+    assert.ok((await panel.textContent()).length > 40);
+    assert.equal(await panel.locator('a', { hasText: 'More in Reference' }).count(), 1);
+    await page.keyboard.press('Space');
+    assert.equal(await b.getAttribute('aria-expanded'), 'false');
+    assert.equal(await panel.isVisible(), false);
+  }
+  assert.deepEqual(problems, []);
+  await page.close();
+});
+
+test('Practice: an open What’s this? stays open when the chord changes', async () => {
+  const { page } = await open();
+  const b = page.locator('#view-practice button.whats-this').first();
+  await b.click();
+  await enterChord(page, 'G7');
+  assert.equal(await b.getAttribute('aria-expanded'), 'true');
+  assert.equal(await page.locator(`#${await b.getAttribute('aria-controls')}`).isVisible(), true);
+  await page.close();
+});
+
+test('Practice: Start here and the meanings fit a 390 px screen', async () => {
+  const page = await browser.newPage({ viewport: { width: 390, height: 800 } });
+  await page.goto(server.url + '/');
+  await page.waitForFunction(() => document.getElementById('tonic')?.textContent.length > 0);
+  for (const b of await page.locator('#view-practice button.whats-this').all()) if (await b.isVisible()) await b.click();
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= 390));
+  await page.close();
+});

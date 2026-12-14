@@ -377,3 +377,13 @@ input[type="number"] {
 .howto-differ { border-left: 3px solid var(--teal); padding-left: 10px; }
 .howto-card .learn-example h5 { font-size: var(--fs-base); font-weight: 600; color: var(--white); margin: 0 0 8px; }
 .howto-try { justify-self: start; min-height: 44px; }
+
+/* Practice: Start here and "What's this?" */
+.start-here-box { border: 1px solid var(--line); border-radius: var(--r); padding: 10px 16px; margin: 0 0 16px; max-width: 760px; }
+.start-here-title { margin: 0 0 4px; font-weight: 600; color: var(--white); }
+.start-here { margin: 0; padding-left: 22px; display: grid; gap: 4px; }
+.title-help { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.title-help > h2 { margin: 0; }
+.help-row { margin: 0 0 8px; }
+.whats-this { min-height: 44px; min-width: 44px; font-size: var(--fs-sm); }
+.whats-this-text { margin: 8px 0 12px; padding: 8px 12px; border-left: 3px solid var(--teal); max-width: 68ch; }
