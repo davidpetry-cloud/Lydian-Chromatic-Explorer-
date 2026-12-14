@@ -1,6 +1,6 @@
 # Progress bookmark
 
-Last updated: 2026-12-14 (Learn course complete and live: parts A #36, B #37, C #38; header and audit in a draft PR).
+Last updated: 2026-12-14 (#39 header, audit and notation size; #40 clay-on-ivory light theme and easy navigation: both merged and live).
 stands, so any future session (or person) can pick up from here.
 
 ## Live
@@ -200,9 +200,18 @@ stands, so any future session (or person) can pick up from here.
      Ctrl/Cmd-click on a rule link is swallowed.
    - **Left on the course:** the small deferred items above, and the two
      claims waiting on sources below.
-   - **Header and UX/UI audit** (David, 2026-12-14): bigger name and mark
-     in the header, a two-row phone header, a 24 px checkbox; audit
-     notes in the draft PR. Waiting for David's yes.
+   - #39: bigger header name and mark, a two-row phone header, a 24 px
+     checkbox (UX/UI audit fixes); notation drawn 1.25 times larger, with
+     chord names at 18 px semibold centred over their own notes; and no
+     endless loop by default: "Until I press Stop" lasts one visit only,
+     and the scale-walk exercise asks for 8 bars.
+   - #40: light theme moves to an ivory page, white cards and a deep clay
+     accent (`#9e4a30`, 5.7:1), with firmer card edges and soft shadows;
+     the Lydian tonic sits on a raised clay-bordered tile in both themes.
+     Easy navigation: every view ends with Back to top and links to the
+     other views; every Learn chapter ends with Back to contents. It is a
+     strong rule in CLAUDE.md. New tests cover the light theme (there were
+     none), including a 5:1 sweep of all visible text on Practice and Learn.
    - **Research:** David searches Google Scholar himself and uploads
      papers as PDFs (see CLAUDE.md). Two claims wait on better sources:
      the 1953 date (Wikipedia only) and Russell's influence on modal jazz
@@ -213,6 +222,33 @@ stands, so any future session (or person) can pick up from here.
      "Protect main" rulesets require the `test` check, and private
      vulnerability reporting and Dependabot security updates are on in
      both.
+
+0b. **Open from David (14 December 2026), pick one next time:**
+   - **Accessibility level:** David chose to stay at WCAG 2.2 AA for
+     everyone, with AAA-level options for people who need them. The
+     proposal waiting for his answer: a Display panel (high contrast 7:1,
+     larger text, roomy spacing, motion off, big keys of 44 px or more) that
+     also follows the device's own contrast and motion settings, plus an
+     accessibility statement page. His open question: reading only, or
+     playing the Explorer too. No overlay widgets (third-party scripts).
+   - **Six suggested UX rules** for both repositories' CLAUDE.md, from a
+     research check against WCAG 2.2, Apple, Google, NN/g and GOV.UK:
+     non-text contrast 3:1 (1.4.11); reflow at 320 px and 400% zoom and
+     user text spacing (1.4.10, 1.4.12); focus never hidden by sticky bars,
+     no drag-only actions, help in a consistent place; a short test with
+     real users including a screen-reader or keyboard-only user before a
+     major release; an accessibility statement; performance targets (load
+     2.5 s or less, respond 200 ms or less, no layout jumps). Waiting for
+     David's yes.
+   - **Polish from the reviews:** a tap route in the Gravity drill for
+     phones; Try buttons say "Dm7" where the app shows "D–7"; section
+     "Try it" links don't load their chord; staff boxes are tab stops even
+     when they don't scroll; phone piano keys (40 px) and Gravity nodes
+     (34 px) are under the 44 px aim; a couple of awkward phrases.
+   - **Real Book check:** David asked for chord-symbol sizing to follow
+     published Real Book charts. Engraving manuals (MuseScore, Dorico) are
+     blocked from the session and the charts are copyrighted; a PDF of a
+     lead sheet David owns, or allowing musescore.org, would settle it.
 
 1. **GitHub About section:** done. One topic is misspelled,
    `george-russel` (missing an "l"). David can fix it in the repo's About
@@ -254,6 +290,9 @@ Working notes:
 - Since #13 the first press loads the piano, so browser tests must wait for
   playback (`playing(page)` in `tests/e2e.test.mjs`) before reading what
   plays.
+- Since #40 browser tests choose the theme they need with `setTheme(page,
+  'light' | 'dark')`: Playwright reports a light device, so the app starts
+  light.
 - Since #25 Stop after defaults to 2 bars, so browser tests that keep working
   with the sound choose "until Stop" first (`selectOption('#stop-after',
   '0')`), or a slow CI machine fades it out mid-test.
