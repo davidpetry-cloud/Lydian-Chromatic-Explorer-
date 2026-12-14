@@ -14,21 +14,21 @@ export const VOICE_RULES = Object.freeze([
     rule: 'Keep the notes two chords share, and move the other voices by step where you can.',
     why: 'Held notes tie the chords together and small steps keep every line easy to sing. Jazz and classical teaching both start here.',
     before: {
-      label: 'Before: everything jumps',
-      fault: 'Nothing holds: the alto leaves C, and the soprano leaps up a 6th to find it.',
+      label: 'Before: the shared note doesn’t hold',
+      fault: 'Nothing holds: the alto leaves C, and the soprano leaps up a 6th to find it. That leaves more than an octave between alto and soprano, and the outer voices leap together into a 5th.',
       chords: [ch('C', 55, 60, 64), ch('F', 53, 57, 72)],
     },
     after: {
       label: 'After: C holds, the rest step',
       chords: [ch('C', 55, 60, 64), ch('F', 57, 60, 65)],
     },
-    sources: ['hutchinson-doubling', 'harmony-musicianship-common-tone', 'rwu-part-writing'],
+    sources: ['hutchinson-doubling', 'harmony-musicianship-common-tone', 'rwu-part-writing', 'keller-rootless', 'hutchinson-jazz-voicings'],
   }),
   rule({
     id: 'guide-tones',
     tradition: 'jazz',
     rule: 'Steer with the guide tones: each chord’s 3rd and 7th move by step or hold.',
-    why: 'Those two notes spell the chord’s quality. Through a ii–V–I one of them slips down a half step at each change while the other holds.',
+    why: 'Those two notes spell the chord’s quality. Through a major ii–V–I one of them slips down a half step at each change while the other holds.',
     before: {
       label: 'Before: root-position blocks',
       fault: 'Every chord sits in root position, so all four notes leap a 4th or more at each change.',
@@ -43,7 +43,7 @@ export const VOICE_RULES = Object.freeze([
   rule({
     id: 'rootless',
     tradition: 'jazz',
-    rule: 'Leave the root to the bass and keep the hand in one place: rootless voicings move only a note or two.',
+    rule: 'Leave the root to the bass and keep the hand in one place: in rootless voicings each note moves a step at most, and from ii to V only one moves.',
     why: 'From D minor 9 to G13 just one note moves, the 7th falling to G’s 3rd. Into C major 9 the others step down while B holds.',
     after: {
       label: 'Rootless ii–V–I',
@@ -70,24 +70,24 @@ export const VOICE_RULES = Object.freeze([
   rule({
     id: 'tendency-tones',
     tradition: 'classical',
-    rule: 'Resolve the tendency tones: the leading tone rises to the tonic, and a chord’s 7th falls by step.',
-    why: 'In G7 to C, B leans up to C and F leans down to E. Sending them elsewhere leaves the ear waiting.',
+    rule: 'Resolve the tendency tones: in the soprano the leading tone rises to the tonic, and a chord’s 7th falls by step.',
+    why: 'In G7 to C, B leans up to C and F leans down to E. In an inner voice, Hutchinson also allows the leading tone to drop a 3rd to G, a “free” resolution; in the soprano it rises.',
     before: {
-      label: 'Before: the leading tone falls',
-      fault: 'B, the leading tone in the alto, falls to G instead of rising to C.',
-      chords: [ch('G7', 53, 59, 67), ch('C', 52, 55, 67)],
+      label: 'Before: the leading tone leaps away',
+      fault: 'B, the leading tone in the soprano, leaps up to E instead of rising to C, so the 3rd, E, ends up doubled.',
+      chords: [ch('G7', 55, 65, 71), ch('C', 55, 64, 76)],
     },
     after: {
       label: 'After: B rises, F falls',
-      chords: [ch('G7', 53, 59, 67), ch('C', 52, 60, 67)],
+      chords: [ch('G7', 55, 65, 71), ch('C', 55, 64, 72)],
     },
-    sources: ['geneseo-dominant-seventh', 'harmony-musicianship-lt7', 'sfcm-four-part'],
+    sources: ['geneseo-dominant-seventh', 'harmony-musicianship-lt7', 'sfcm-four-part', 'hutchinson-v7-i'],
   }),
   rule({
     id: 'doubling',
     tradition: 'classical',
     rule: 'In a root-position triad, double the root.',
-    why: 'Four voices and three notes means one note sounds twice. Hutchinson makes doubling the root a rule; the San Francisco Conservatory’s notes call it the best default rather than a law, and say never to double the leading tone or a 7th. The sources differ on how strict it is.',
+    why: 'Four voices and three notes means one note sounds twice. Hutchinson states it as a rule for exercises, with an exception for the deceptive progression; the San Francisco Conservatory’s notes call it the best default rather than a law, and say never to double the leading tone or a 7th. The sources differ on how strict it is.',
     after: {
       label: 'C, F and C, each with its root doubled',
       chords: [ch('C', 55, 60, 64), ch('F', 57, 60, 65), ch('C', 55, 60, 64)],

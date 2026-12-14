@@ -172,16 +172,18 @@ and that the planing example really moves every voice together.
 
 | Rule (tradition) | Sources | Verdict |
 |---|---|---|
-| Keep common tones; move the other voices by step (both) | hutchinson-doubling (§26.7: "retain the two common tones and move the other voice by step"), harmony-musicianship-common-tone, rwu-part-writing | Agree |
+| Keep common tones; move the other voices by step (both) | Classical: hutchinson-doubling (§26.7.2, for I–IV: "Retain the common tone and move the other two voices by step"), harmony-musicianship-common-tone, rwu-part-writing. Jazz: keller-rootless (root position makes "the hand … move a lot"; "with good voice leading, they progress smoothly"), hutchinson-jazz-voicings (guide tones move by step) | Agree |
 | Guide tones (3rd and 7th) move by step or hold through a ii–V–I (jazz) | hutchinson-jazz-voicings (§31.7.1), keller-rootless ("b7 resolves to 3. Only one finger moves") | Agree |
-| Rootless voicings leave the root to the bass; from ii to V only one note moves (jazz) | keller-rootless (Types A and B; "Only one finger moves"), tjps-rootless | Agree. The voicings are Keller's Type A, B, A. |
+| Rootless voicings leave the root to the bass; each note moves a step at most, and from ii to V only one moves (jazz) | keller-rootless (Types A and B; "Only one finger moves"), tjps-rootless | Agree. The voicings are Keller's Type A, B, A. |
 | Avoid parallel fifths and octaves; parallel 3rds and 6ths are fine (classical) | hutchinson-parallels (§26.3: such parallels "were thought to destroy the independence of the voices"), sfcm-four-part ("Forbidden Parallel Motions") | Agree |
-| The leading tone rises to the tonic; a chord's 7th falls by step (classical) | geneseo-dominant-seventh, harmony-musicianship-lt7, sfcm-four-part (the 7th and the leading tone need "a specific resolution") | Agree |
-| Double the root of a root-position triad (classical) | hutchinson-doubling ("Always double the root in root position triads"), sfcm-four-part ("All else being equal, it's best to double the root … not … a hard-and-fast rule") | **Differ on strictness.** The app says so in the rule. |
+| The leading tone rises to the tonic; a chord's 7th falls by step (classical) | geneseo-dominant-seventh, harmony-musicianship-lt7, sfcm-four-part (the 7th and the leading tone need "a specific resolution"), hutchinson-v7-i (§27.3) | **Qualified.** Hutchinson §27.3 also allows a "free" resolution: "If 7̂ is not in the soprano part, you can resolve it down by the interval of a third to 5̂." The rule says "in the soprano", the text names the free resolution, and the before puts the leading tone in the soprano. |
+| Double the root of a root-position triad (classical) | hutchinson-doubling ("Always double the root in root position triads"; Principle 26.7.4 then doubles the 3rd in the minor-mode deceptive progression), sfcm-four-part ("All else being equal, it's best to double the root … not … a hard-and-fast rule") | **Differ on strictness.** The app says so in the rule. |
 | Planing: whole shapes move in parallel on purpose, as in Debussy (planing) | hutchinson-planing, learnmusictheory-planing | Agree |
 
-Not claimed: that jazz "allows" parallel fifths. The jazz sources focus on
-guide tones and say nothing either way, so the app says nothing either.
+Not claimed: that jazz "allows" parallel fifths, or forbids them. Keller
+notes that voicing everything in root position "means a lot of 'parallel'
+fifths, which sound droning", but that is one source and a matter of taste,
+so the app makes no jazz rule about parallels.
 
 ## Russell's Chart A: nine more chord types (2026-11-24)
 

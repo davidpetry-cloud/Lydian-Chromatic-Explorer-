@@ -180,3 +180,12 @@ test('Smooth and Same shape say which tradition they follow, and point to the Le
   assert.equal(plane.rule, 'planing');
   for (const w of WAYS) assert.ok(VOICE_RULES.some((r) => r.id === w.rule), w.id);
 });
+
+test('Smooth and Same shape describe what the code really does', () => {
+  const smooth = WAYS.find((w) => w.id === 'smooth');
+  const plane = WAYS.find((w) => w.id === 'planing');
+  assert.match(smooth.description, /usually stay put/);
+  assert.ok(smooth.sources.some((id) => ['keller-rootless', 'hutchinson-jazz-voicings'].includes(id)), 'a jazz source');
+  assert.match(plane.description, /chord type stays the same/);
+  assert.match(plane.description, /Otherwise/);
+});

@@ -76,16 +76,21 @@ test('no other classical example, before or after, hides parallels it doesn’t 
   assert.deepEqual(parallels(rule('common-tones').after.chords), []);
 });
 
-test('tendency tones: before, the leading tone falls; after, it rises to the tonic and the 7th falls', () => {
+test('tendency tones: the leading tone is in the soprano; after, it rises to the tonic and the 7th falls; before, it doesn’t reach C', () => {
   const r = rule('tendency-tones');
   const [g7b, cb] = r.before.chords.map(voices);
   const [g7a, ca] = r.after.chords.map(voices);
-  const lt = g7a.findIndex((m) => m % 12 === 11);
-  assert.ok(ca[lt] - g7a[lt] === 1, 'B rises a half step to C');
+  assert.equal(g7a.at(-1) % 12, 11, 'B is the soprano');
+  assert.equal(g7b.at(-1) % 12, 11, 'B is the soprano before, too');
+  assert.equal(ca.at(-1) - g7a.at(-1), 1, 'B rises a half step to C');
   const sev = g7a.findIndex((m) => m % 12 === 5);
   assert.ok(g7a[sev] - ca[sev] >= 1 && g7a[sev] - ca[sev] <= 2, 'F falls by step');
-  const ltb = g7b.findIndex((m) => m % 12 === 11);
-  assert.ok(cb[ltb] < g7b[ltb], 'before: B falls');
+  assert.notEqual(cb.at(-1) % 12, 0, 'before: the soprano does not reach C');
+  // In an inner voice the leading tone may drop a third (Hutchinson §27.3, "free" resolution): the text says so.
+  assert.match(r.rule, /soprano/);
+  assert.match(r.why, /inner voice/);
+  assert.match(r.why, /free/);
+  assert.ok(r.sources.includes('hutchinson-v7-i'));
 });
 
 test('common tones: after, the shared note holds in the same voice and the rest move by step', () => {
@@ -117,4 +122,34 @@ test('planing: every voice keeps its interval, and the parallel fifths are there
     assert.ok(ch[i].every((m, v) => ch[i + 1][v] - m === shift));
   }
   assert.ok(parallels(rule('planing').after.chords).some((p) => p[3] === 'fifths'));
+});
+
+// ---------- Final review fixes (part C) ----------
+test('rootless: from ii to V exactly one note moves, and the rule says so without overclaiming', () => {
+  const [ii, v] = rule('rootless').after.chords.map((c) => c.midis);
+  assert.equal(ii.filter((m, i) => v[i] !== m).length, 1);
+  assert.doesNotMatch(rule('rootless').rule, /only a note or two/);
+  assert.match(rule('rootless').rule, /from ii to V only one moves/);
+});
+
+test('common tones: "both traditions" has a jazz source as well as classical ones', () => {
+  const s = rule('common-tones').sources;
+  assert.ok(s.some((id) => ['keller-rootless', 'hutchinson-jazz-voicings'].includes(id)));
+  assert.ok(s.some((id) => ['hutchinson-doubling', 'rwu-part-writing', 'harmony-musicianship-common-tone'].includes(id)));
+});
+
+test('common tones: the before names every fault it has (spacing over an octave, outer voices leaping into a 5th)', () => {
+  const r = rule('common-tones');
+  const [, f] = r.before.chords.map(voices);
+  assert.ok(f[3] - f[2] > 12, 'alto to soprano is over an octave');
+  assert.match(r.before.fault, /more than an octave/);
+  assert.match(r.before.fault, /5th/);
+});
+
+test('guide tones: the half-step claim is limited to a major ii–V–I', () => {
+  assert.match(rule('guide-tones').why, /major ii–V–I/);
+});
+
+test('doubling: Hutchinson’s exception for the deceptive progression is named', () => {
+  assert.match(rule('doubling').why, /deceptive/);
 });

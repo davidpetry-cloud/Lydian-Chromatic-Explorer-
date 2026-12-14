@@ -2383,6 +2383,9 @@ test('Practice: each way into the next chord links to its rule in Learn, which t
   assert.equal(await links.count(), 2);
   assert.match(await links.first().textContent(), /Read the rule in Learn/);
   assert.ok((await links.first().boundingBox()).height >= 44, 'a 44 px target');
+  // WCAG 2.5.3: the accessible name contains the visible words.
+  const name = await links.first().getAttribute('aria-label');
+  assert.ok(name === null || name.startsWith('Read the rule in Learn'), name);
   await links.nth(1).click();
   await page.waitForFunction(() => location.hash === '#learn' && !document.getElementById('view-learn').hidden
     && document.activeElement?.id === 'vl-h-planing');

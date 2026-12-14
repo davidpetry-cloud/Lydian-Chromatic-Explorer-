@@ -108,7 +108,7 @@ export function mountLead({ app, getChord, getVoicings, getCentreFor, stepDroneF
   function ruleLink(way) {
     const link = make('a', 'lead-rule', 'Read the rule in Learn');
     link.href = '#learn';
-    link.setAttribute('aria-label', `Read the rule ${way.name} follows, in Learn`);
+    link.setAttribute('aria-label', `Read the rule in Learn: ${way.name}`);
     link.addEventListener('click', (e) => {
       e.preventDefault();
       // main.js shows Learn on hashchange first; then this moves focus on to the rule.
