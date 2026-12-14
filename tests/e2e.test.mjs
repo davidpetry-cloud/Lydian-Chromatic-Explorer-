@@ -1877,11 +1877,11 @@ test('Learn: the tradition label follows the heading', async () => {
 test('Learn: a contents list links to each chapter that has content, in order', async () => {
   const { page } = await open('/#learn');
   const links = page.locator('nav.learn-contents a');
-  assert.deepEqual(await links.allTextContents(), ['What it is', 'The theory', 'Why use it', 'Voice leading']);
+  assert.deepEqual(await links.allTextContents(), ['What it is', 'The theory', 'Why use it', 'Exercises', 'Voice leading']);
   const chapters = await page.$$eval('#view-learn .learn-chapter', (els) => els.map((e) => e.id));
-  assert.deepEqual(chapters, ['learn-concept', 'learn-theory', 'learn-purpose', 'learn-voice-leading']);
+  assert.deepEqual(chapters, ['learn-concept', 'learn-theory', 'learn-purpose', 'learn-exercises', 'learn-voice-leading']);
   assert.deepEqual(await page.$$eval('#view-learn .learn-chapter > h2', (els) => els.map((e) => e.textContent)),
-    ['What it is', 'The theory', 'Why use it', 'Voice leading']);
+    ['What it is', 'The theory', 'Why use it', 'Exercises', 'Voice leading']);
   for (const [i, id] of chapters.entries()) {
     await links.nth(i).focus();
     await page.keyboard.press('Enter');
@@ -2272,5 +2272,49 @@ test('Learn: pressing a playing example’s Play again stops it, like Practice�
   await play.click();
   await page.waitForFunction(() => document.querySelector('#learn-home-away .learn-play')?.getAttribute('aria-pressed') === 'false');
   assert.equal(await page.evaluate(async () => (await import('/js/main.js')).app.transport.current()), null);
+  await page.close();
+});
+
+// ---------- Learn: Exercises ----------
+
+test('Learn: Exercises shows five drills, each with a goal, steps, what to listen for and a Try', async () => {
+  const { page, problems } = await open('/#learn');
+  const drills = page.locator('#learn-exercises article.exercise');
+  assert.equal(await drills.count(), 5);
+  assert.deepEqual(await drills.evaluateAll((els) => els.map((e) => e.id)),
+    ['ex-drone-ladder', 'ex-scale-walk', 'ex-one-sound-251', 'ex-guide-tones', 'ex-voicing-into']);
+  for (const id of ['ex-scale-walk', 'ex-guide-tones']) {
+    const d = page.locator(`#${id}`);
+    assert.equal(await d.locator('h3').count(), 1, id);
+    assert.ok((await d.locator('.exercise-goal').textContent()).startsWith('Goal:'), id);
+    assert.ok(await d.locator('ol.exercise-steps li').count() >= 3, id);
+    assert.ok((await d.locator('.exercise-listen').textContent()).startsWith('Listen for:'), id);
+    assert.equal(await d.locator('.learn-example').count(), 1, id);
+  }
+  assert.equal((await page.locator('#ex-guide-tones .exercise-try').textContent()).trim(), 'Try G7 in Practice');
+  assert.equal((await page.locator('#ex-drone-ladder .exercise-try').textContent()).trim(), 'Open Gravity');
+  assert.deepEqual(problems, []);
+  await page.close();
+});
+
+test('Learn: an exercise’s Try loads its chord into Practice; the Gravity drill opens Gravity', async () => {
+  const { page } = await open('/#learn');
+  await page.click('#ex-voicing-into .exercise-try');
+  await page.waitForFunction(() => location.hash === '#practice' && !document.getElementById('view-practice').hidden
+    && document.activeElement?.id === 'h-practice');
+  assert.equal(await page.inputValue('#chord-text'), 'G7');
+  await page.goto(server.url + '/#learn');
+  await page.waitForSelector('#ex-drone-ladder');
+  await page.click('#ex-drone-ladder .exercise-try');
+  await page.waitForFunction(() => location.hash === '#gravity' && !document.getElementById('view-gravity').hidden);
+  await page.close();
+});
+
+test('Learn: Exercises fit a 390 px screen without sideways scrolling', async () => {
+  const page = await browser.newPage({ viewport: { width: 390, height: 800 } });
+  await page.goto(server.url + '/#learn');
+  await page.waitForSelector('#ex-voicing-into');
+  await page.click('#learn-notation');
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= 390));
   await page.close();
 });

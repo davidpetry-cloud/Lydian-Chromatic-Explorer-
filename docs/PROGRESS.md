@@ -1,6 +1,6 @@
 # Progress bookmark
 
-Last updated: 2026-12-14 (Learn course part A built in draft PR #36; waiting for David's yes).
+Last updated: 2026-12-14 (Learn course part A merged and live (#36); part B in progress).
 stands, so any future session (or person) can pick up from here.
 
 ## Live
@@ -141,7 +141,7 @@ stands, so any future session (or person) can pick up from here.
    - **Practice layout: merged** (#35, live 2026-12-14): chord strip,
      one Play row with Sound settings, keyboard, then Scales | Voicings
      (tabs on phones), each scale row led by its mode name with its own ▶.
-   - **Learn course: designed and planned, not built yet.** David
+   - **Learn course: part A live, part B in progress.** David
      (2026-12-14): done means the app fully explains the concept, its
      theory, its purpose, practical exercises, inventive tension and
      release, and proper voice leading, shown on a grand staff. Voice
@@ -150,22 +150,21 @@ stands, so any future session (or person) can pick up from here.
      - Design: `docs/superpowers/specs/2026-12-14-how-to-use-design.md`.
      - Plan: `docs/superpowers/plans/2026-12-14-how-to-use.md` (11 tasks,
        three pull requests: A = Tasks 1–5, B = 6–8, C = 9–11; each merges
-       only on David's yes). Branch `claude/how-to-use-1797237289`.
+       only on David's yes).
      - David chose **native** for part A.
-   - **Part A: built** (Tasks 1–5) on the same branch, in draft PR #36:
+   - **Part A: merged and live** (#36, Tasks 1–5):
      chapters and a contents list; "What it is" and "Why use it"; every
      Learn example on the grand staff (Learn has its own Show notation
      switch, shared with Practice); eight "How to use it" cards; "Start
-     here" and "What's this?" in Practice. Accessibility and security
-     checks done. **Waiting for David's yes** to merge.
+     here" and "What's this?" in Practice.
    - **Deferred from the part A review (small):** a sources-doc table row
      left stranded after the new subsections; cut claims listed inline
      rather than under "Sources differ, or not enough found"; contents
      links opened in a new tab land on Practice; the minor-seven card
      repeats the vertical stop's example; every staff box is a tab stop
      even when it doesn't scroll.
-   - **Resume here (after part A merges):** part B, Tasks 6–8
-     (exercises; tension and release), on a new branch from `main`.
+   - **Part B: in progress** (Tasks 6–8: exercises; tension and
+     release) on branch `claude/learn-part-b-1797273621`, native.
    - **Research:** David searches Google Scholar himself and uploads
      papers as PDFs (see CLAUDE.md). Two claims wait on better sources:
      the 1953 date (Wikipedia only) and Russell's influence on modal jazz

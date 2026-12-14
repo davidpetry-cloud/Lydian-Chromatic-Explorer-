@@ -136,6 +136,19 @@ isn't planned.
 
 The bass note never changes the Lydian analysis in this app. No source found treats inversions differently in Russell's system; if the book does, this is the place to record it.
 
+### Exercises (2026-12-14)
+
+Every exercise is a practice idea, not a claim. The theory each one
+practises:
+
+| Exercise: claim | Sources | Verdict |
+|---|---|---|
+| Gravity ladder: tones further down the order sit further from home | french-2018, mcclimon | As in §1 |
+| One scale per chorus: the scale list runs ingoing to outgoing | mcclimon, french-2018 | As in §2 |
+| One sound across a ii–V: D–7 and G7 share F Lydian; chord–scale teaching splits them | hutchinson-chord-scale, mcclimon, italianpiano | As in the ii–V–I card. That C major 7's 3rd is E, and that D–7 and G7 both analyse to F, are computed and tested. |
+| Guide tones: the 3rd and 7th; in a ii–V–I they move by step | hutchinson-jazz-voicings (§31.7.1: "Guide Tones are the 3rd and 7th of a chord. In any circle of fifths progressions (including ii–V–I …) the guide tones move by step."), keller-rootless (Major ii–V: "b7 resolves to 3. Only one finger moves") | Agree. The note names in the steps are computed and tested. |
+| Two ways in: Smooth keeps shared notes; Same shape is planing | harmony-musicianship-common-tone, rwu-part-writing, hutchinson-planing, learnmusictheory-planing | As in the voice-leading table |
+
 ## Russell's Chart A: nine more chord types (2026-11-24)
 
 **How this was checked:** two independent reproductions of Russell's own

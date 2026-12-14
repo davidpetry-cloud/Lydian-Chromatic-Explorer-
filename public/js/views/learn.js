@@ -4,6 +4,7 @@
 // marked in the list (aria-current plus a ring).
 import { LEARN, CHAPTERS } from '../data/learn.js';
 import { HOWTO } from '../data/howto.js';
+import { EXERCISES } from '../data/exercises.js';
 import { SOURCES } from '../data/sources.js';
 import { parseChord, chordName, lydianAnalysis } from '../theory/chords.js';
 import { voiceProgression } from '../theory/voicing.js';
@@ -101,7 +102,8 @@ export function mountLearn({ app, announce }) {
 
   // Contents: one link per chapter that has sections. The links move focus to
   // the chapter heading rather than changing the address, which picks the view.
-  const chapters = CHAPTERS.filter((c) => LEARN.some((s) => s.chapter === c.id));
+  const hasContent = (id) => LEARN.some((s) => s.chapter === id) || (id === 'exercises' && EXERCISES.length > 0);
+  const chapters = CHAPTERS.filter((c) => hasContent(c.id));
   const nav = make('nav', { cls: 'learn-contents', attrs: { 'aria-label': 'Chapters' } });
   const contents = make('ol');
   const wraps = new Map();
@@ -184,6 +186,33 @@ export function mountLearn({ app, announce }) {
   }
   howto.append(grid);
   wraps.get('purpose').append(howto);
+
+  // Exercises: drills to do in the app. Each Try loads its chord into
+  // Practice, or opens the view the drill happens in.
+  if (wraps.has('exercises')) {
+    const intro = make('p', { cls: 'learn-intro', text: 'Drills to do in the app, a few minutes each. They are practice ideas, not rules; the sources back the theory each one practises.' });
+    wraps.get('exercises').append(intro);
+    for (const x of EXERCISES) {
+      const card = make('article', { cls: 'card exercise', attrs: { id: `ex-${x.id}`, 'aria-labelledby': `ex-h-${x.id}` } });
+      card.append(make('h3', { text: x.title, attrs: { id: `ex-h-${x.id}` } }));
+      const goal = make('p', { cls: 'exercise-goal' });
+      goal.append(make('strong', { text: 'Goal:' }), document.createTextNode(` ${x.goal}`));
+      const steps = make('ol', { cls: 'exercise-steps', attrs: { 'aria-label': 'Steps' } });
+      for (const step of x.steps) steps.append(make('li', { text: step }));
+      const listen = make('p', { cls: 'exercise-listen' });
+      listen.append(make('strong', { text: 'Listen for:' }), document.createTextNode(` ${x.listen}`));
+      card.append(goal, steps, listen);
+      if (x.example) card.append(exampleBlock({ key: `ex-${x.id}`, example: x.example, heading: 'h4' }));
+      const label = x.tryChord ? `Try ${x.tryChord} in Practice` : `Open ${VIEW_NAMES[x.tryView]}`;
+      const tryButton = make('button', { cls: 'btn exercise-try', text: label, attrs: { type: 'button' } });
+      tryButton.addEventListener('click', () => {
+        if (x.tryChord) app.practice.setChord(parseChord(x.tryChord), 'learn');
+        location.hash = `#${x.tryChord ? 'practice' : x.tryView}`;
+      });
+      card.append(tryButton, make('p', { cls: 'learn-foot hint', text: `Sources: ${sourceRefs(x.sources)} (see Reference)` }));
+      wraps.get('exercises').append(card);
+    }
+  }
 
   // Learn's own Show notation switch shares its setting with Practice's.
   const toggle = document.getElementById('learn-notation');
