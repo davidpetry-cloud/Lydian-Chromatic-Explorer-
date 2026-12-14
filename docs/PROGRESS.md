@@ -1,6 +1,6 @@
 # Progress bookmark
 
-Last updated: 2026-12-14 (Practice layout built in draft PR #35; waiting for David's yes).
+Last updated: 2026-12-14 (#35 merged; Learn course designed and planned, part A next).
 stands, so any future session (or person) can pick up from here.
 
 ## Live
@@ -138,16 +138,33 @@ stands, so any future session (or person) can pick up from here.
      be typed yet (normalise ♭/♯ in `asShown`), and the sources doc wrongly
      says C–(Δ7) can; the 32 px glyph size is a literal; the 320 px test
      uses only the easy chord pair.
-   - **Practice layout: built** in draft PR #35 (branch
-     `claude/practice-layout-1797216547`), from
-     `docs/superpowers/specs/2026-12-14-practice-layout-design.md`. A chord
-     strip, a transport row (Sound settings folded away), the keyboard, then
-     two halves: Scales (each row led by its mode name, with its own ▶) and
-     Voicings. Phones get Scales | Voicings tabs. Accessibility and
-     security reviews done.
-   - **Repository:** `main` is protected by a "Protect main" ruleset
-     (David, 2026-12-14), matching the website's.
-   - **Resume here:** David reviews the PR #35 preview; merge on his yes.
+   - **Practice layout: merged** (#35, live 2026-12-14): chord strip,
+     one Play row with Sound settings, keyboard, then Scales | Voicings
+     (tabs on phones), each scale row led by its mode name with its own ▶.
+   - **Learn course: designed and planned, not built yet.** David
+     (2026-12-14): done means the app fully explains the concept, its
+     theory, its purpose, practical exercises, inventive tension and
+     release, and proper voice leading, shown on a grand staff. Voice
+     leading is taught jazz and classical side by side, with planing as
+     its own effect.
+     - Design: `docs/superpowers/specs/2026-12-14-how-to-use-design.md`.
+     - Plan: `docs/superpowers/plans/2026-12-14-how-to-use.md` (11 tasks,
+       three pull requests: A = Tasks 1–5, B = 6–8, C = 9–11; each merges
+       only on David's yes). Branch `claude/how-to-use-1797237289`.
+     - David chose **native** for part A.
+   - **Resume here:** part A, Task 1, Step 1 (research for "What it is"
+     and "Why use it"). Nothing is coded yet. Found so far: Hutchinson's
+     open textbook §31.10 lists chord–scale pairings and says the key can
+     decide Dorian or natural minor; §31.7 says guide tones (3rds and 7ths)
+     move by step in a ii–V–I; §32.1 says planing moves voices in parallel
+     on purpose, unlike classical rules. Wikipedia "Chord-scale system"
+     says the system grew out of Russell's concept and contrasts one
+     scale over a progression with a new scale per chord. Wikipedia's API
+     was rate-limiting at the stop; retry later or use other sources.
+   - **Optional:** the Sheet Music Analysis plugin could double-check the
+     part C voice-leading examples; scores sent to it leave Claude.
+   - **David's own follow-up:** require the `test` check in both
+     repositories' "Protect main" rulesets.
 
 1. **GitHub About section:** done. One topic is misspelled,
    `george-russel` (missing an "l"). David can fix it in the repo's About
