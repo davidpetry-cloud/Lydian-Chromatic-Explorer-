@@ -147,7 +147,7 @@ practises:
 | One scale per chorus: the scale list runs ingoing to outgoing | mcclimon, french-2018 | As in §2 |
 | One sound across a ii–V: D–7 and G7 share F Lydian; chord–scale teaching splits them | hutchinson-chord-scale, mcclimon, italianpiano | As in the ii–V–I card. That C major 7's 3rd is E, and that D–7 and G7 both analyse to F, are computed and tested. |
 | Guide tones: the 3rd and 7th; in a ii–V–I they move by step | hutchinson-jazz-voicings (§31.7.1: "Guide Tones are the 3rd and 7th of a chord. In any circle of fifths progressions (including ii–V–I …) the guide tones move by step."), keller-rootless (Major ii–V: "b7 resolves to 3. Only one finger moves") | Agree. The note names in the steps are computed and tested. |
-| Two ways in: Smooth keeps shared notes; Same shape is planing | harmony-musicianship-common-tone, rwu-part-writing, hutchinson-planing, learnmusictheory-planing | As in the voice-leading table |
+| Two ways in (G7 into C7, the same chord type, so Same shape planes): Smooth keeps shared notes; Same shape is planing | harmony-musicianship-common-tone, rwu-part-writing, hutchinson-planing, learnmusictheory-planing | As in the voice-leading table |
 
 ### Tension and release (2026-12-14)
 
@@ -156,11 +156,11 @@ The "Ideas" are practice suggestions, not claims. The claims:
 | Section: claim | Sources | Verdict |
 |---|---|---|
 | The scale dial: the scale list runs ingoing to outgoing over one chord | mcclimon, french-2018 | As in §2 |
-| Far tones, near tones: later tones in the order pull harder | french-2018, mcclimon | As in §1. The ranks named over C (D♯ 9th, B♭ 10th, E 5th, B 6th) are computed and tested. |
+| Far tones, near tones: later tones in the order sit further from home | french-2018, mcclimon | As in §1. The example (C major 7 ♯5 to C major 7) keeps C as the Lydian tonic of both chords; G♯ (8th) falling to G (2nd) is computed and tested in sound and on the staff. |
 | Pedal point: a held note under moving chords, which may clash with chords it is not in | wikipedia-pedal-point, puget-sound-pedal | As in §5. That C is not in G7 is computed and tested. |
 | Harmonic rhythm: how often chords change; it often speeds up toward cadences | wikipedia-harmonic-rhythm, britannica-harmonic-rhythm | As in §5 |
 | One line over moving chords: D–7 and G7 share F Lydian; G7's 7th falls a step to C's 3rd | italianpiano, cafesaxophone (shared home); geneseo-dominant-seventh, harmony-musicianship-lt7 (the seventh falls by step) | Agree. The note names are computed and tested. |
-| Suspension: prepared, held into a chord where it clashes (usually on a strong beat), resolved down by step; named by intervals over the bass (4–3, 9–8 …) | hutchinson-suspension (§10.9), wikipedia-nonchord-tone (§3.3) | Agree. Wikipedia is the second source because Open Music Theory's page on embellishing tones could not be read; swap it if a textbook turns up. |
+| Suspension: prepared, held into a chord where it clashes (usually on a strong beat), resolved down by step; named by intervals over the bass (4–3, 9–8 …) | hutchinson-suspension (§10.9), omt-embellishing ("preparation … suspension itself (accented) … resolution"; "proceeds down by step") | Agree. The text also says chord symbols write the clash as G7sus4 while classical analysis hears a non-chord tone over G7. |
 
 ## Russell's Chart A: nine more chord types (2026-11-24)
 

@@ -169,18 +169,18 @@ export const LEARN = Object.freeze([
     title: 'Far tones, near tones',
     tradition: 'russell',
     paragraphs: [
-      'A tone’s place in the gravity order is a measure of its pull. Over C, the first tones melt into the chord and the last ones lean hardest, asking to move.',
-      'So tension can be set note by note: hold a far tone, then step to a near one. In the example, C7♯9 puts D♯ (9th) and B♭ (10th) against C. Each rises a half step, to E (5th) and B (6th), as the chord turns into C major 7.',
+      'A tone’s place in the gravity order measures its distance from home. Over C, the first tones melt into the chord and the last ones lean furthest away, asking to move.',
+      'So tension can be set note by note: hold a far tone, then step to a near one. In the example, C major 7 ♯5 puts G♯ (8th) against C, and it falls a half step to G (2nd) as the chord becomes plain C major 7. Both chords share C as their Lydian tonic, so the ranks on the staff stay the same.',
     ],
     ideas: [
       'Save one far tone for the high point of a solo, then let it step to its nearest neighbour in the order.',
       'Over a drone, play pairs: a far tone, then a near tone a half step away. Rate the pull of each pair from 1 to 5.',
     ],
     example: {
-      label: 'Far tones rising to near ones',
-      description: 'C7♯9 to C major 7, twice. Listen to D♯ and B♭ each rise a half step.',
+      label: 'A far tone falling to a near one',
+      description: 'C major 7 ♯5 to C major 7, twice. Listen to G♯ fall a half step to G.',
       bpm: 72,
-      chords: [{ symbol: 'C7♯9', beats: 4 }, { symbol: 'Cmaj7', beats: 4 }, { symbol: 'C7♯9', beats: 4 }, { symbol: 'Cmaj7', beats: 8 }],
+      chords: [{ symbol: 'C+maj7', beats: 4 }, { symbol: 'Cmaj7', beats: 4 }, { symbol: 'C+maj7', beats: 4 }, { symbol: 'Cmaj7', beats: 8 }],
     },
     try: 'gravity',
     sources: ['french-2018', 'mcclimon'],
@@ -262,7 +262,7 @@ export const LEARN = Object.freeze([
     tradition: 'classical',
     paragraphs: [
       'A suspension holds a note over from one chord into the next, where it clashes, then lets it fall a step to a note of the new chord. Its three parts are the preparation, the suspension and the resolution, and the clash usually lands on a strong beat.',
-      'In the example, C sounds in the C chord, is held into G7sus4, where it rubs a 4th above the bass, then falls to B as the chord becomes G7. Classical theory names suspensions by their intervals over the bass; this one is a 4–3.',
+      'In the example, C sounds in the C chord, is held into G7sus4, where it rubs a 4th above the bass, then falls to B as the chord becomes G7. Classical theory names suspensions by their intervals over the bass; this one is a 4–3. Chord symbols write the clash as its own chord, G7sus4; classical analysis hears one G7 with C as a non-chord tone. Same sound, two ways of naming it.',
     ],
     ideas: [
       'Hold the suspension a bar longer than written and listen to the pull grow before it falls.',
@@ -275,7 +275,7 @@ export const LEARN = Object.freeze([
       chords: [{ symbol: 'C', beats: 4 }, { symbol: 'G7sus4', beats: 4 }, { symbol: 'G7', beats: 4 }, { symbol: 'C', beats: 8 }],
     },
     try: 'practice',
-    sources: ['hutchinson-suspension', 'wikipedia-nonchord-tone'],
+    sources: ['hutchinson-suspension', 'omt-embellishing'],
   }),
   section({
     id: 'voice-leading-bass',

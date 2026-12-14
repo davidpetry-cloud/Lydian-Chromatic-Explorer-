@@ -120,7 +120,7 @@ test('Tension and release: six sections, each with a playable example and two or
 test('gravity distance: the ranks named over C are the computed ones', () => {
   const t = text('gravity-distance');
   const C = { letter: 'C', acc: 0 };
-  for (const [note, p] of [['D♯', 3], ['B♭', 10], ['E', 4], ['B', 11]]) {
+  for (const [note, p] of [['G♯', 8], ['G', 7]]) {
     const rank = gravityRank(C, p);
     const ord = rank + (rank === 1 ? 'st' : rank === 2 ? 'nd' : rank === 3 ? 'rd' : 'th');
     assert.match(t, new RegExp(`${note} \\(${ord}\\)`), `${note} should be ${ord}`);
@@ -152,4 +152,29 @@ test('harmonic rhythm: the example speeds up before the cadence and then holds',
   const mid = beats.slice(2, -1);
   assert.ok(Math.max(...mid) < Math.min(beats[0], beats[1]), 'changes come faster before the end');
   assert.ok(beats.at(-1) > Math.max(...mid), 'the last chord settles');
+});
+
+// ---------- Final review fixes (part B) ----------
+import { voiceProgression } from '../public/js/theory/voicing.js';
+import { lydianAnalysis } from '../public/js/theory/chords.js';
+
+test('gravity distance: the example keeps C as its centre and really moves G♯ down to G', () => {
+  const chords = sec('gravity-distance').example.chords.map((c) => parseChord(c.symbol));
+  for (const c of chords) assert.equal(lydianAnalysis(c).tonic.letter + lydianAnalysis(c).tonic.acc, 'C0', 'the staff ranks from C');
+  const voiced = voiceProgression(chords);
+  for (let i = 0; i + 1 < voiced.length; i++) {
+    const [a, b] = [voiced[i].upper, voiced[i + 1].upper];
+    if (a.includes(68)) assert.ok(b.includes(67) && !b.includes(68), 'G♯ falls a half step to G');
+  }
+  assert.ok(voiced[0].upper.includes(68), 'the first chord sounds G♯');
+});
+
+test('gravity distance speaks of distance, not pull (the fifth pulls hardest in the glossary)', () => {
+  assert.doesNotMatch(text('gravity-distance'), /pull/i);
+});
+
+test('suspension cites a textbook second source, not Wikipedia, and names both readings', () => {
+  assert.ok(!sec('suspension').sources.includes('wikipedia-nonchord-tone'));
+  assert.ok(sec('suspension').sources.includes('omt-embellishing'));
+  assert.match(text('suspension'), /non-chord tone/);
 });

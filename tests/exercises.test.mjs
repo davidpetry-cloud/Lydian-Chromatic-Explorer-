@@ -64,3 +64,33 @@ test('steps name controls the app really has', async () => {
   assert.match(text, /Chord loop/);
   assert.match(text, /Into a next chord/);
 });
+
+// ---------- Final review fixes (part B) ----------
+import { planeInto, smoothInto } from '../public/js/theory/voiceleading.js';
+import { voiceAs } from '../public/js/theory/voicings.js';
+
+test('voicing-into: the drill’s pair keeps one chord type, so Same shape planes and differs from Smooth', () => {
+  const x = byId('voicing-into');
+  const text = x.steps.join(' ');
+  const [from, to] = [x.tryChord, text.match(/type ([A-G]\S*) as the Next chord/)[1]];
+  const [a, b] = [parseChord(from), parseChord(to)];
+  for (const id of ['close', 'drop2']) {
+    const start = voiceAs(id, a);
+    const plane = planeInto(id, start, a, b);
+    assert.equal(plane.parallel, true, id);
+    assert.notDeepEqual(smoothInto(start, b, id).midis ?? smoothInto(start, b, id), plane.midis, id);
+  }
+});
+
+test('scale-walk: a step sets Stop after so the loop lasts the whole walk', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const html = await readFile(new URL('../public/index.html', import.meta.url), 'utf8');
+  const text = byId('scale-walk').steps.join(' ');
+  assert.match(text, /Stop after/);
+  assert.match(text, /Until I press Stop/);
+  assert.ok(html.includes('Until I press Stop'));
+});
+
+test('an exercise without a chord opens a real view', async () => {
+  for (const x of EXERCISES.filter((e) => e.tryView)) assert.ok(['practice', 'gravity'].includes(x.tryView), x.id);
+});

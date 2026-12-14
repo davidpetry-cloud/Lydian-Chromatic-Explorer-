@@ -24,9 +24,9 @@ export const EXERCISES = Object.freeze([
     title: 'One scale per chorus',
     goal: 'Feel the dial from ingoing to outgoing over a single chord.',
     steps: [
-      'Load D minor 7 in Practice and press Chord loop.',
-      'Play the top scale in the list, the most ingoing one, for a whole time round the loop.',
-      'Each time round, move one row down the list.',
+      'Load D minor 7 in Practice. Under Sound settings, set Stop after to Until I press Stop, so the loop lasts the whole walk.',
+      'Press Chord loop and play the top scale in the list, the most ingoing one, for a few times round.',
+      'Every few times round, move one row down the list.',
       'Then climb back up, one row at a time, and finish on the top row.',
     ],
     listen: 'The pull grows with every row down, and eases again as you climb back up.',
@@ -85,7 +85,7 @@ export const EXERCISES = Object.freeze([
     goal: 'Compare holding shared notes with sliding the whole shape.',
     steps: [
       'Load G7 in Practice and open Voicings.',
-      'Under Into a next chord, type C major 7 (Cmaj7) as the Next chord and press Enter.',
+      'Under Into a next chord, type C7 as the Next chord and press Enter. Keeping the same chord type lets Same shape slide every voice.',
       'Play the Smooth lead, then the Same shape lead.',
       'Turn on Show notation and count, on each staff, how many notes stay put and how many move.',
     ],

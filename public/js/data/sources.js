@@ -58,7 +58,7 @@ export const SOURCES = Object.freeze([
   s('hutchinson-planing', 'Robert Hutchinson, Music Theory for the 21st-Century Classroom (University of Puget Sound), §32.1 “Impressionism”: parallelism, or planing.', 'https://musictheory.pugetsound.edu/mt21c/Impressionism.html', 'secondary'),
   s('learnmusictheory-planing', 'Mark Feezell, LearnMusicTheory.net, “Parallelism (Planing) and Impressionism” (handout).', 'https://learnmusictheory.net/PDFs/pdffiles/06-06-ParallelismPlaningImpressionism.pdf', 'secondary'),
   s('hutchinson-suspension', 'Robert Hutchinson, Music Theory for the 21st-Century Classroom (University of Puget Sound), §10.9 “Suspension”: preparation, suspension and resolution; resolves down by step.', 'https://musictheory.pugetsound.edu/mt21c/Suspension.html', 'textbook'),
-  s('wikipedia-nonchord-tone', 'Wikipedia, “Nonchord tone”: §3.3 “Suspension and retardation.”', 'https://en.wikipedia.org/wiki/Nonchord_tone', 'secondary'),
+  s('omt-embellishing', 'Open Music Theory (Brian Moseley and Kris Shaffer), “Embellishing tones”: suspension in three parts, preparation, suspension and resolution down by step.', 'https://openmusictheory.github.io/embellishingTones.html', 'textbook'),
   s('mcclimon', 'Michael McClimon, “Reconceptualizing the Lydian Chromatic Concept” (conference slides).', 'https://files.mcclimon.org/projects/lcc-smt-slides.pdf', 'secondary'),
   s('kvr-forum', 'KVR Audio Music Theory Forum, “George Russell’s Lydian Chromatic Concept of Tonal…,” page 2.', 'https://www.kvraudio.com/forum/viewtopic.php?t=227223&start=15', 'secondary'),
 ]);
