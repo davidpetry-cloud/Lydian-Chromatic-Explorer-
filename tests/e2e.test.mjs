@@ -2590,3 +2590,103 @@ test('staves draw 25% larger, chord names render at 18 px semibold, centred over
   for (let i = 1; i < r.blocks.length; i++) assert.ok(r.blocks[i].l >= r.blocks[i - 1].r + 4, `${r.blocks[i - 1].symbol} and ${r.blocks[i].symbol} touch`);
   await page.close();
 });
+
+// ---------- Light theme: clay on ivory, raised tonic tile (David, 2026-12-14) ----------
+
+// Colour helpers that run in the page: resolve any CSS colour through a canvas.
+const COLOUR_KIT = `
+  const ctx = document.createElement('canvas').getContext('2d');
+  window.__rgb = (c) => { ctx.clearRect(0, 0, 1, 1); ctx.fillStyle = '#000'; ctx.fillStyle = c; ctx.fillRect(0, 0, 1, 1); return [...ctx.getImageData(0, 0, 1, 1).data]; };
+  const lum = ([r, g, b]) => [r, g, b].map((v) => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }).reduce((s, v, i) => s + v * [0.2126, 0.7152, 0.0722][i], 0);
+  window.__ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05); };
+  // The first opaque background behind an element (cards and the page are solid colours).
+  window.__behind = (el) => { for (let n = el; n; n = n.parentElement) { const c = __rgb(getComputedStyle(n).backgroundColor); if (getComputedStyle(n).backgroundColor !== 'rgba(0, 0, 0, 0)' && c[3] === 255) return c; } return __rgb(getComputedStyle(document.body).backgroundColor); };
+`;
+
+// Switches theme with the header button, as a person would.
+async function setTheme(page, theme) {
+  if (await page.evaluate(() => document.documentElement.getAttribute('data-theme')) !== theme) await page.click('#themeToggle');
+  await page.waitForFunction((t) => document.documentElement.getAttribute('data-theme') === t, theme);
+}
+
+async function lightPage(path = '/') {
+  const { page, problems } = await open(path);
+  await setTheme(page, 'light');
+  await page.evaluate(COLOUR_KIT);
+  return { page, problems };
+}
+
+test('light theme: ivory page, white cards, deep clay accent at 5:1 or better (David, 2026-12-14)', async () => {
+  const { page, problems } = await lightPage();
+  await enterChord(page, 'Dm7');
+  const r = await page.evaluate(() => {
+    const root = getComputedStyle(document.documentElement);
+    const accent = __rgb(root.getPropertyValue('--amber').trim());
+    const tonic = document.getElementById('tonic');
+    return {
+      page: __rgb(getComputedStyle(document.body).backgroundColor).slice(0, 3),
+      card: __rgb(getComputedStyle(tonic.closest('.card')).backgroundColor).slice(0, 3),
+      accent: accent.slice(0, 3),
+      tonic: __rgb(getComputedStyle(tonic).color).slice(0, 3),
+      onPage: __ratio(accent, __rgb(root.getPropertyValue('--bg').trim())),
+      onTile: __ratio(accent, __behind(tonic)),
+    };
+  });
+  assert.deepEqual(r.page, [250, 249, 245], 'ivory page #faf9f5');
+  assert.deepEqual(r.card, [255, 255, 255], 'white cards');
+  assert.deepEqual(r.accent, [158, 74, 48], 'deep clay #9e4a30');
+  assert.deepEqual(r.tonic, r.accent);
+  assert.ok(r.onPage >= 5 && r.onTile >= 5, `clay ${r.onPage.toFixed(2)}:1 on the page, ${r.onTile.toFixed(2)}:1 on its tile`);
+  assert.deepEqual(problems, []);
+  await page.close();
+});
+
+test('the Lydian tonic letter sits on a raised, bordered tile in both themes (David, 2026-12-14)', async () => {
+  const { page, problems } = await open();
+  await enterChord(page, 'Dm7');
+  await page.evaluate(COLOUR_KIT);
+  for (const theme of ['dark', 'light']) {
+    await setTheme(page, theme);
+    const t = await page.evaluate(() => {
+      const el = document.getElementById('tonic');
+      const cs = getComputedStyle(el);
+      return {
+        width: cs.borderTopWidth, style: cs.borderTopStyle, shadow: cs.boxShadow,
+        border: __rgb(cs.borderTopColor).slice(0, 3), accent: __rgb(cs.color).slice(0, 3),
+        borderVsCard: __ratio(__rgb(cs.borderTopColor), __behind(el.parentElement)),
+      };
+    });
+    assert.equal(t.width, '2px', theme);
+    assert.equal(t.style, 'solid', theme);
+    assert.deepEqual(t.border, t.accent, `${theme}: the border is the accent`);
+    assert.notEqual(t.shadow, 'none', `${theme}: the tile has depth`);
+    assert.ok(t.borderVsCard >= 3, `${theme}: border ${t.borderVsCard.toFixed(2)}:1 against its card (WCAG 1.4.11)`);
+  }
+  assert.deepEqual(problems, []);
+  await page.close();
+});
+
+test('light theme: every visible line of text on Practice and Learn reads at 5:1 or better', async () => {
+  for (const path of ['/#practice', '/#learn']) {
+    const { page, problems } = await lightPage(path);
+    if (path === '/#practice') await enterChord(page, 'Dm7');
+    const low = await page.evaluate(() => {
+      const view = document.querySelector('.view:not([hidden])') || document.body;
+      const out = [];
+      for (const el of [view, ...document.querySelectorAll('header, .view:not([hidden]) *')]) {
+        if (![...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())) continue;
+        const cs = getComputedStyle(el);
+        const box = el.getBoundingClientRect();
+        if (!box.width || !box.height || cs.visibility === 'hidden' || el.closest('[hidden], .visually-hidden, svg')) continue;
+        const fg = __rgb(cs.color);
+        if (fg[3] < 255) continue; // translucent text is checked by eye
+        const ratio = __ratio(fg, __behind(el));
+        if (ratio < 5) out.push(`${el.tagName.toLowerCase()}.${el.className} "${el.textContent.trim().slice(0, 30)}" ${ratio.toFixed(2)}:1`);
+      }
+      return out;
+    });
+    assert.deepEqual(low, [], `${path}: text under 5:1`);
+    assert.deepEqual(problems, []);
+    await page.close();
+  }
+});
