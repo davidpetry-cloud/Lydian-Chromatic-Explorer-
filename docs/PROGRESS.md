@@ -1,6 +1,6 @@
 # Progress bookmark
 
-Last updated: 2026-12-14 (Learn course part A merged and live (#36); part B in progress).
+Last updated: 2026-12-14 (Learn part A live (#36); part B built in a draft PR, waiting for David's yes).
 stands, so any future session (or person) can pick up from here.
 
 ## Live
@@ -163,8 +163,21 @@ stands, so any future session (or person) can pick up from here.
      links opened in a new tab land on Practice; the minor-seven card
      repeats the vertical stop's example; every staff box is a tab stop
      even when it doesn't scroll.
-   - **Part B: in progress** (Tasks 6–8: exercises; tension and
-     release) on branch `claude/learn-part-b-1797273621`, native.
+   - **Part B: built** (Tasks 6–8) on branch
+     `claude/learn-part-b-1797273621`, in a draft PR: five Exercises
+     (gravity ladder, one scale per chorus, one sound across a ii–V, guide
+     tones, two ways into the next chord) and six Tension and release stops
+     (scale dial, far and near tones, pedal point, harmonic rhythm, one line
+     over moving chords, suspension). Final review done, its four
+     important findings fixed. **Waiting for David's yes** to merge.
+   - **Deferred from the part B review (small):** the Gravity drill
+     describes keyboard steps only (add a tap route); "climb two rows down"
+     wording; duplicate Try button names, and labels say Dm7 where the app
+     shows D–7; a few tests could pin more; the vamp idea appears three
+     times; a section's "Try it in Practice" link doesn't load its chord.
+   - **Resume here (after part B merges):** part C, Tasks 9–11 (voice
+     leading on the grand staff, jazz and classical side by side; label
+     the app's own ways), on a new branch from `main`.
    - **Research:** David searches Google Scholar himself and uploads
      papers as PDFs (see CLAUDE.md). Two claims wait on better sources:
      the 1953 date (Wikipedia only) and Russell's influence on modal jazz
