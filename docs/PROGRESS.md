@@ -1,6 +1,6 @@
 # Progress bookmark
 
-Last updated: 2026-12-10 (notation build finished and reviewed in PR #29; waiting for David's merge).
+Last updated: 2026-12-14 (#29–#33 merged; nothing open).
 stands, so any future session (or person) can pick up from here.
 
 ## Live
@@ -123,28 +123,28 @@ stands, so any future session (or person) can pick up from here.
 
 ## Next step
 
-0. **Grand-staff notation + jazz chord names: built and reviewed**, in
-   draft PR [#29](https://github.com/davidpetry-cloud/Lydian-Chromatic-Explorer-/pull/29).
-   All 380 tests pass; review fixes are in. Waiting for David to say "merge it".
-   - Rulings for David: half-diminished shown C–7(♭5) (ø7 noted); minor-major
-     C–Δ7; Bravura renamed "LCE Notation"; labels speak names in words;
-     ranks recount on a drone change; **scale lines show the treble staff
-     alone** when no note needs the bass clef (the spec said grand staff).
-   - Deferred minors: source forms like "C–7♭5" and "CΔ7♯11" aren't typeable
-     (normalise ♭/♯ in `asShown`), and the sources doc wrongly says C–(Δ7)
-     is; the 32 px glyph size is a literal; the 320 px test uses only the
-     easy pair.
-   - Next design: the Practice layout (vertical voicings and horizontal
-     scale lines as two halves, near the keyboard; scale lines currently
-     sit under their cards, not inside).
+0. **Merged since the last bookmark (10–14 December 2026):**
+   - #29: grand-staff notation with tonal-gravity ranks, and jazz-style
+     chord names. Its rulings stand: half-diminished shows as C–7(♭5) (ø7
+     noted), minor-major as C–Δ7, Bravura renamed "LCE Notation", labels
+     speak note names in words, ranks recount on a drone change, and scale
+     lines show the treble staff alone when no note needs the bass clef.
+   - #30, #31, #32: David's Security Standard. Layer 2 means
+     `default-src 'none'`, no referrer, HSTS and `security.txt`, all
+     checked on the live site.
+   - #33: links to David's site at https://david-petry-site.davidpetry.workers.dev/,
+     plus a fix for a test that read the live announcement too early.
+   - Deferred minors from #29: source forms like "C–7♭5" and "CΔ7♯11" can't
+     be typed yet (normalise ♭/♯ in `asShown`), and the sources doc wrongly
+     says C–(Δ7) can; the 32 px glyph size is a literal; the 320 px test
+     uses only the easy chord pair.
+   - **Next design:** the Practice layout. Vertical voicings and horizontal
+     scale lines become two halves, near the keyboard; scale lines
+     currently sit under their cards, not inside them.
 
-1. **GitHub About section (David to paste):** settings writes are blocked
-   from Claude's session. Description: "Pick a chord, find its Lydian tonic,
-   and hear it come alive: scales from ingoing to outgoing, piano voicings,
-   drones and voice leading. A free practice app built on George Russell's
-   Lydian Chromatic Concept, by David Petry." Topics: music-theory, jazz,
-   lydian-chromatic-concept, george-russell, ear-training, music-education,
-   web-audio, accessibility.
+1. **GitHub About section:** done. One topic is misspelled,
+   `george-russel` (missing an "l"). David can fix it in the repo's About
+   settings (the gear next to "About").
 2. **Passing diminished chords** (David's note, "Open ideas" 0): source it,
    then add it.
 3. **Later library layers:** instrument ranges and timbres, horn sections
