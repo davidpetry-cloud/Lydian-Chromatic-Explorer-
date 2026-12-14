@@ -187,3 +187,9 @@ test('the bass example ends over a G pedal: D–7/G, G7, CΔ7/G (David, 2026-12-
   assert.deepEqual(bass, ['G', 'G', 'G']);
   assert.match(ex.description, /G pedal/);
 });
+
+test('no exercise tells people to loop until Stop: endless repeats are never the default (David, 2026-12-14)', async () => {
+  const { EXERCISES } = await import('../public/js/data/exercises.js');
+  const text = JSON.stringify(EXERCISES);
+  assert.ok(!/Until I press Stop/.test(text), 'an exercise asks for an endless loop');
+});

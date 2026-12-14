@@ -87,8 +87,10 @@ test('scale-walk: a step sets Stop after so the loop lasts the whole walk', asyn
   const html = await readFile(new URL('../public/index.html', import.meta.url), 'utf8');
   const text = byId('scale-walk').steps.join(' ');
   assert.match(text, /Stop after/);
-  assert.match(text, /Until I press Stop/);
-  assert.ok(html.includes('Until I press Stop'));
+  // A long but finite limit: endless loops are never what an exercise asks for (David, 2026-12-14).
+  assert.match(text, /8 bars/);
+  assert.doesNotMatch(text, /Until I press Stop/);
+  assert.ok(html.includes('<option value="8">8 bars</option>'));
 });
 
 test('an exercise without a chord opens a real view', async () => {

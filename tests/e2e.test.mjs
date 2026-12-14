@@ -1065,7 +1065,8 @@ test('staves draw at their own size, with ranks at least 12 px, and never stretc
   }));
   assert.ok(sizes.length > 8);
   for (const s of sizes) {
-    assert.ok(s.scale <= 1.01, `drawn at its own size, not stretched (scale ${s.scale.toFixed(2)})`);
+    // Notation draws at 1.25× its units (18 px chord names, David 2026-12-14) and never wider.
+    assert.ok(s.scale <= 1.26, `drawn at its own size, not stretched (scale ${s.scale.toFixed(2)})`);
     assert.ok(s.rankPx >= 11.5, `ranks readable (${s.rankPx.toFixed(1)} px)`);
   }
   assert.deepEqual(problems, []);
@@ -2560,5 +2561,32 @@ test('the Hold the drone checkbox is at least 24 px (WCAG 2.5.8)', async () => {
   await page.locator('#sound-settings summary, details.sound summary').first().click().catch(() => {});
   const r = await page.locator('#hold-tonic').evaluate((e) => ({ w: parseFloat(getComputedStyle(e).width), h: parseFloat(getComputedStyle(e).height) }));
   assert.ok(r.w >= 24 && r.h >= 24, JSON.stringify(r));
+  await page.close();
+});
+
+// ---------- Notation size and chord names (David, 2026-12-14) ----------
+
+test('staves draw 25% larger, chord names render at 18 px semibold, centred over their own notes', async () => {
+  const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+  await page.goto(server.url + '/#learn');
+  await page.waitForSelector('#learn-voice-leading-bass .learn-staff svg');
+  const r = await page.locator('#learn-voice-leading-bass .learn-staff svg').evaluate((svg) => {
+    const scale = svg.getBoundingClientRect().width / svg.viewBox.baseVal.width;
+    const blocks = [...svg.querySelectorAll('g.staff-chord')].map((g) => {
+      const sym = g.querySelector('text.staff-symbol');
+      const heads = [...g.querySelectorAll('text.staff-head')].map((t) => t.getBoundingClientRect());
+      const s = sym.getBoundingClientRect();
+      const left = Math.min(...heads.map((h) => h.left)); const right = Math.max(...heads.map((h) => h.right));
+      return { symbol: sym.textContent, off: (s.left + s.right) / 2 - (left + right) / 2, l: s.left, r: s.right };
+    });
+    const cs = getComputedStyle(svg.querySelector('text.staff-symbol'));
+    return { scale, px: parseFloat(cs.fontSize) * scale, weight: cs.fontWeight, blocks };
+  });
+  assert.ok(Math.abs(r.scale - 1.25) < 0.01, `scale ${r.scale}`);
+  assert.ok(Math.abs(r.px - 18) < 0.5, `chord names ${r.px}px`);
+  assert.equal(r.weight, '600');
+  assert.equal(r.blocks.length, 9);
+  for (const b of r.blocks) assert.ok(Math.abs(b.off) <= 3, `${b.symbol} is ${b.off.toFixed(1)}px off its notes`);
+  for (let i = 1; i < r.blocks.length; i++) assert.ok(r.blocks[i].l >= r.blocks[i - 1].r + 4, `${r.blocks[i - 1].symbol} and ${r.blocks[i].symbol} touch`);
   await page.close();
 });

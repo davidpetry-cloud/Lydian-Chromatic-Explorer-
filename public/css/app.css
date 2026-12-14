@@ -379,7 +379,8 @@ input[type="number"] {
 .staff-glyph { font-family: 'LCE Notation'; font-size: 32px; fill: var(--text); }
 .staff-clef { fill: var(--muted2); }
 .staff-rank { font-family: var(--mono); font-size: var(--fs-xs); fill: var(--amber); }
-.staff-symbol { font-family: var(--sans); font-size: var(--fs-sm); fill: var(--white); }
+/* 14.4 drawing units × the staff's 1.25 scale = 18 px (staff-view.js). */
+.staff-symbol { font-family: var(--sans); font-size: 14.4px; font-weight: 600; fill: var(--white); }
 .staff-ring { fill: none; stroke: var(--teal); stroke-width: 1.5; }
 
 /* Learn: How to use it */

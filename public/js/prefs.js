@@ -33,10 +33,15 @@ export function loopVoicingPref(ids) {
 /** "Stop after" choices in bars; 0 means until Stop is pressed. */
 export const STOP_AFTER_CHOICES = Object.freeze([2, 4, 6, 8, 0]);
 
-/** The saved "Stop after" limit in bars (default 2, David 2026-12-04: short is gentler), whatever is in storage. */
+/**
+ * The saved "Stop after" limit in bars (default 2, David 2026-12-04: short is
+ * gentler), whatever is in storage. "Until I press Stop" (0) holds for the
+ * visit it was chosen in only: a later visit starts at 2 bars again, so
+ * nothing loops endlessly by default (David, 2026-12-14).
+ */
 export function stopAfterPref() {
   const v = readPref('lce.stopAfterBars', 2);
-  return STOP_AFTER_CHOICES.includes(v) ? v : 2;
+  return STOP_AFTER_CHOICES.includes(v) && v !== 0 ? v : 2;
 }
 
 /** How a "Stop after" limit reads in a sentence: "8 bars". */
