@@ -125,6 +125,16 @@ text alternatives as the Voicings staves.
   lab" sentence is reworded to point at these chapters; the lab stays an
   idea, not a promise.
 
+## Voice leading: two traditions (David, 2026-12-14)
+
+"Teach both side by side." Research found that classical part writing
+avoids parallel fifths and octaves; impressionist planing uses parallels
+on purpose; jazz voice leading centres on guide tones (3rds and 7ths)
+moving by step and doesn't rule parallels out; Russell's concept sets no
+part-writing rules that we found. Chapter 6 shows jazz and classical
+rules side by side, with planing as its own deliberate effect, and the
+app's "Smooth" and "Same shape" say which of these they follow.
+
 ## Who it's for (my call)
 
 Players who can read chord symbols like Dm7 or G7 but have never met
