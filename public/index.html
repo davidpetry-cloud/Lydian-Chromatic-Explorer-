@@ -31,6 +31,14 @@
     <section class="view" id="view-practice" aria-labelledby="h-practice">
       <h1 id="h-practice" tabindex="-1">Practice</h1>
       <p class="lede">Pick a chord. Meet its Lydian tonic. Then wander from the scales that sit snugly inside it to the ones that lean way out.</p>
+      <div class="start-here-box">
+        <p class="start-here-title" id="start-here-title">Start here</p>
+        <ol class="start-here" id="start-here" aria-labelledby="start-here-title">
+          <li>Pick or type a chord.</li>
+          <li>Under Sound settings, set <strong>Drone on</strong> to Lydian tonic, then press <strong>Drone</strong> to hear its home.</li>
+          <li>Press a scale’s <strong><span aria-hidden="true">▶︎</span> Play</strong> button, top row first.</li>
+        </ol>
+      </div>
       <div class="practice-grid" id="practice-root">
         <section class="card chord-card" aria-labelledby="h-chord">
           <h2 id="h-chord">Your chord</h2>
@@ -61,7 +69,8 @@
         </section>
 
         <section class="card result-card" aria-labelledby="h-result">
-          <h2 id="h-result">Lydian tonic</h2>
+          <div class="title-help"><h2 id="h-result">Lydian tonic</h2><button class="btn whats-this" type="button" aria-expanded="false" aria-controls="wt-lydian-tonic" data-term="lydian-tonic">What’s this?<span class="visually-hidden"> Lydian tonic</span></button></div>
+          <p class="whats-this-text" id="wt-lydian-tonic" hidden></p>
           <p class="tonic-line"><span class="tonic" id="tonic" aria-hidden="true"></span><span class="visually-hidden" id="tonic-spoken"></span><span class="tonic-chord" id="chord-name"></span></p>
           <p class="parent-line">Parent scale: <strong id="parent-name"></strong><br><span class="mono" id="parent-notes"></span></p>
           <p class="hint bass-note" id="bass-note"></p>
@@ -172,7 +181,8 @@
           <button type="button" class="halves-tab" id="tab-voicings">Voicings</button>
         </div>
         <section class="ladder-section" id="panel-scales" aria-labelledby="h-ladder">
-          <h2 id="h-ladder">Scales over this chord <span class="ladder-dir">ingoing → outgoing</span></h2>
+          <div class="title-help"><h2 id="h-ladder">Scales over this chord <span class="ladder-dir">ingoing → outgoing</span></h2><button class="btn whats-this" type="button" aria-expanded="false" aria-controls="wt-ingoing-outgoing" data-term="ingoing-outgoing">What’s this?<span class="visually-hidden"> ingoing and outgoing</span></button></div>
+          <p class="whats-this-text" id="wt-ingoing-outgoing" hidden></p>
           <p class="hint">All seven principal scales on the Lydian tonic, from the snuggest fit to the furthest reach. Each row starts with the mode from your chord’s root; its <span aria-hidden="true">▶︎ </span>Play button plays it.</p>
           <ol class="ladder" id="ladder"></ol>
         </section>
@@ -185,6 +195,8 @@
             </div>
           </div>
           <p class="hint">The same chord, its notes arranged different ways. Press Play to hear one (it repeats each bar), and press it again to stop. Ranks show how far each note sits from your centre in the order of tonal gravity (1 home, 12 furthest).</p>
+          <div class="help-row"><button class="btn whats-this" type="button" aria-expanded="false" aria-controls="wt-rank" data-term="rank">What’s this?<span class="visually-hidden"> ranks</span></button></div>
+          <p class="whats-this-text" id="wt-rank" hidden></p>
           <p class="hint voicings-heard" id="voicings-heard"></p>
           <ol class="voicings" id="voicings"></ol>
           <p class="hint" id="voicings-now"></p>
@@ -268,7 +280,10 @@
 
     <section class="view" id="view-learn" aria-labelledby="h-learn" hidden>
       <h1 id="h-learn" tabindex="-1">Learn: tonal gravity</h1>
-      <p class="lede">Why some notes feel like home and others lean away, told in six short stops. Press play on each example and listen before you read too hard.</p>
+      <p class="lede">Why some notes feel like home and others lean away, told chapter by chapter. Press play on each example and listen before you read too hard.</p>
+      <div class="view-actions">
+        <button class="btn" id="learn-notation" type="button" aria-pressed="false">Show notation</button>
+      </div>
       <div class="learn" id="learn-root"></div>
     </section>
 

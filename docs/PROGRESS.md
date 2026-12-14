@@ -1,6 +1,6 @@
 # Progress bookmark
 
-Last updated: 2026-12-14 (Practice layout built in draft PR #35; waiting for David's yes).
+Last updated: 2026-12-14 (Learn course part A built in draft PR #36; waiting for David's yes).
 stands, so any future session (or person) can pick up from here.
 
 ## Live
@@ -138,16 +138,44 @@ stands, so any future session (or person) can pick up from here.
      be typed yet (normalise ♭/♯ in `asShown`), and the sources doc wrongly
      says C–(Δ7) can; the 32 px glyph size is a literal; the 320 px test
      uses only the easy chord pair.
-   - **Practice layout: built** in draft PR #35 (branch
-     `claude/practice-layout-1797216547`), from
-     `docs/superpowers/specs/2026-12-14-practice-layout-design.md`. A chord
-     strip, a transport row (Sound settings folded away), the keyboard, then
-     two halves: Scales (each row led by its mode name, with its own ▶) and
-     Voicings. Phones get Scales | Voicings tabs. Accessibility and
-     security reviews done.
-   - **Repository:** `main` is protected by a "Protect main" ruleset
-     (David, 2026-12-14), matching the website's.
-   - **Resume here:** David reviews the PR #35 preview; merge on his yes.
+   - **Practice layout: merged** (#35, live 2026-12-14): chord strip,
+     one Play row with Sound settings, keyboard, then Scales | Voicings
+     (tabs on phones), each scale row led by its mode name with its own ▶.
+   - **Learn course: designed and planned, not built yet.** David
+     (2026-12-14): done means the app fully explains the concept, its
+     theory, its purpose, practical exercises, inventive tension and
+     release, and proper voice leading, shown on a grand staff. Voice
+     leading is taught jazz and classical side by side, with planing as
+     its own effect.
+     - Design: `docs/superpowers/specs/2026-12-14-how-to-use-design.md`.
+     - Plan: `docs/superpowers/plans/2026-12-14-how-to-use.md` (11 tasks,
+       three pull requests: A = Tasks 1–5, B = 6–8, C = 9–11; each merges
+       only on David's yes). Branch `claude/how-to-use-1797237289`.
+     - David chose **native** for part A.
+   - **Part A: built** (Tasks 1–5) on the same branch, in draft PR #36:
+     chapters and a contents list; "What it is" and "Why use it"; every
+     Learn example on the grand staff (Learn has its own Show notation
+     switch, shared with Practice); eight "How to use it" cards; "Start
+     here" and "What's this?" in Practice. Accessibility and security
+     checks done. **Waiting for David's yes** to merge.
+   - **Deferred from the part A review (small):** a sources-doc table row
+     left stranded after the new subsections; cut claims listed inline
+     rather than under "Sources differ, or not enough found"; contents
+     links opened in a new tab land on Practice; the minor-seven card
+     repeats the vertical stop's example; every staff box is a tab stop
+     even when it doesn't scroll.
+   - **Resume here (after part A merges):** part B, Tasks 6–8
+     (exercises; tension and release), on a new branch from `main`.
+   - **Research:** David searches Google Scholar himself and uploads
+     papers as PDFs (see CLAUDE.md). Two claims wait on better sources:
+     the 1953 date (Wikipedia only) and Russell's influence on modal jazz
+     (left out).
+   - **Optional:** the Sheet Music Analysis plugin could double-check the
+     part C voice-leading examples; scores sent to it leave Claude.
+   - **Repository settings (done 2026-12-14):** both repositories'
+     "Protect main" rulesets require the `test` check, and private
+     vulnerability reporting and Dependabot security updates are on in
+     both.
 
 1. **GitHub About section:** done. One topic is misspelled,
    `george-russel` (missing an "l"). David can fix it in the repo's About

@@ -1,6 +1,7 @@
 // The Practice view: the chord's Lydian tonic and parent scale, the ladder
 // of seven principal scales (ingoing → outgoing), the keyboard, and the
 // practice controls. Every sound is mirrored on screen and in text.
+import { GLOSSARY } from '../data/glossary.js';
 import { noteName, spokenName, pc, ascendingMidis, degreeLabel } from '../theory/notes.js';
 import { scaleById, scaleNotes } from '../theory/scales.js';
 import { modeFrom } from '../theory/modes.js';
@@ -14,7 +15,7 @@ import { spellMidi } from '../theory/spelling.js';
 import { rankFrom } from '../theory/reading.js';
 import { createFlashGate } from './flash-gate.js';
 import { writePref, volumePref, dronePref, describeLimit, loopVoicingPref, holdDronePref } from '../prefs.js';
-import { notationOn, setNotation } from './notation-state.js';
+import { notationOn, setNotation, onNotationChange } from './notation-state.js';
 import { VOICINGS, voiceAs } from '../theory/voicings.js';
 import { resolveDrone } from '../audio/drone.js';
 import { INSTRUMENTS, DRONE_SOUNDS, BASS_FALLBACK_WORDS, droneMidis as droneMidisFor } from '../audio/instruments.js';
@@ -462,12 +463,25 @@ export function mountPractice({ app, announce, initialText }) {
       : null),
   });
 
+  // "What's this?": each button opens the glossary's plain meaning in place.
+  // Static markup, so it stays open while the chord changes.
+  for (const button of document.querySelectorAll('#view-practice button.whats-this')) {
+    const entry = GLOSSARY.find((g) => g.id === button.dataset.term);
+    const panel = $(button.getAttribute('aria-controls'));
+    panel.append(document.createTextNode(`${entry.body} `), Object.assign(document.createElement('a'), { href: '#reference', textContent: 'More in Reference' }));
+    button.addEventListener('click', () => {
+      const open = button.getAttribute('aria-expanded') !== 'true';
+      button.setAttribute('aria-expanded', String(open));
+      panel.hidden = !open;
+    });
+  }
+
   // "Show notation" (off until turned on, remembered): staves in Voicings,
   // Into a next chord and the scale cards. It redraws; sound carries on.
   const showNotation = () => $('show-notation').setAttribute('aria-pressed', String(notationOn()));
   showNotation();
-  $('show-notation').addEventListener('click', () => {
-    setNotation(!notationOn());
+  $('show-notation').addEventListener('click', () => setNotation(!notationOn()));
+  onNotationChange(() => {
     showNotation();
     renderLadder(chordNotes(state.chord));
     voicings.refresh();

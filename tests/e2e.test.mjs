@@ -1057,7 +1057,8 @@ test('staves draw at their own size, with ranks at least 12 px, and never stretc
   await page.setViewportSize({ width: 1280, height: 900 });
   await enterChord(page, 'Dm7');
   await notationOn(page);
-  const sizes = await page.evaluate(() => [...document.querySelectorAll('svg.staff, svg.staff-line-view')].map((svg) => {
+  // Practice's staves (Learn's sit in a hidden view and have no size here).
+  const sizes = await page.evaluate(() => [...document.querySelectorAll('#view-practice svg.staff, #view-practice svg.staff-line-view')].map((svg) => {
     const vb = svg.viewBox.baseVal;
     const rank = svg.querySelector('.staff-rank');
     return { scale: svg.getBoundingClientRect().width / vb.width, rankPx: rank.getBoundingClientRect().height };
@@ -1809,9 +1810,10 @@ test('changing the chord type keeps the slash bass', async () => {
   await page.close();
 });
 
-test('Learn: six sections, each example plays and shows where it is', async () => {
+test('Learn: chapters of sections, each example plays and shows where it is', async () => {
   const { page, problems } = await open('/#learn');
-  assert.equal(await page.locator('#view-learn h2').count(), 6);
+  assert.equal(await page.locator('#view-learn .learn-section').count(), 8);
+  assert.equal(await page.locator('#view-learn .learn-section > h3').count(), 8);
   const section = page.locator('#learn-horizontal');
   await section.locator('.learn-play').click();
   await page.waitForFunction(() => /D–7/.test(document.querySelector('#learn-horizontal .learn-now').textContent));
@@ -1868,7 +1870,26 @@ test('Practice says when the bass is outside the parent scale', async () => {
 test('Learn: the tradition label follows the heading', async () => {
   const { page } = await open('/#learn');
   const order = await page.evaluate(() => [...document.querySelector('#learn-home-away').children].slice(0, 2).map((e) => e.tagName));
-  assert.deepEqual(order, ['H2', 'P']);
+  assert.deepEqual(order, ['H3', 'P']);
+  await page.close();
+});
+
+test('Learn: a contents list links to each chapter that has content, in order', async () => {
+  const { page } = await open('/#learn');
+  const links = page.locator('nav.learn-contents a');
+  assert.deepEqual(await links.allTextContents(), ['What it is', 'The theory', 'Why use it', 'Voice leading']);
+  const chapters = await page.$$eval('#view-learn .learn-chapter', (els) => els.map((e) => e.id));
+  assert.deepEqual(chapters, ['learn-concept', 'learn-theory', 'learn-purpose', 'learn-voice-leading']);
+  assert.deepEqual(await page.$$eval('#view-learn .learn-chapter > h2', (els) => els.map((e) => e.textContent)),
+    ['What it is', 'The theory', 'Why use it', 'Voice leading']);
+  for (const [i, id] of chapters.entries()) {
+    await links.nth(i).focus();
+    await page.keyboard.press('Enter');
+    await page.waitForFunction((cid) => document.activeElement?.closest('.learn-chapter')?.id === cid
+      && document.activeElement.tagName === 'H2', id);
+    assert.equal(await page.evaluate(() => location.hash), '#learn', 'the view stays on Learn');
+    assert.equal(await page.isVisible('#view-learn'), true);
+  }
   await page.close();
 });
 
@@ -2061,4 +2082,195 @@ test('another site cannot frame the app', async () => {
     await page.close();
     await new Promise((r) => evil.close(r));
   }
+});
+
+// ---------- Learn: progressions on the grand staff ----------
+
+test('Learn: with notation on, an example shows its chords in order on one grand staff', async () => {
+  const { page, problems } = await open('/#learn');
+  const box = page.locator('#learn-ingoing-outgoing .learn-staff');
+  assert.equal(await box.isVisible(), false, 'notation starts off');
+  await page.click('#learn-notation');
+  assert.equal(await page.getAttribute('#learn-notation', 'aria-pressed'), 'true');
+  assert.equal(await box.locator('svg.staff').count(), 1);
+  const chords = (await page.locator('#learn-ingoing-outgoing .learn-chords li').allTextContents()).map((t) => t.split(' · ')[0]);
+  assert.deepEqual(await box.locator('.staff-symbol').allTextContents(), chords);
+  const label = await box.locator('svg.staff').getAttribute('aria-label');
+  let at = -1;
+  for (const name of ['C major 7', 'C major 7, sharp 5', 'C 7, sharp 11', 'C major 7']) {
+    const next = label.indexOf(name, at + 1);
+    assert.ok(next > at, `${name} after position ${at} in: ${label}`);
+    at = next;
+  }
+  // One switch: Practice's Show notation follows the same setting.
+  assert.equal(await page.getAttribute('#show-notation', 'aria-pressed'), 'true');
+  await page.click('#learn-notation');
+  assert.equal(await box.isVisible(), false);
+  assert.deepEqual(problems, []);
+  await page.close();
+});
+
+test('Learn: voice-leading examples always show the grand staff', async () => {
+  const { page } = await open('/#learn');
+  assert.equal(await page.getAttribute('#learn-notation', 'aria-pressed'), 'false');
+  assert.equal(await page.isVisible('#learn-voice-leading-bass .learn-staff svg.staff'), true);
+  await page.close();
+});
+
+test('Learn: at 320 px the staves scroll inside their own box, never the page', async () => {
+  const page = await browser.newPage({ viewport: { width: 320, height: 800 } });
+  await page.goto(server.url + '/#learn');
+  await page.waitForSelector('#learn-notation');
+  await page.click('#learn-notation');
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= 320), 'no sideways page scroll');
+  const box = page.locator('#learn-voice-leading-bass .learn-staff');
+  assert.ok(await box.evaluate((b) => b.scrollWidth > b.clientWidth), 'the long example scrolls inside its box');
+  assert.equal(await box.getAttribute('tabindex'), '0');
+  assert.match(await box.getAttribute('aria-label'), /notation/i);
+  await page.close();
+});
+
+test('Learn: pressing one example, then another, leaves only the second marked as playing', async () => {
+  const { page } = await open('/#learn');
+  await page.locator('#learn-home-away .learn-play').click();
+  await page.waitForFunction(() => document.querySelector('#learn-home-away .learn-play')?.getAttribute('aria-pressed') === 'true');
+  await page.locator('#learn-vertical .learn-play').click();
+  await page.waitForFunction(() => document.querySelector('#learn-vertical .learn-play')?.getAttribute('aria-pressed') === 'true');
+  assert.equal(await page.locator('.learn-play[aria-pressed="true"]').count(), 1);
+  await page.locator('#learn-vertical .learn-stop').click();
+  await page.waitForFunction(() => document.querySelectorAll('.learn-play[aria-pressed="true"]').length === 0);
+  await page.close();
+});
+
+// ---------- Learn: How to use it ----------
+
+test('Learn: How to use it shows eight cards, each with steps, an example and a Try button', async () => {
+  const { page, problems } = await open('/#learn');
+  const cards = page.locator('#learn-purpose article.howto-card');
+  assert.equal(await cards.count(), 8);
+  assert.equal(await page.locator('#learn-purpose h3', { hasText: 'How to use it' }).count(), 1);
+  const first = page.locator('#howto-vamp');
+  assert.ok((await first.locator('.howto-when').textContent()).length > 10);
+  assert.ok(await first.locator('ol.howto-how li').count() >= 2);
+  assert.ok(await first.locator('.howto-idea').count() >= 1);
+  assert.equal((await first.locator('.howto-try').textContent()).trim(), 'Try Dm7 in Practice');
+  assert.equal(await page.locator('#howto-minor-seven .howto-differ').count(), 1);
+  assert.deepEqual(problems, []);
+  await page.close();
+});
+
+test('Learn: a card’s Try button loads its chord into Practice and goes there', async () => {
+  const { page } = await open('/#learn');
+  await page.click('#howto-minor-seven .howto-try');
+  // The address changes first; the view switches on the hashchange event after it.
+  await page.waitForFunction(() => location.hash === '#practice' && !document.getElementById('view-practice').hidden
+    && document.activeElement?.id === 'h-practice');
+  assert.equal(await page.inputValue('#chord-text'), 'Cm7');
+  await page.waitForFunction(() => /E♭/.test(document.getElementById('tonic').textContent));
+  await page.close();
+});
+
+test('Learn: How to use it fits a 390 px screen without sideways scrolling', async () => {
+  const page = await browser.newPage({ viewport: { width: 390, height: 800 } });
+  await page.goto(server.url + '/#learn');
+  await page.waitForSelector('#howto-ear');
+  await page.click('#learn-notation');
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= 390));
+  await page.close();
+});
+
+test('Learn: Try while a voicing plays in Practice moves that one sound to the new chord, never a second', async () => {
+  const { page } = await open();
+  await row(page, 'Drop 2').locator('button').click();
+  await playing(page);
+  await page.click('#tab-learn');
+  await page.click('#howto-minor-seven .howto-try');
+  await page.waitForFunction(() => /Drop 2 of C–7/.test(document.getElementById('now-playing').textContent));
+  const owners = await page.evaluate(async () => {
+    const { app } = await import('/js/main.js');
+    return { owner: app.transport.current()?.owner, voicingId: app.transport.current()?.voicingId };
+  });
+  assert.equal(owners.voicingId, 'drop2');
+  await page.click('#stop');
+  await page.close();
+});
+
+// ---------- Practice: Start here and plain meanings ----------
+
+test('Practice: Start here lists three steps in order, under the intro', async () => {
+  const { page } = await open();
+  const steps = (await page.locator('#start-here li').allTextContents()).map((t) => t.replace(/\s+/g, ' ').trim());
+  assert.equal(steps.length, 3);
+  assert.match(steps[0], /^Pick or type a chord\.$/);
+  assert.match(steps[1], /^Under Sound settings, set Drone on to Lydian tonic, then press Drone to hear its home\.$/);
+  assert.match(steps[2], /^Press a scale’s ▶︎? ?Play button, top row first\.$/);
+  assert.equal(await page.evaluate(() => document.querySelector('#view-practice .lede').nextElementSibling.contains(document.getElementById('start-here'))), true);
+  await page.close();
+});
+
+test('Practice: each What’s this? opens and closes its plain meaning with Enter and Space', async () => {
+  const { page, problems } = await open();
+  const buttons = page.locator('#view-practice button.whats-this');
+  assert.equal(await buttons.count(), 3);
+  for (let i = 0; i < 3; i += 1) {
+    const b = buttons.nth(i);
+    const panel = page.locator(`#${await b.getAttribute('aria-controls')}`);
+    assert.equal(await b.getAttribute('aria-expanded'), 'false');
+    assert.equal(await panel.isVisible(), false);
+    assert.match(await b.evaluate((el) => el.textContent.replace(/\s+/g, ' ')), /What’s this\? \S/);
+    const box = await b.boundingBox();
+    assert.ok(box.height >= 44 && box.width >= 44, `44 px target (${box.width}×${box.height})`);
+    await b.focus();
+    await page.keyboard.press('Enter');
+    assert.equal(await b.getAttribute('aria-expanded'), 'true');
+    assert.equal(await panel.isVisible(), true);
+    assert.ok((await panel.textContent()).length > 40);
+    assert.equal(await panel.locator('a', { hasText: 'More in Reference' }).count(), 1);
+    await page.keyboard.press('Space');
+    assert.equal(await b.getAttribute('aria-expanded'), 'false');
+    assert.equal(await panel.isVisible(), false);
+  }
+  assert.deepEqual(problems, []);
+  await page.close();
+});
+
+test('Practice: an open What’s this? stays open when the chord changes', async () => {
+  const { page } = await open();
+  const b = page.locator('#view-practice button.whats-this').first();
+  await b.click();
+  await enterChord(page, 'G7');
+  assert.equal(await b.getAttribute('aria-expanded'), 'true');
+  assert.equal(await page.locator(`#${await b.getAttribute('aria-controls')}`).isVisible(), true);
+  await page.close();
+});
+
+test('Practice: Start here and the meanings fit a 390 px screen', async () => {
+  const page = await browser.newPage({ viewport: { width: 390, height: 800 } });
+  await page.goto(server.url + '/');
+  await page.waitForFunction(() => document.getElementById('tonic')?.textContent.length > 0);
+  for (const b of await page.locator('#view-practice button.whats-this').all()) if (await b.isVisible()) await b.click();
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= 390));
+  await page.close();
+});
+
+test('Practice: following Start here step 2 drones the Lydian tonic, not the bass', async () => {
+  const { page } = await open();
+  assert.match(await page.locator('#start-here li').nth(1).textContent(), /Drone on.*Lydian tonic/);
+  await enterChord(page, 'Dm7');
+  await page.selectOption('#drone-on', 'tonic');
+  await page.click('#drone');
+  await page.waitForFunction(async () => /^Drone on F,/.test((await import('/js/main.js')).app.transport.current()?.label ?? ''));
+  await page.click('#stop');
+  await page.close();
+});
+
+test('Learn: pressing a playing example’s Play again stops it, like Practice’s toggles', async () => {
+  const { page } = await open('/#learn');
+  const play = page.locator('#learn-home-away .learn-play');
+  await play.click();
+  await page.waitForFunction(() => document.querySelector('#learn-home-away .learn-play')?.getAttribute('aria-pressed') === 'true');
+  await play.click();
+  await page.waitForFunction(() => document.querySelector('#learn-home-away .learn-play')?.getAttribute('aria-pressed') === 'false');
+  assert.equal(await page.evaluate(async () => (await import('/js/main.js')).app.transport.current()), null);
+  await page.close();
 });

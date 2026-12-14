@@ -25,6 +25,10 @@ step) served from `public/` on Cloudflare Workers
   the page itself where the network allows. Use Wikipedia only when
   nothing better is found, and say so in `docs/theory-sources.md`
   (David, 2026-11-24).
+- Google Scholar: don't try to reach it. David searches it himself and
+  uploads papers as PDFs; read those and cite them by page. Keep the
+  PDFs out of the repository (they're usually copyrighted). This holds
+  until David says otherwise (David, 2026-12-14).
 - Scales and the gravity order are computed from intervals in
   `public/js/theory/`; never hand-write note lists.
 - Any change to theory data needs a source per row in

@@ -1,13 +1,37 @@
-// The Learn tab: six short sections on tonal gravity for players. All wording
-// is original (David Petry, all rights reserved; see LICENSE). Each section
-// names its tradition, Russell's Lydian Chromatic Concept, classical voice
-// leading, or both, and cites the sources in sources.js. "Ideas" are practice
-// suggestions, not rules from either tradition.
+// The Learn tab: a short course on tonal gravity for players, in chapters.
+// All wording is original (David Petry, all rights reserved; see LICENSE).
+// Each section names its tradition, Russell's Lydian Chromatic Concept,
+// classical voice leading, or both, and cites the sources in sources.js.
+// "Ideas" are practice suggestions, not rules from either tradition.
 const section = (s) => Object.freeze({ ideas: [], try: null, ...s });
+
+// Chapters render in this order; a chapter with no sections yet is skipped.
+export const CHAPTERS = Object.freeze([
+  { id: 'concept', title: 'What it is' },
+  { id: 'theory', title: 'The theory' },
+  { id: 'purpose', title: 'Why use it' },
+  { id: 'exercises', title: 'Exercises' },
+  { id: 'tension', title: 'Tension and release' },
+  { id: 'voice-leading', title: 'Voice leading' },
+].map((c) => Object.freeze(c)));
 
 export const LEARN = Object.freeze([
   section({
+    id: 'what-it-is',
+    chapter: 'concept',
+    title: 'A theory of home',
+    tradition: 'russell',
+    paragraphs: [
+      'George Russell’s Lydian Chromatic Concept of Tonal Organization is a theory of tonal gravity: the pull every note feels toward a home tone. It first came out in 1953, and Russell kept reworking it for decades; the fourth edition appeared in 2001.',
+      'Most theory books build home from the major scale. Russell builds it from Lydian. Stack perfect fifths up from C (C, G, D, A, E, B, F♯) and those seven tones are the C Lydian scale. To Russell that stack is the most settled sound there is, so a C major chord lives most naturally in C Lydian, where many teachers would reach for C major.',
+      'His habit of pairing every chord with a scale grew into what jazz teachers now call chord–scale theory, the backbone of many jazz method books. This app follows Russell’s own version, and says so wherever the two part ways.',
+    ],
+    try: 'gravity',
+    sources: ['wikipedia-lcc', 'french-2018', 'mcclimon', 'wikipedia-chord-scale', 'italianpiano', 'russell-2001'],
+  }),
+  section({
     id: 'home-away',
+    chapter: 'theory',
     title: 'Home and away',
     tradition: 'russell',
     paragraphs: [
@@ -25,11 +49,12 @@ export const LEARN = Object.freeze([
   }),
   section({
     id: 'ingoing-outgoing',
+    chapter: 'theory',
     title: 'Ingoing and outgoing tonal gravity',
     tradition: 'russell',
     paragraphs: [
       'Ingoing means a sound that hugs its centre; outgoing means one that stretches away from it. In Russell’s system the seven principal scales on one Lydian tonic run from the most ingoing (Lydian) to the most outgoing (Auxiliary Diminished Blues), each one reaching a little further down the order of tonal gravity.',
-      'That turns tension into a dial rather than a list of right and wrong notes. Over the same chord you can choose how far from home to travel, and when to come back. The scale ladder in Practice is that dial, laid out left to right.',
+      'That turns tension into a dial rather than a list of right and wrong notes. Over the same chord you can choose how far from home to travel, and when to come back. The scale list in Practice is that dial: the top row is the most ingoing, and each row down reaches further out.',
     ],
     ideas: [
       'Start ingoing, travel outgoing for the climax of a solo, then come home for the last phrase.',
@@ -48,11 +73,12 @@ export const LEARN = Object.freeze([
   }),
   section({
     id: 'vertical',
+    chapter: 'theory',
     title: 'Vertical: one chord, one centre',
     tradition: 'russell',
     paragraphs: [
       'Vertical means hearing the chord of the moment. Russell asks which Lydian scale the chord sits in most naturally; that scale’s tonic is where the chord leans. For a minor 7 chord, the answer is a minor third up: C minor 7 leans toward E♭.',
-      'Those are the same seven notes most players call C Dorian. Russell names them from E♭, the centre of gravity; the scale cards in Practice show both names side by side.',
+      'Those are the same seven notes most players call C Dorian. Russell names them from E♭, the centre of gravity. In Practice each scale row leads with the name most players use, C Dorian, with Russell’s Lydian name for it written underneath.',
     ],
     example: {
       label: 'C minor 7 and its Lydian home',
@@ -65,11 +91,12 @@ export const LEARN = Object.freeze([
   }),
   section({
     id: 'horizontal',
+    chapter: 'theory',
     title: 'Horizontal: a passage leaning toward one centre',
     tradition: 'russell',
     paragraphs: [
       'Horizontal means hearing a whole passage, not chord by chord, even though each chord has its own Lydian tonic. D minor 7 and G7 both live in F Lydian; in this phrase they lead on to C, where it lands.',
-      'Playing horizontally means choosing one sound that floats over several chords instead of changing scale on every chord. The Form & Gravity lab, coming next, is built for exactly this kind of listening.',
+      'Playing horizontally means choosing one sound that floats over several chords instead of changing scale on every chord. The next chapter, Why use it, shows when that way of hearing pays off.',
     ],
     example: {
       label: 'ii–V–I as one gravity',
@@ -81,7 +108,42 @@ export const LEARN = Object.freeze([
     sources: ['italianpiano', 'cafesaxophone'],
   }),
   section({
+    id: 'why-use-it',
+    chapter: 'purpose',
+    title: 'What it gives you as a player',
+    tradition: 'russell',
+    paragraphs: [
+      'A dial, not a rulebook. Over any chord, Russell’s scales run from ingoing, hugging home, to outgoing, reaching away from it. You choose how much tension you want, instead of sorting notes into right and wrong.',
+      'One home across several chords. Many jazz method books pair each chord with its own scale, so the scale changes every time the chord does. Some players do the opposite and keep one scale over a whole passage, and listeners often accept it. Russell’s concept gives one way to hear the second habit: several chords can sit in the same Lydian scale, so a passage can lean toward one centre while the chords move underneath.',
+    ],
+    ideas: [
+      'Pick one chord and play its scales from the top of the list to the bottom. Listen for the row where it stops sounding like home.',
+      'Over a ii–V–I, first change scale on every chord, then play one Lydian scale across the ii and the V before landing. Compare how each one moves.',
+    ],
+    try: 'practice',
+    sources: ['mcclimon', 'french-2018', 'hutchinson-chord-scale', 'wikipedia-chord-scale', 'italianpiano', 'cafesaxophone'],
+  }),
+  section({
+    id: 'two-views',
+    chapter: 'purpose',
+    title: 'Two views, side by side',
+    tradition: 'both',
+    paragraphs: [
+      'Classical voice leading listens to lines: which note moves where, and how strongly it wants to. Russell listens to centres: which tonic a chord or a passage leans toward, and how far in or out a sound sits.',
+      'They agree that music is a pattern of pulls and resolutions. They differ in where they put home: the classical view hears G7 resolving into C, while Russell also hears G7 leaning toward F Lydian before the music moves on. Neither cancels the other; hearing both gives you more ways to choose your notes.',
+    ],
+    example: {
+      label: 'G7 to C, heard two ways',
+      description: 'G7 held, then C major. Classically, B rises to C and F falls to E, and you can hear both lines move. In Russell’s terms, the first chord leans toward F Lydian and the second sits at home in C Lydian.',
+      bpm: 66,
+      chords: [{ symbol: 'G7', beats: 4 }, { symbol: 'C', beats: 8 }],
+    },
+    try: 'gravity',
+    sources: ['geneseo-dominant-seventh', 'italianpiano', 'french-2018'],
+  }),
+  section({
     id: 'voice-leading-bass',
+    chapter: 'voice-leading',
     title: 'Voice leading and the bass',
     tradition: 'classical',
     paragraphs: [
@@ -101,22 +163,5 @@ export const LEARN = Object.freeze([
     },
     try: 'practice',
     sources: ['geneseo-dominant-seventh', 'harmony-musicianship-lt7', 'wikipedia-harmonic-rhythm', 'britannica-harmonic-rhythm', 'wikipedia-pedal-point', 'puget-sound-pedal', 'omt-inversion', 'wikipedia-first-inversion'],
-  }),
-  section({
-    id: 'two-views',
-    title: 'Two views, side by side',
-    tradition: 'both',
-    paragraphs: [
-      'Classical voice leading listens to lines: which note moves where, and how strongly it wants to. Russell listens to centres: which tonic a chord or a passage leans toward, and how far in or out a sound sits.',
-      'They agree that music is a pattern of pulls and resolutions. They differ in where they put home: the classical view hears G7 resolving into C, while Russell also hears G7 leaning toward F Lydian before the music moves on. Neither cancels the other; hearing both gives you more ways to choose your notes.',
-    ],
-    example: {
-      label: 'G7 to C, heard two ways',
-      description: 'G7 held, then C major. Classically, B rises to C and F falls to E, and you can hear both lines move. In Russell’s terms, the first chord leans toward F Lydian and the second sits at home in C Lydian.',
-      bpm: 66,
-      chords: [{ symbol: 'G7', beats: 4 }, { symbol: 'C', beats: 8 }],
-    },
-    try: 'gravity',
-    sources: ['geneseo-dominant-seventh', 'italianpiano', 'french-2018'],
   }),
 ]);

@@ -107,7 +107,9 @@ export function drawStaff({ chords }) {
   const rankOf = (c) => (n) => c.ranks[c.notes.indexOf(n)];
   const label = chords.length === 1
     ? staffLabel(blocks[0].placed, rankOf(chords[0]))
-    : blocks.map((b, i) => `${i ? 'To' : 'From'} ${b.c.spoken}: ${staffLabel(b.placed, rankOf(b.c))}`).join(' ');
+    : chords.length === 2
+      ? blocks.map((b, i) => `${i ? 'To' : 'From'} ${b.c.spoken}: ${staffLabel(b.placed, rankOf(b.c))}`).join(' ')
+      : blocks.map((b, i) => `Chord ${i + 1}, ${b.c.spoken}: ${staffLabel(b.placed, rankOf(b.c))}`).join(' ');
   const svg = svgFor(width, height, 'staff', label);
   const g = el('g', { 'aria-hidden': 'true' });
   let x = CLEF_W + 8;
