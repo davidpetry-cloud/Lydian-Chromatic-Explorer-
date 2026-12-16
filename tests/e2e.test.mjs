@@ -2160,7 +2160,7 @@ test('Learn: How to use it shows eight cards, each with steps, an example and a 
   assert.ok((await first.locator('.howto-when').textContent()).length > 10);
   assert.ok(await first.locator('ol.howto-how li').count() >= 2);
   assert.ok(await first.locator('.howto-idea').count() >= 1);
-  assert.equal((await first.locator('.howto-try').textContent()).trim(), 'Try Dm7 in Practice');
+  assert.equal((await first.locator('.howto-try').textContent()).trim(), 'Try D–7 in Practice');
   assert.equal(await page.locator('#howto-minor-seven .howto-differ').count(), 1);
   assert.deepEqual(problems, []);
   await page.close();
@@ -2751,6 +2751,46 @@ test('the menu stays on screen while scrolling, on desktop and phone', async () 
     await page.evaluate(() => scrollTo(0, 3000));
     const top = await page.locator('.app-header .tabs').evaluate((e) => e.getBoundingClientRect().top);
     assert.ok(top >= 0 && top < 200, `${width}: tabs at ${top}`);
+    assert.deepEqual(problems, []);
+    await page.close();
+  }
+});
+
+// ---------- Polish from the reviews (2026-12-16) ----------
+
+test('Learn: Try buttons name the chord the way the app shows it (D–7, not Dm7)', async () => {
+  const { page, problems } = await open('/#learn');
+  const labels = await page.locator('#view-learn .howto-try, #view-learn button').evaluateAll((bs) => bs.map((b) => b.textContent.trim()).filter((t) => /^Try .+ in Practice$/.test(t)));
+  assert.ok(labels.length >= 8, `found ${labels.length}`);
+  assert.deepEqual(labels.filter((t) => /maj7|m7|Dm|Cm/.test(t)), [], 'no typed-style names');
+  assert.ok(labels.includes('Try D–7 in Practice') && labels.includes('Try CΔ7 in Practice'), labels.join(' | '));
+  assert.deepEqual(problems, []);
+  await page.close();
+});
+
+test('Learn: a section’s Try it link loads that section’s chord into Practice', async () => {
+  const { page, problems } = await open('/#learn');
+  const link = page.locator('#learn-ingoing-outgoing .learn-foot a').filter({ hasText: /in Practice/ });
+  const text = await link.textContent();
+  assert.match(text, /^Try CΔ7 in Practice$/, text);
+  await link.click();
+  await page.waitForFunction(() => !document.getElementById('view-practice').hidden);
+  await page.waitForFunction(() => /CΔ7/.test(document.getElementById('chord-name').textContent));
+  assert.deepEqual(problems, []);
+  await page.close();
+});
+
+test('Learn: a staff box is a Tab stop only when it has something to scroll', async () => {
+  for (const width of [1280, 390]) {
+    const { page, problems } = await open('/#learn');
+    await page.setViewportSize({ width, height: 900 });
+    await page.waitForTimeout(150);
+    const boxes = await page.locator('#view-learn .learn-staff').evaluateAll((bs) => bs.filter((b) => !b.hidden && b.offsetParent).map((b) => ({
+      scrolls: b.scrollWidth > b.clientWidth + 1, tab: b.getAttribute('tabindex'),
+    })));
+    assert.ok(boxes.length > 5);
+    for (const b of boxes) assert.equal(b.tab, b.scrolls ? '0' : null, `${width}: scrolls=${b.scrolls} tabindex=${b.tab}`);
+    if (width === 390) assert.ok(boxes.some((b) => b.scrolls), 'some staves scroll on a phone');
     assert.deepEqual(problems, []);
     await page.close();
   }

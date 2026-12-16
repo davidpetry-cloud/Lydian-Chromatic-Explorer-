@@ -28,6 +28,14 @@ const make = (tag, { cls, text, attrs } = {}) => {
 // Smooth scrolling unless the person asked for less motion.
 const smoothScroll = () => (matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth');
 
+// A staff box is a Tab stop (so keyboard users can scroll it) only while its
+// notation is wider than the box; otherwise Tab skips it.
+function syncScrollStop(box) {
+  if (box.scrollWidth > box.clientWidth + 1) box.setAttribute('tabindex', '0');
+  else box.removeAttribute('tabindex');
+}
+const scrollStops = new ResizeObserver((entries) => { for (const e of entries) syncScrollStop(e.target); });
+
 export function mountLearn({ app, announce }) {
   const root = document.getElementById('learn-root');
   let active = null; // { id, items, now, label, play }
@@ -85,13 +93,14 @@ export function mountLearn({ app, announce }) {
       return staffChord(chord, centre, voiced[i].upper, spellerFor(chord, centre), { count, bass: withBass() });
     }) });
     const staffBox = make('div', { cls: 'learn-staff', attrs: {
-      tabindex: '0', role: 'group',
+      role: 'group',
       'aria-label': `Notation for ${example.label}.${example.fault ? ` ${example.fault}` : ''} Scrolls sideways when it is wider than the page.`,
     } });
     staffBox.append(drawn());
-    redraws.set(ex, () => staffBox.replaceChildren(drawn()));
+    redraws.set(ex, () => { staffBox.replaceChildren(drawn()); syncScrollStop(staffBox); });
     if (always) staffBox.dataset.always = 'true';
     staffBoxes.push(staffBox);
+    scrollStops.observe(staffBox);
     ex.append(list, staffBox);
     if (count === 'rank') {
       ex.append(make('p', { cls: 'hint staff-numbers', text: 'The numbers on this staff are gravity ranks, not chord tones: 1 is home, and the higher the number, the further from home.' }));
@@ -172,7 +181,11 @@ export function mountLearn({ app, announce }) {
 
     const foot = make('p', { cls: 'learn-foot hint' });
     if (s.try) {
-      foot.append(make('a', { text: `Try it in ${VIEW_NAMES[s.try]}`, attrs: { href: `#${s.try}` } }), document.createTextNode(' · '));
+      const first = s.try === 'practice' ? s.example?.chords?.[0]?.symbol : null;
+      const chord = first ? parseChord(first) : null;
+      const link = make('a', { text: chord ? `Try ${chordName(chord)} in Practice` : `Try it in ${VIEW_NAMES[s.try]}`, attrs: { href: `#${s.try}` } });
+      if (chord) link.addEventListener('click', () => app.practice.setChord(chord, 'learn'));
+      foot.append(link, document.createTextNode(' · '));
     }
     foot.append(document.createTextNode(`Sources: ${sourceRefs(s.sources)} (see Reference)`));
     card.append(foot);
@@ -205,7 +218,7 @@ export function mountLearn({ app, announce }) {
       card.append(differ);
     }
     if (c.example) card.append(exampleBlock({ key: `howto-${c.id}`, example: c.example, heading: 'h5' }));
-    const tryButton = make('button', { cls: 'btn howto-try', text: `Try ${c.tryChord} in Practice`, attrs: { type: 'button' } });
+    const tryButton = make('button', { cls: 'btn howto-try', text: `Try ${chordName(parseChord(c.tryChord))} in Practice`, attrs: { type: 'button' } });
     tryButton.addEventListener('click', () => {
       app.practice.setChord(parseChord(c.tryChord), 'learn');
       location.hash = '#practice';
@@ -232,7 +245,7 @@ export function mountLearn({ app, announce }) {
       listen.append(make('strong', { text: 'Listen for:' }), document.createTextNode(` ${x.listen}`));
       card.append(goal, steps, listen);
       if (x.example) card.append(exampleBlock({ key: `ex-${x.id}`, example: x.example, heading: 'h4' }));
-      const label = x.tryChord ? `Try ${x.tryChord} in Practice` : `Open ${VIEW_NAMES[x.tryView]}`;
+      const label = x.tryChord ? `Try ${chordName(parseChord(x.tryChord))} in Practice` : `Open ${VIEW_NAMES[x.tryView]}`;
       const tryButton = make('button', { cls: 'btn exercise-try', text: label, attrs: { type: 'button' } });
       tryButton.addEventListener('click', () => {
         if (x.tryChord) app.practice.setChord(parseChord(x.tryChord), 'learn');
