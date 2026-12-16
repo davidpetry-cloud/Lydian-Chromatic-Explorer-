@@ -1,6 +1,6 @@
 # Progress bookmark
 
-Last updated: 2026-12-14 (#39 header, audit and notation size; #40 clay-on-ivory light theme and easy navigation: both merged and live).
+Last updated: 2026-12-16 (#42 Learn polish, #43 phone touch targets, #44 a diminished chord in between: all merged and live).
 stands, so any future session (or person) can pick up from here.
 
 ## Live
@@ -223,9 +223,27 @@ stands, so any future session (or person) can pick up from here.
      vulnerability reporting and Dependabot security updates are on in
      both.
 
-0b. **Open from David (14 December 2026), pick one next time:**
-   - **Accessibility level:** David chose to stay at WCAG 2.2 AA for
-     everyone, with AAA-level options for people who need them. The
+0a. **Merged 16 December 2026 (all live):**
+   - #42: Learn polish. Try buttons write chords as the app shows them
+     (D–7, not Dm7); a section's "Try it" link loads its first chord into
+     Practice; a staff box is a Tab stop only when it has something to
+     scroll.
+   - #43: phones. White keys 44 px and black keys 29 px; Gravity dots 44 px
+     even at 320 px wide (circle radius 146, rank numbers at 194); the
+     in-scale mark is now a dashed ring, so marks never overlap; Previous
+     tone and Next tone buttons under the circle step the ladder and play
+     each tone.
+   - #44: Learn → Tension and release → "A diminished chord in between":
+     CΔ7 → C♯°7 → D–7 → G7 → CΔ7. Both names (jazz "passing chord",
+     classical vii°7/ii), and why there are only three diminished seventh
+     chords (there are twelve diminished triads). Sources in
+     `docs/theory-sources.md`.
+
+0b. **Open from David (updated 16 December 2026), pick one next time:**
+   - **AA stays the standard** (David, 2026-12-16: "AA is fine", "use AA
+     design methods"). Every new screen follows WCAG 2.2 AA.
+   - **Display panel (not yet decided):** David earlier asked for
+     AAA-level options for people who need them. The
      proposal waiting for his answer: a Display panel (high contrast 7:1,
      larger text, roomy spacing, motion off, big keys of 44 px or more) that
      also follows the device's own contrast and motion settings, plus an
@@ -240,11 +258,14 @@ stands, so any future session (or person) can pick up from here.
      major release; an accessibility statement; performance targets (load
      2.5 s or less, respond 200 ms or less, no layout jumps). Waiting for
      David's yes.
-   - **Polish from the reviews:** a tap route in the Gravity drill for
-     phones; Try buttons say "Dm7" where the app shows "D–7"; section
-     "Try it" links don't load their chord; staff boxes are tab stops even
-     when they don't scroll; phone piano keys (40 px) and Gravity nodes
-     (34 px) are under the 44 px aim; a couple of awkward phrases.
+   - **Polish:** done in #42 and #43, except "a couple of awkward
+     phrases", never pinned down; find them in a read-through if wanted.
+   - **Second source for the jazz name "passing chord":** only Wikipedia
+     ("Diminished seventh chord") so far. A jazz book or PDF from David
+     would settle it.
+   - **GitHub collaboration link and CONTRIBUTING.md:** recommended (a
+     footer link to the repository plus a short guide); David hasn't
+     answered.
    - **Real Book check:** David asked for chord-symbol sizing to follow
      published Real Book charts. Engraving manuals (MuseScore, Dorico) are
      blocked from the session and the charts are copyrighted; a PDF of a
@@ -253,8 +274,7 @@ stands, so any future session (or person) can pick up from here.
 1. **GitHub About section:** done. One topic is misspelled,
    `george-russel` (missing an "l"). David can fix it in the repo's About
    settings (the gear next to "About").
-2. **Passing diminished chords** (David's note, "Open ideas" 0): source it,
-   then add it.
+2. **Passing diminished chords:** done in #44 (see 0a).
 3. **Later library layers:** instrument ranges and timbres, horn sections
    (big band section writing), and the tension map (inside/outside, tension
    and release, coupled with tonal gravity).
@@ -311,10 +331,9 @@ Working notes:
 
 ## Open ideas (not started)
 
-0. **Passing diminished chords (David, 2026-11-24):** fully diminished 7th
-   chords make good passing chords, e.g. Cmaj7 → C♯°7 → Dm7. Find two
-   sources (textbook first), then add it to the dim7 row, the Learn tab or
-   the next-chord section.
+0. **Passing diminished chords (David, 2026-11-24):** done in #44, in Learn
+   (Tension and release). A second written source for the jazz name is
+   still wanted.
 
 1. **Book check:** with Russell's 4th edition (or Baker), confirm or correct:
    - 7♯9's home (Auxiliary Diminished II in the app; Chart A also lists
