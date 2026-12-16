@@ -20,6 +20,27 @@ step) served from `public/` on Cloudflare Workers
 - Never copy text, charts or diagrams from Russell's book. Explain in
   original words and cite it.
 
+## UX rules
+
+Every visible change follows WCAG 2.2 AA and the easy-navigation rule above (David, 2026-12-16), plus:
+
+1. Non-text contrast at least 3:1 for control edges, focus rings,
+   icons and chart lines (WCAG 1.4.11).
+2. Reflow at 320 px wide and 400% zoom with no sideways page scroll,
+   and survive user text spacing (WCAG 1.4.10, 1.4.12). A part that
+   must scroll (a keyboard, a wide staff) scrolls inside its own box.
+3. Focus is never hidden behind a sticky bar (WCAG 2.4.11); nothing
+   needs dragging (WCAG 2.5.7); help sits in the same place on every
+   page (WCAG 3.2.6).
+4. Before a major release, a short test with real people, including
+   one who uses a screen reader or the keyboard only (NN/g, GOV.UK
+   Service Manual).
+5. An accessibility statement page: the standard met, known gaps, and
+   how to report a problem (GOV.UK, W3C WAI).
+6. Speed targets on a mid-range phone: main content within 2.5 s,
+   response to a press within 200 ms, no layout jumps (Core Web
+   Vitals: LCP, INP, CLS).
+
 ## Theory accuracy
 
 - Cite a source for every music-theory claim, and where sources disagree,
