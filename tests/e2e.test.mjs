@@ -1813,8 +1813,8 @@ test('changing the chord type keeps the slash bass', async () => {
 
 test('Learn: chapters of sections, each example plays and shows where it is', async () => {
   const { page, problems } = await open('/#learn');
-  assert.equal(await page.locator('#view-learn .learn-section').count(), 14);
-  assert.equal(await page.locator('#view-learn .learn-section > h3').count(), 14);
+  assert.equal(await page.locator('#view-learn .learn-section').count(), 15);
+  assert.equal(await page.locator('#view-learn .learn-section > h3').count(), 15);
   const section = page.locator('#learn-horizontal');
   await section.locator('.learn-play').click();
   await page.waitForFunction(() => /D–7/.test(document.querySelector('#learn-horizontal .learn-now').textContent));
@@ -2326,10 +2326,10 @@ test('Learn: Exercises fit a 390 px screen without sideways scrolling', async ()
 
 // ---------- Learn: Tension and release ----------
 
-test('Learn: Tension and release shows six sections; each example plays and draws its staff', async () => {
+test('Learn: Tension and release shows seven sections; each example plays and draws its staff', async () => {
   const { page, problems } = await open('/#learn');
   const secs = page.locator('#learn-tension section.learn-section');
-  assert.equal(await secs.count(), 6);
+  assert.equal(await secs.count(), 7);
   const pedal = page.locator('#learn-pedal-point');
   assert.ok(await pedal.locator('.learn-ideas li').count() >= 2);
   assert.ok(await pedal.locator('.learn-staff:not([hidden]) svg').count() === 1);
@@ -2827,6 +2827,19 @@ test('Gravity: Next tone and Previous tone step round the ladder, say where they
   await prev.click();
   await prev.click();
   assert.match(await page.textContent('#gravity-note'), /rank 12 of 12/);
+  assert.deepEqual(problems, []);
+  await page.close();
+});
+
+test('Learn: the in-between diminished chord section draws C♯°7 on its staff and loads it into Practice (David, 2026-12-16)', async () => {
+  const { page, problems } = await open('/#learn');
+  const sec = page.locator('#learn-passing-diminished');
+  await sec.scrollIntoViewIfNeeded();
+  const label = await sec.locator('.learn-staff svg').getAttribute('aria-label');
+  assert.match(label, /C sharp diminished 7: Bass staff: C sharp 2/);
+  assert.match(label, /D minor 7: Bass staff: D2/);
+  await sec.locator('.learn-foot a').click();
+  await page.waitForFunction(() => /CΔ7/.test(document.getElementById('chord-name')?.textContent || ''));
   assert.deepEqual(problems, []);
   await page.close();
 });
