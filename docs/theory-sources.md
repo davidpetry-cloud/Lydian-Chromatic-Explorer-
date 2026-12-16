@@ -162,7 +162,17 @@ The "Ideas" are practice suggestions, not claims. The claims:
 | One line over moving chords: D–7 and G7 share F Lydian; G7's 7th falls a step to C's 3rd | italianpiano, cafesaxophone (shared home); geneseo-dominant-seventh, harmony-musicianship-lt7 (the seventh falls by step) | Agree. The note names are computed and tested. |
 | Suspension: prepared, held into a chord where it clashes (usually on a strong beat), resolved down by step; named by intervals over the bass (4–3, 9–8 …) | hutchinson-suspension (§10.9), omt-embellishing ("preparation … suspension itself (accented) … resolution"; "proceeds down by step") | Agree. The text also says chord symbols write the clash as G7sus4 while classical analysis hears a non-chord tone over G7. |
 
-### Voice-leading rules (2026-12-14)
+#### A diminished chord in between (2026-12-16)
+
+David's idea (2026-11-24), approved 2026-12-16: CΔ7 → C♯°7 → D–7.
+
+| Claim | Sources | Notes |
+|---|---|---|
+| A fully diminished seventh chord leads into the minor chord a half step above it (C♯°7 → D–7, vii°7/ii) | Hutchinson MT21C §18.2 (minor triads are tonicized by fully diminished sevenths); Open Music Theory, "Applied chords" (the raised tone is the leading tone of the tonicized key) | Agree. |
+| Jazz calls it a passing chord (F–F♯°7–G7) | Wikipedia, "Diminished seventh chord"; David | Wikipedia used because no open jazz textbook reachable here names it; a second written source is still wanted. |
+| Only three different diminished seventh chords | Computed: four notes a minor third apart repeat every 3 half steps, so 12 ÷ 4 = 3. Hutchinson MT21C §23.3 (each sonority implies four keys); Wikipedia (inversions are symmetrical) | Agree. Note: there are twelve diminished *triads*; it is the seventh chords that come in only three. |
+
+## Voice-leading rules (2026-12-14)
 
 Jazz and classical side by side, with planing as its own effect (David,
 2026-12-14). The examples are hand-written voicings; tests check that each

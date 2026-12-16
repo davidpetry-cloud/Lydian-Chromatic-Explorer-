@@ -279,6 +279,30 @@ export const LEARN = Object.freeze([
     sources: ['hutchinson-suspension', 'omt-embellishing'],
   }),
   section({
+    id: 'passing-diminished',
+    chapter: 'tension',
+    title: 'A diminished chord in between',
+    tradition: 'both',
+    paragraphs: [
+      'Between two chords whose roots are a whole step apart, slip in a diminished seventh chord on the note between them. In CΔ7 → C♯°7 → D–7 the bass climbs C, C♯, D by half steps, and C♯°7 leans hard toward the chord that follows. Jazz players call it a passing chord: it passes from one chord to the next.',
+      'Classical theory hears the same C♯°7 as a borrowed leading-tone chord. C♯ is the leading tone of D minor, so it rises into D. Analysts write it vii°7/ii, “seven of two”: the leading-tone chord of D minor, borrowed for a moment. Same sound, two names.',
+      'A diminished seventh chord is four notes a minor third apart, so it repeats itself every three half steps: C♯°7, E°7, G°7 and B♭°7 are the same four notes. That means there are only three different diminished seventh chords, and each one can lead into four different keys.',
+    ],
+    ideas: [
+      'Do the same between D–7 and E–7, with D♯°7 in the middle.',
+      'Put F♯°7 before G7 and listen to F♯ rise into G.',
+      'Play C♯°7, then move the same shape up a minor third, and again: the notes never change.',
+    ],
+    example: {
+      label: 'A diminished chord in between',
+      description: 'CΔ7, then C♯°7 as the bass climbs C, C♯, D, then D–7, G7 and home to CΔ7.',
+      bpm: 72,
+      chords: [{ symbol: 'Cmaj7', beats: 4 }, { symbol: 'C#dim7', beats: 4 }, { symbol: 'Dm7', beats: 4 }, { symbol: 'G7', beats: 4 }, { symbol: 'Cmaj7', beats: 8 }],
+    },
+    try: 'practice',
+    sources: ['hutchinson-secondary-dim', 'omt-applied', 'hutchinson-dim7-pivot', 'wikipedia-dim7'],
+  }),
+  section({
     id: 'voice-leading-bass',
     chapter: 'voice-leading',
     title: 'Voice leading and the bass',

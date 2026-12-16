@@ -4,11 +4,11 @@ import { LEARN, CHAPTERS } from '../public/js/data/learn.js';
 import { SOURCES } from '../public/js/data/sources.js';
 import { parseChord } from '../public/js/theory/chords.js';
 
-const tension = ['scale-dial', 'gravity-distance', 'pedal-point', 'harmonic-rhythm', 'line-over-chords', 'suspension'];
+const tension = ['scale-dial', 'gravity-distance', 'pedal-point', 'harmonic-rhythm', 'line-over-chords', 'suspension', 'passing-diminished'];
 const ids = ['what-it-is', 'home-away', 'ingoing-outgoing', 'vertical', 'horizontal', 'why-use-it', 'two-views', ...tension, 'voice-leading-bass'];
 const known = new Set(SOURCES.map((s) => s.id));
 
-test('fourteen sections, in chapter order', () => {
+test('fifteen sections, in chapter order', () => {
   assert.deepEqual(LEARN.map((s) => s.id), ids);
 });
 
@@ -109,7 +109,7 @@ const sec = (id) => LEARN.find((s) => s.id === id);
 const text = (id) => sec(id).paragraphs.join(' ');
 const pcsOf = (symbol) => chordNotes(parseChord(symbol)).map(pc);
 
-test('Tension and release: six sections, each with a playable example and two or more ideas', () => {
+test('Tension and release: seven sections, each with a playable example and two or more ideas', () => {
   assert.deepEqual(LEARN.filter((s) => s.chapter === 'tension').map((s) => s.id), tension);
   for (const id of tension) {
     assert.ok(sec(id).example, id);
@@ -192,4 +192,15 @@ test('no exercise tells people to loop until Stop: endless repeats are never the
   const { EXERCISES } = await import('../public/js/data/exercises.js');
   const text = JSON.stringify(EXERCISES);
   assert.ok(!/Until I press Stop/.test(text), 'an exercise asks for an endless loop');
+});
+
+test('passing diminished: C♯°7 between CΔ7 and D–7, both names, only three dim7 chords (David, 2026-12-16)', () => {
+  const s = LEARN.find((x) => x.id === 'passing-diminished');
+  assert.ok(s, 'section exists');
+  assert.deepEqual(s.example.chords.slice(0, 3).map((c) => c.symbol), ['Cmaj7', 'C#dim7', 'Dm7']);
+  const text = s.paragraphs.join(' ');
+  assert.match(text, /passing chord/);
+  assert.match(text, /vii°7\/ii/);
+  assert.match(text, /only three/);
+  for (const id of ['hutchinson-secondary-dim', 'omt-applied', 'hutchinson-dim7-pivot', 'wikipedia-dim7']) assert.ok(s.sources.includes(id), id);
 });
