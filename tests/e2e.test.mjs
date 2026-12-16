@@ -2795,3 +2795,38 @@ test('Learn: a staff box is a Tab stop only when it has something to scroll', as
     await page.close();
   }
 });
+
+test('phones: piano keys are at least 44 px wide (white) and 29 px (black) at 320 px (David, 2026-12-16)', async () => {
+  const { page } = await open('/');
+  await page.setViewportSize({ width: 320, height: 700 });
+  const size = await page.evaluate(() => ({
+    white: document.querySelector('.key-white rect').getBoundingClientRect().width,
+    black: document.querySelector('.key-black rect').getBoundingClientRect().width,
+  }));
+  assert.ok(size.white >= 44, `white key ${size.white}`);
+  assert.ok(size.black >= 29, `black key ${size.black}`);
+  await page.close();
+});
+
+test('phones: Gravity dots are at least 44 px across at 320 px wide (David, 2026-12-16)', async () => {
+  const { page } = await open('/#gravity');
+  await page.setViewportSize({ width: 320, height: 700 });
+  const d = await page.evaluate(() => document.querySelector('#gravity-circle .gnode circle').getBoundingClientRect().width);
+  assert.ok(d >= 44, `dot ${d}`);
+  await page.close();
+});
+
+test('Gravity: Next tone and Previous tone step round the ladder, say where they are, and are 44 px tall (David, 2026-12-16)', async () => {
+  const { page, problems } = await open('/#gravity');
+  const next = page.getByRole('button', { name: 'Next tone' });
+  const prev = page.getByRole('button', { name: 'Previous tone' });
+  for (const b of [next, prev]) assert.ok((await b.boundingBox()).height >= 44);
+  await next.click();
+  assert.match(await page.textContent('#gravity-note'), /rank 2 of 12/);
+  assert.equal(await page.locator('#gravity-circle .gnode[tabindex="0"]').getAttribute('data-rank'), '2');
+  await prev.click();
+  await prev.click();
+  assert.match(await page.textContent('#gravity-note'), /rank 12 of 12/);
+  assert.deepEqual(problems, []);
+  await page.close();
+});
