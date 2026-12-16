@@ -6,9 +6,9 @@ import { spokenName, noteName } from '../theory/notes.js';
 const SVG = 'http://www.w3.org/2000/svg';
 const START = 48; // C3
 const COUNT = 24;
-const WHITE_W = 40;
+const WHITE_W = 44; // at least 44 px on a phone (WCAG 2.5.5, Apple HIG)
 const WHITE_H = 150;
-const BLACK_W = 26;
+const BLACK_W = 29;
 const BLACK_H = 92;
 const IS_BLACK = [false, true, false, true, false, false, true, false, true, false, true, false];
 const SHARP_SPOKEN = ['C', 'C sharp', 'D', 'D sharp', 'E', 'F', 'F sharp', 'G', 'G sharp', 'A', 'A sharp', 'B'];

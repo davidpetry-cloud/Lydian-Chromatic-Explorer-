@@ -11,8 +11,10 @@ import { INSTRUMENTS, BASS_FALLBACK_WORDS, droneMidis } from '../audio/instrumen
 const SVG = 'http://www.w3.org/2000/svg';
 const ROOTS = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'];
 const CENTER = 200;
-const RADIUS = 140;
-const LABEL_RADIUS = 184;
+const RADIUS = 146;
+const LABEL_RADIUS = 194;
+const NODE_R = 34; // 44 px across even on a 320 px phone
+const MARK = NODE_R + 3; // a dashed ring just outside the dot; neighbours' rings never touch
 
 // Original wording: where each rank sits relative to the tonic.
 const MEANING = [
@@ -113,8 +115,8 @@ export function mountGravity({ app, announce }) {
         'aria-label': `${spokenName(n.note)}, rank ${n.rank} of 12${member ? ', in the scale' : ''}`,
       });
       g.append(
-        el('circle', { cx: n.x, cy: n.y, r: 26 }),
-        member ? el('rect', { class: 'gmark', x: n.x - 31, y: n.y - 31, width: 62, height: 62, rx: 12 }) : el('g'),
+        el('circle', { cx: n.x, cy: n.y, r: NODE_R }),
+        member ? el('circle', { class: 'gmark', cx: n.x, cy: n.y, r: MARK }) : el('g'),
       );
       const name = el('text', { x: n.x, y: n.y + 1, 'text-anchor': 'middle', 'dominant-baseline': 'middle', class: 'gname' });
       name.textContent = noteName(n.note);
@@ -158,6 +160,10 @@ export function mountGravity({ app, announce }) {
     if (e.key in moves) { e.preventDefault(); setFocus(moves[e.key]); return; }
     if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); sound(focusRank); }
   });
+  // Big step buttons, so the ladder can be climbed on a phone without aiming at a dot.
+  const step = (by) => { setFocus(focusRank + by, false); sound(focusRank); };
+  document.getElementById('gravity-prev').addEventListener('click', () => step(-1));
+  document.getElementById('gravity-next').addEventListener('click', () => step(1));
   tonicSelect.addEventListener('change', () => { tonic = parseNote(tonicSelect.value); render(); });
   overlay.addEventListener('change', render);
   document.getElementById('gravity-stop').addEventListener('click', () => app.transport.stop('user'));

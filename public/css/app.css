@@ -243,7 +243,7 @@ input[type="number"] {
 @keyframes pulse { from { box-shadow: inset 0 0 0 3px var(--amber); } to { box-shadow: inset 0 0 0 1px var(--amber); } }
 
 .keyboard-scroll { overflow-x: auto; padding-bottom: 6px; border-radius: var(--r); }
-.keyboard { display: block; min-width: 560px; width: 100%; height: auto; }
+.keyboard { display: block; min-width: 616px; width: 100%; height: auto; }
 .key rect { stroke: var(--line-2); stroke-width: 1; cursor: pointer; }
 /* Piano colours stay the same in both themes. */
 .keyboard { --ivory: #f4efe6; --ebony: #17181d; --lit: #e8a030; --sounding: #2dd4bf; }
@@ -273,6 +273,8 @@ input[type="number"] {
 .gravity-side { display: grid; gap: 20px; }
 .gravity-figure { padding: 12px; }
 .gravity-circle { display: block; width: 100%; max-width: 520px; height: auto; margin: 0 auto; }
+.gravity-steps { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 12px; }
+.gravity-steps .btn { min-height: 44px; }
 .gpath { fill: none; stroke: var(--amber); stroke-width: 2; stroke-opacity: 0.55; stroke-linejoin: round;
   stroke-dasharray: 2400; stroke-dashoffset: 0; animation: draw 1.6s var(--ease); }
 @keyframes draw { from { stroke-dashoffset: 2400; } }
