@@ -79,6 +79,12 @@ main:focus { outline: none; }
 }
 .app-footer p { margin: 0 0 6px; }
 
+/* ---------- Accessibility statement page (plain reading page) ---------- */
+.statement { max-width: 46rem; margin: 0 auto; padding: 24px 16px 40px; }
+.statement h1 { margin: 0 0 12px; }
+.statement h2 { margin: 28px 0 8px; }
+.statement li { margin-bottom: 8px; }
+
 /* ---------- Shared controls ---------- */
 .icon-btn, .btn {
   min-height: 44px; min-width: 44px; border-radius: var(--pill);
