@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Accessibility statement – Lydian Chromatic Explorer</title>
+  <meta name="author" content="David Petry">
+  <meta name="description" content="How accessible the Lydian Chromatic Explorer is: the standard it aims for, what has been checked, what is not done yet, and how to report a problem.">
+  <meta name="color-scheme" content="dark light">
+  <link rel="stylesheet" href="fonts/fonts.css">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/app.css">
+  <script src="js/theme-init.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="app-header">
+    <p class="brand"><span class="brand-text"><span class="brand-name">Lydian Chromatic Explorer</span></span></p>
+    <nav class="tabs" aria-label="Pages">
+      <a class="tab" href="./">Back to the app</a>
+      <a class="tab" href="accessibility.html" aria-current="page">Accessibility</a>
+    </nav>
+  </header>
+
+  <main id="main" class="statement" tabindex="-1">
+    <h1 id="top">Accessibility statement</h1>
+    <p>This app is for anyone who wants to practise, so it should work for everyone. This page says what it aims for, what has been checked, what is not finished, and how to tell me about a problem. Last reviewed 16 December 2026.</p>
+
+    <h2>The standard</h2>
+    <p>The app aims to meet <a href="https://www.w3.org/TR/WCAG22/">WCAG 2.2</a> level AA (the Web Content Accessibility Guidelines, from the W3C). Where it is cheap to go further, it does, for example touch targets of 44 px where the guideline asks for 24 px.</p>
+
+    <h2>What is in place</h2>
+    <ul>
+      <li><strong>Keyboard:</strong> everything works without a mouse. A skip link jumps past the menu, the piano keyboard walks with the arrow keys, and Esc stops any sound. Focus is always visible and the sticky menu does not cover it.</li>
+      <li><strong>Screen readers:</strong> every button and control has a name. A new chord is announced once. Each music staff has a text description that spells out its chords and notes. Nothing depends on colour alone: the Lydian tonic, ranks and states are also written as text.</li>
+      <li><strong>Sound:</strong> nothing plays until you press a button. It shows on screen and in text when sound is on, and it stops by itself.</li>
+      <li><strong>Size and layout:</strong> every view fits a 320 px screen without sideways page scrolling. Wide parts, such as a staff or the piano keyboard, scroll inside their own box. Text can be enlarged and spaced out without losing content.</li>
+      <li><strong>Colour:</strong> light and dark themes, following your device by default. Text contrast is at least 5:1 and control edges at least 3:1.</li>
+      <li><strong>Motion:</strong> if your device asks for reduced motion, animations and key flashes are switched off. Nothing flashes more than three times a second.</li>
+      <li><strong>Navigation:</strong> the menu stays on screen. Every page ends with Back to top and links to the other views, in the same place each time.</li>
+    </ul>
+    <p>Automated tests check the layout, target sizes, keyboard paths and security policy on every change. They run in a real browser, in both themes.</p>
+
+    <h2>Known gaps</h2>
+    <ul>
+      <li><strong>Not yet tested with real people.</strong> No one who relies on a screen reader or the keyboard alone has tried the app yet. I plan a short test before any major release, and I will report what it finds here.</li>
+      <li><strong>No outside audit.</strong> The checks above are my own and the automated tests'. They cannot catch everything.</li>
+      <li><strong>No display panel yet.</strong> A panel of optional settings (stronger contrast, larger text, roomier spacing) is planned but not built. Until then, your browser's zoom, text size and high-contrast settings all work.</li>
+      <li><strong>Music notation is a picture.</strong> The staves have text descriptions, but a long progression is a lot to listen to. Each Learn example also lists its chords in plain text beside the staff.</li>
+      <li><strong>Piano sound needs a download</strong> on the first press. If it fails, a built-in electric piano plays and the screen says so.</li>
+    </ul>
+
+    <h2>Tell me about a problem</h2>
+    <p>If something is hard to use, <a href="https://github.com/davidpetry-cloud/Lydian-Chromatic-Explorer-/issues/new">open an accessibility issue on GitHub</a>. Say what you were trying to do, which page, and what got in the way. The device, browser and assistive technology help, but are optional. A rough note is fine.</p>
+    <p>Please keep personal details out of it, since issues are public. A security problem is different: report it privately through the link in <a href="https://github.com/davidpetry-cloud/Lydian-Chromatic-Explorer-/blob/main/SECURITY.md">SECURITY.md</a>.</p>
+    <p>I aim to reply within two weeks and to fix what blocks someone from using the app first.</p>
+
+    <nav class="view-end" aria-label="End of page">
+      <a class="btn to-top" href="#top"><span aria-hidden="true">↑</span> Back to top</a>
+      <p class="view-end-links"><span class="hint">Go to</span> <a href="./">The app</a> <a href="./#learn">Learn</a> <a href="./#reference">Reference</a></p>
+    </nav>
+  </main>
+
+  <footer class="app-footer">
+    <p>Made by David Petry. <a href="accessibility.html" aria-current="page">Accessibility statement</a> · <a href="https://github.com/davidpetry-cloud/Lydian-Chromatic-Explorer-/blob/main/LICENSE">Licence</a></p>
+  </footer>
+</body>
+</html>

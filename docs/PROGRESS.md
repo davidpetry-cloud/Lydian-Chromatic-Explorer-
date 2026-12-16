@@ -249,15 +249,20 @@ stands, so any future session (or person) can pick up from here.
      also follows the device's own contrast and motion settings, plus an
      accessibility statement page. His open question: reading only, or
      playing the Explorer too. No overlay widgets (third-party scripts).
-   - **Six suggested UX rules** for both repositories' CLAUDE.md, from a
+   - **Accessibility statement: built** (draft PR, 2026-12-16) as
+     `public/accessibility.html`, linked from the app's footer and in the same
+     place on the site's pages. It says the standard (WCAG 2.2 AA), what is in
+     place, the known gaps and how to report (public GitHub issue for
+     access problems; private reporting stays for security). Update its
+     "known gaps" when the real-people test or the Display panel happen.
+   - **Six UX rules** (merged into both CLAUDE.md files in #46 and site #54), from a
      research check against WCAG 2.2, Apple, Google, NN/g and GOV.UK:
      non-text contrast 3:1 (1.4.11); reflow at 320 px and 400% zoom and
      user text spacing (1.4.10, 1.4.12); focus never hidden by sticky bars,
      no drag-only actions, help in a consistent place; a short test with
      real users including a screen-reader or keyboard-only user before a
      major release; an accessibility statement; performance targets (load
-     2.5 s or less, respond 200 ms or less, no layout jumps). Waiting for
-     David's yes.
+     2.5 s or less, respond 200 ms or less, no layout jumps).
    - **Polish:** done in #42 and #43, except "a couple of awkward
      phrases", never pinned down; find them in a read-through if wanted.
    - **Second source for the jazz name "passing chord":** only Wikipedia

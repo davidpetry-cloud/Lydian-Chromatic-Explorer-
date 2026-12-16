@@ -2843,3 +2843,38 @@ test('Learn: the in-between diminished chord section draws C♯°7 on its staff 
   assert.deepEqual(problems, []);
   await page.close();
 });
+
+// ---------- Accessibility statement (David, 2026-12-16; UX rule 5) ----------
+test('the accessibility statement loads under the real headers, in both themes, and fits 320 px', async () => {
+  for (const theme of ['dark', 'light']) {
+    const page = await browser.newPage({ viewport: { width: 320, height: 800 } });
+    const problems = [];
+    page.on('console', (m) => { if (/Content Security Policy|Refused to/.test(m.text())) problems.push(m.text()); });
+    page.on('pageerror', (e) => problems.push(String(e)));
+    await page.addInitScript((t) => { try { localStorage.setItem('lce.theme', JSON.stringify(t)); } catch {} }, theme);
+    const res = await page.goto(`${server.url}/accessibility.html`);
+    assert.equal(res.status(), 200);
+    assert.equal(await page.evaluate(() => document.documentElement.getAttribute('data-theme')), theme);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320, theme);
+    assert.equal(await page.locator('h1').count(), 1);
+    assert.deepEqual(await page.locator('h2').allTextContents(), ['The standard', 'What is in place', 'Known gaps', 'Tell me about a problem']);
+    assert.deepEqual(problems, [], theme);
+    await page.close();
+  }
+});
+
+test('the accessibility statement: skip link, a way back, Back to top and links 44 px tall; the app links to it', async () => {
+  const page = await browser.newPage({ viewport: { width: 390, height: 800 } });
+  await page.goto(`${server.url}/accessibility.html`);
+  await page.keyboard.press('Tab');
+  assert.equal(await page.evaluate(() => document.activeElement.textContent.trim()), 'Skip to content');
+  const tall = await page.locator('.tabs a, .view-end .to-top, .view-end-links a').evaluateAll((els) => els.map((e) => [e.textContent.trim(), Math.round(e.getBoundingClientRect().height)]));
+  for (const [name, h] of tall) assert.ok(h >= 44, `${name} is ${h} px tall`);
+  assert.equal(await page.locator('a[href="./"]').first().isVisible(), true);
+  await page.close();
+  const app = await fresh();
+  await app.locator('.app-footer a', { hasText: 'Accessibility statement' }).click();
+  await app.waitForURL(/accessibility/);
+  assert.equal(await app.locator('h1').textContent(), 'Accessibility statement');
+  await app.close();
+});

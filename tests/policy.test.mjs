@@ -21,6 +21,17 @@ test('index.html has no inline script, style or handlers', async () => {
   assert.doesNotMatch(html, /\son[a-z]+=/i);
 });
 
+test('accessibility.html has no inline script, style or handlers, and no outside links except GitHub and W3C', async () => {
+  const html = await read('accessibility.html');
+  for (const tag of html.match(/<script\b[^>]*>/gi) ?? []) assert.match(tag, /\ssrc=/, `inline script: ${tag}`);
+  assert.doesNotMatch(html, /<style/i);
+  assert.doesNotMatch(html, /\sstyle=/i);
+  assert.doesNotMatch(html, /\son[a-z]+=/i);
+  for (const [, host] of html.matchAll(/https?:\/\/([^/"']+)/g)) {
+    assert.ok(['github.com', 'www.w3.org'].includes(host), `unexpected host ${host}`);
+  }
+});
+
 test('_headers sets the strict CSP', async () => {
   const headers = await read('_headers');
   assert.ok(headers.includes(`Content-Security-Policy: ${CSP}`));
