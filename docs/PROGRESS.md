@@ -1,6 +1,6 @@
 # Progress bookmark
 
-Last updated: 2026-12-16 (#42 Learn polish, #43 phone touch targets, #44 a diminished chord in between: all merged and live).
+Last updated: 2026-12-17 (#42–#48 merged and live: accessibility statement, six UX rules, a second source for "passing chord"; quick UX/UI audit clean).
 stands, so any future session (or person) can pick up from here.
 
 ## Live
@@ -238,8 +238,35 @@ stands, so any future session (or person) can pick up from here.
      classical vii°7/ii), and why there are only three diminished seventh
      chords (there are twelve diminished triads). Sources in
      `docs/theory-sources.md`.
+   - #46: the six UX rules in `CLAUDE.md` (site #54 has the same).
+   - #47: the accessibility statement, `public/accessibility.html`, linked
+     from the footer (site #55 adds `/accessibility` and the same link at
+     the end of every page).
+   - #48: a second written source for the jazz name "passing chord":
+     Mark Watkins (Director of Jazz Studies, BYU–Idaho), "Chord
+     Progression" handout, item 23 "Diminished passing chords"
+     (page 21 of 21). `docs/theory-sources.md` also records what was read
+     and not cited, and what could not be reached.
 
-0b. **Open from David (updated 16 December 2026), pick one next time:**
+   **Quick UX/UI audit, 17 December 2026 (Explorer, real browser):** four
+   views × dark and light × 390, 320 and 1280 px wide (24 combinations):
+   no sideways scroll, no console or policy errors, every control named,
+   no image without alt text, one visible `h1` per view. Controls under
+   44 px: the black piano keys (29 px wide, on purpose: above the 24 px
+   WCAG 2.5.8 minimum, and keys also walk with the arrow keys) and the
+   hold-tonic checkbox (24 px, but inside a 230 × 44 px label, so the
+   target is 44 px). Nothing to fix. Not covered: a real screen reader, or
+   people (see the open list).
+
+0b. **Open, pick one next time (updated 17 December 2026):**
+   - **Still open, easiest first:** (1) Netlify deploy previews: David
+     turns them off in Netlify (Project configuration → Build & deploy →
+     Deploy previews); they are harmless noise, and the old-address
+     forwarding does not depend on them. (2) Real Book check, below.
+     (3) A short test with real people, including a screen-reader or
+     keyboard-only user; then update the "Known gaps" on both statement
+     pages. (4) The Display panel decision, below. (5) GitHub link and
+     CONTRIBUTING.md, below.
    - **AA stays the standard** (David, 2026-12-16: "AA is fine", "use AA
      design methods"). Every new screen follows WCAG 2.2 AA.
    - **Display panel (not yet decided):** David earlier asked for
@@ -249,7 +276,7 @@ stands, so any future session (or person) can pick up from here.
      also follows the device's own contrast and motion settings, plus an
      accessibility statement page. His open question: reading only, or
      playing the Explorer too. No overlay widgets (third-party scripts).
-   - **Accessibility statement: built** (draft PR, 2026-12-16) as
+   - **Accessibility statement: merged and live** (#47, site #55) as
      `public/accessibility.html`, linked from the app's footer and in the same
      place on the site's pages. It says the standard (WCAG 2.2 AA), what is in
      place, the known gaps and how to report (public GitHub issue for
@@ -265,9 +292,9 @@ stands, so any future session (or person) can pick up from here.
      2.5 s or less, respond 200 ms or less, no layout jumps).
    - **Polish:** done in #42 and #43, except "a couple of awkward
      phrases", never pinned down; find them in a read-through if wanted.
-   - **Second source for the jazz name "passing chord":** only Wikipedia
-     ("Diminished seventh chord") so far. A jazz book or PDF from David
-     would settle it.
+   - **Second source for the jazz name "passing chord":** done in #48.
+     A page from *Jazzology* (Rawlins & Bahha, p. 104) or *Jazzing It Up*
+     (Sokolow, p. 9) would add a printed book if David wants one.
    - **GitHub collaboration link and CONTRIBUTING.md:** recommended (a
      footer link to the repository plus a short guide); David hasn't
      answered.
@@ -337,8 +364,7 @@ Working notes:
 ## Open ideas (not started)
 
 0. **Passing diminished chords (David, 2026-11-24):** done in #44, in Learn
-   (Tension and release). A second written source for the jazz name is
-   still wanted.
+   (Tension and release). The jazz name now has two written sources (#48).
 
 1. **Book check:** with Russell's 4th edition (or Baker), confirm or correct:
    - 7♯9's home (Auxiliary Diminished II in the app; Chart A also lists
