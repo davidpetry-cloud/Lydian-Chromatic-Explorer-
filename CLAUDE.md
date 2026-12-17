@@ -54,6 +54,13 @@ Every visible change follows WCAG 2.2 AA and the easy-navigation rule above (Dav
   uploads papers as PDFs; read those and cite them by page. Keep the
   PDFs out of the repository (they're usually copyrighted). This holds
   until David says otherwise (David, 2026-12-14).
+- Jazz names first (David, 2026-12-17): name chords and their moves the
+  way a jazz player would, by function and half-step gravity: a dominant
+  7th, a slash chord, guide tones. Spell each note by its role in the
+  chord (the ♭7 of A♭7 is G♭, even where a classical spelling would write
+  F♯). A classical name (augmented sixth, German sixth) appears only as a
+  cross-reference for classical players, never as the main label, and
+  only with two sources.
 - Scales and the gravity order are computed from intervals in
   `public/js/theory/`; never hand-write note lists.
 - Any change to theory data needs a source per row in
