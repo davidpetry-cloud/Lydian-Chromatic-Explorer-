@@ -202,5 +202,10 @@ test('passing diminished: C♯°7 between CΔ7 and D–7, both names, only three
   assert.match(text, /passing chord/);
   assert.match(text, /vii°7\/ii/);
   assert.match(text, /only three/);
-  for (const id of ['hutchinson-secondary-dim', 'omt-applied', 'hutchinson-dim7-pivot', 'wikipedia-dim7']) assert.ok(s.sources.includes(id), id);
+  for (const id of ['hutchinson-secondary-dim', 'omt-applied', 'hutchinson-dim7-pivot', 'wikipedia-dim7', 'watkins-chord-progression']) assert.ok(s.sources.includes(id), id);
+  // The jazz name "passing chord" rests on two written sources: Wikipedia and a named teacher's handout (David, 2026-12-17).
+  const jazz = ['wikipedia-dim7', 'watkins-chord-progression'].map((id) => SOURCES.find((x) => x.id === id));
+  assert.ok(jazz.every(Boolean), 'both jazz sources exist');
+  assert.equal(new URL(jazz[1].url).hostname, 'content.byui.edu');
+  assert.match(jazz[1].citation, /Diminished passing chords/);
 });

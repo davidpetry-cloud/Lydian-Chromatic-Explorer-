@@ -300,7 +300,7 @@ export const LEARN = Object.freeze([
       chords: [{ symbol: 'Cmaj7', beats: 4 }, { symbol: 'C#dim7', beats: 4 }, { symbol: 'Dm7', beats: 4 }, { symbol: 'G7', beats: 4 }, { symbol: 'Cmaj7', beats: 8 }],
     },
     try: 'practice',
-    sources: ['hutchinson-secondary-dim', 'omt-applied', 'hutchinson-dim7-pivot', 'wikipedia-dim7'],
+    sources: ['hutchinson-secondary-dim', 'omt-applied', 'hutchinson-dim7-pivot', 'wikipedia-dim7', 'watkins-chord-progression'],
   }),
   section({
     id: 'voice-leading-bass',
