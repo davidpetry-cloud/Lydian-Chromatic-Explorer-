@@ -105,6 +105,11 @@ rather than guessed. Explanations are original; the book is: George Russell,
 *Lydian Chromatic Concept of Tonal Organization*, 4th ed. (Brookline, MA:
 Concept Publishing, 2001).
 
+## Contributing
+
+Want to help? See `CONTRIBUTING.md`: how to report a problem, suggest a change
+or add a source, and the house rules.
+
 ## Licence
 
 Code: PolyForm Noncommercial 1.0.0. Content: all rights reserved. See

@@ -218,6 +218,24 @@ test('the app carries its maker’s name: in the header, the footer and the page
   await page.close();
 });
 
+test('the footer invites people to collaborate on GitHub: one link, a new tab, said aloud, a 44 px target, fits a phone', async () => {
+  for (const [width, theme] of [[1280, 'dark'], [390, 'light'], [320, 'dark']]) {
+    const phone = await browser.newPage({ viewport: { width, height: 800 } });
+    await phone.addInitScript((t) => { try { localStorage.setItem('lce.theme', JSON.stringify(t)); } catch {} }, theme);
+    await phone.goto(server.url + '/');
+    const link = phone.locator('.app-footer a[href="https://github.com/davidpetry-cloud/Lydian-Chromatic-Explorer-"]');
+    assert.equal(await link.count(), 1, `${width}px`);
+    assert.equal(await link.getAttribute('target'), '_blank');
+    assert.match(await link.getAttribute('rel'), /noopener/);
+    assert.match(await link.textContent(), /Collaborate on GitHub/);
+    const name = await link.evaluate((el) => el.getAttribute('aria-labelledby').split(' ').map((i) => document.getElementById(i).textContent).join(' '));
+    assert.match(name, /Collaborate on GitHub opens in a new tab$/);
+    assert.ok((await link.boundingBox()).height >= 44, `${width}px: link is under 44 px tall`);
+    assert.equal(await phone.evaluate(() => document.documentElement.scrollWidth), width, `${width}px sideways scroll`);
+    await phone.close();
+  }
+});
+
 const loopNow = (page) => page.evaluate(async () => {
   const c = (await import('/js/main.js')).app.transport.current();
   return c && { kind: c.kind, notes: c.steps[0], label: c.label };

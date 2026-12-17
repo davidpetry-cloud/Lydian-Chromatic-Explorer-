@@ -78,6 +78,7 @@ main:focus { outline: none; }
   padding: 20px max(16px, calc((100vw - 1120px) / 2));
 }
 .app-footer p { margin: 0 0 6px; }
+.app-footer .footer-collab a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 4px; text-decoration: underline; text-underline-offset: 3px; }
 
 /* ---------- Accessibility statement page (plain reading page) ---------- */
 .statement { max-width: 46rem; margin: 0 auto; padding: 24px 16px 40px; }
