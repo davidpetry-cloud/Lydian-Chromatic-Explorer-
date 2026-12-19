@@ -27,3 +27,14 @@ test('each entry is two to four sentences and cites a known source', () => {
     assert.ok([null, 'practice', 'gravity'].includes(g.see), g.id);
   }
 });
+
+test('the spiral of fifths has a glossary entry resting on academic sources (David, 2026-12-19)', () => {
+  const entry = GLOSSARY.find((g) => g.id === 'spiral-of-fifths');
+  assert.ok(entry, 'spiral-of-fifths entry');
+  assert.equal(entry.see, 'gravity');
+  const byId = new Map(SOURCES.map((s) => [s.id, s]));
+  for (const id of ['chew-2000', 'meredith-2007', 'temperley-2000', 'temperley-1997', 'moss-2023']) {
+    assert.ok(entry.sources.includes(id), `cites ${id}`);
+    assert.equal(byId.get(id)?.kind, 'academic', `${id} is listed as academic`);
+  }
+});

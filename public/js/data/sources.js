@@ -67,6 +67,13 @@ export const SOURCES = Object.freeze([
   s('hutchinson-suspension', 'Robert Hutchinson, Music Theory for the 21st-Century Classroom (University of Puget Sound), §10.9 “Suspension”: preparation, suspension and resolution; resolves down by step.', 'https://musictheory.pugetsound.edu/mt21c/Suspension.html', 'textbook'),
   s('omt-embellishing', 'Open Music Theory (Brian Moseley and Kris Shaffer), “Embellishing tones”: suspension in three parts, preparation, suspension and resolution down by step.', 'https://openmusictheory.github.io/embellishingTones.html', 'textbook'),
   s('mcclimon', 'Michael McClimon, “Reconceptualizing the Lydian Chromatic Concept” (conference slides).', 'https://files.mcclimon.org/projects/lcc-smt-slides.pdf', 'secondary'),
+  // Academic papers behind the Gravity view's spiral of fifths (kind 'academic'), 2026-12-19.
+  // Details checked against each publisher's record (Crossref); the full texts were not read here.
+  s('chew-2000', 'Elaine Chew, Towards a Mathematical Model of Tonality, PhD thesis, Massachusetts Institute of Technology (2000): the Spiral Array, tones placed a fifth apart up a spiral.', 'https://dspace.mit.edu/handle/1721.1/9139', 'academic'),
+  s('meredith-2007', 'David Meredith, “Optimizing Chew and Chen’s Pitch-Spelling Algorithm,” Computer Music Journal 31, no. 2 (2007): 54–72: spelling notes by their place on the spiral.', 'https://vbn.aau.dk/en/publications/optimizing-chew-and-chens-pitch-spelling-algorithm', 'academic'),
+  s('temperley-1997', 'David Temperley, “An Algorithm for Harmonic Analysis,” Music Perception 15, no. 1 (1997): 31–68: notes placed on an endless line of fifths, so F♯ and G♭ sit apart.', 'https://doi.org/10.2307/40285738', 'academic'),
+  s('temperley-2000', 'David Temperley, “The Line of Fifths,” Music Analysis 19, no. 3 (2000): 289–319: why spelled notes need a line that never closes.', 'https://doi.org/10.1111/1468-2249.00122', 'academic'),
+  s('moss-2023', 'Fabian C. Moss, Markus Neuwirth and Martin Rohrmeier, “The Line of Fifths and the Co-evolution of Tonal Pitch-Classes,” Journal of Mathematics and Music 17, no. 2 (2023): 173–197.', 'https://infoscience.epfl.ch/record/293313', 'academic'),
   s('kvr-forum', 'KVR Audio Music Theory Forum, “George Russell’s Lydian Chromatic Concept of Tonal…,” page 2.', 'https://www.kvraudio.com/forum/viewtopic.php?t=227223&start=15', 'secondary'),
 ]);
 
