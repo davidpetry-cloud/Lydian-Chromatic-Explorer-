@@ -49,7 +49,22 @@ export function ascendingMidis(notes, startOctave = 4) {
 
 export const midiToFreq = (m) => 440 * 2 ** ((m - 69) / 12);
 
-const ACC_SPOKEN = { [-2]: ' double flat', [-1]: ' flat', 0: '', 1: ' sharp', 2: ' double sharp' };
+// The line of fifths: every spelled note in a row a fifth apart, flats to
+// the left, sharps to the right (… B♭ F C G D A E B F♯ …). C is 0.
+const FIFTHS_ROW = ['F', 'C', 'G', 'D', 'A', 'E', 'B'];
+
+/** How many fifths a note sits from C on the line of fifths: G 1, F −1, F♯ 6, B♭ −2. */
+export const lineOfFifths = (note) => FIFTHS_ROW.indexOf(note.letter) - 1 + 7 * note.acc;
+
+/** The note at that place on the line of fifths, or null past two accidentals. */
+export function noteOnLineOfFifths(index) {
+  const shifted = index + 1;
+  const acc = Math.floor(shifted / 7);
+  if (acc < -2 || acc > 2) return null;
+  return { letter: FIFTHS_ROW[shifted - 7 * acc], acc };
+}
+
+const ACC_SPOKEN ={ [-2]: ' double flat', [-1]: ' flat', 0: '', 1: ' sharp', 2: ' double sharp' };
 
 /** "F sharp", for screen readers (♯ and ♭ are read unreliably). */
 export const spokenName = (note) => note.letter + ACC_SPOKEN[note.acc];
