@@ -2985,3 +2985,19 @@ test('gravity spiral: a spelled tonic (F♭, from G♭7) draws without error', a
   assert.deepEqual(problems, []);
   await page.close();
 });
+
+test('gravity spiral: rank numbers and note names inside the dots read at 5:1 in both themes', async () => {
+  for (const theme of ['dark', 'light']) {
+    const { page, problems } = await open('/#gravity');
+    await setTheme(page, theme);
+    await page.evaluate(COLOUR_KIT);
+    await page.click('#gravity-layout-spiral');
+    const worst = await page.evaluate(() => Math.min(...[...document.querySelectorAll('#gravity-circle .gnode')].flatMap((g) => {
+      const fill = __rgb(getComputedStyle(g.querySelector('.gdot')).fill);
+      return ['.grank', '.gname'].map((s) => __ratio(__rgb(getComputedStyle(g.querySelector(s)).fill), fill));
+    })));
+    assert.ok(worst >= 5, `${theme}: weakest text in a dot is ${worst.toFixed(2)}:1`);
+    assert.deepEqual(problems, []);
+    await page.close();
+  }
+});

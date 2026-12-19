@@ -9,8 +9,9 @@ Last updated: 2026-12-19 (Gravity spiral of fifths: built on branch `claude/grav
   plan `docs/superpowers/plans/2026-12-19-gravity-spiral.md`.
   - Tasks 1–3 done and committed (line-of-fifths maths, spiral geometry, the
     switch). Full `npm test` passed, 528/528.
-  - **Next, Task 4:** accessibility and security reviews, screenshots, one
-    fresh whole-branch review, then mark the PR ready. Merge only on David's yes.
+  - Task 4 in progress: accessibility review done (one contrast fix), security
+    review clean, PR checks green. **Next:** one fresh whole-branch review and
+    its fixes, final screenshots, then mark the PR ready. Merge only on David's yes.
   - Calls made while building: the rank number sits inside each spiral dot;
     the spiral is wider (radius 200, tilt 0.65, a 15° starting turn) so no two
     dots touch at any turn; every dot edge now reaches 3:1, on the circle too.
