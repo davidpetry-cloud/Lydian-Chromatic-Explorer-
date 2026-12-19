@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { spiralAngle, spiralPoint, fitBox } from '../public/js/views/spiral-geometry.js';
+import { spiralAngle, spiralPoint, fitBox, dotRadius } from '../public/js/views/spiral-geometry.js';
 
 test('spiral: a quarter turn per fifth, so four fifths make one full turn', () => {
   for (const turn of [0, 1, 5]) {
@@ -27,5 +27,19 @@ test('spiral: the fitted box holds every point with its margin', () => {
   for (const p of pts) {
     assert.ok(p.x - 30 >= box.x - 1e-9 && p.x + 30 <= box.x + box.w + 1e-9);
     assert.ok(p.y - 30 >= box.y - 1e-9 && p.y + 30 <= box.y + box.h + 1e-9);
+  }
+});
+
+test('spiral: no two dots (ghosts included) touch at any of the twelve turns', async () => {
+  const { gravitySpiral } = await import('../public/js/theory/gravity.js');
+  const { parseNote } = await import('../public/js/theory/notes.js');
+  const { tones, ghosts } = gravitySpiral(parseNote('C'));
+  const all = [...tones, ...ghosts].map((t) => t.fifths);
+  for (let turn = 0; turn < 12; turn++) {
+    const dots = all.map((f) => { const p = spiralPoint(f, turn); return { ...p, r: dotRadius(p.scale) }; });
+    for (let i = 0; i < dots.length; i++) for (let j = i + 1; j < dots.length; j++) {
+      const gap = Math.hypot(dots[i].x - dots[j].x, dots[i].y - dots[j].y) - dots[i].r - dots[j].r;
+      assert.ok(gap >= 4, `turn ${turn}: fifths ${all[i]} and ${all[j]} are ${gap.toFixed(1)} apart`);
+    }
   }
 });

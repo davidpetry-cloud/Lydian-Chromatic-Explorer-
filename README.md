@@ -19,7 +19,8 @@ Concept of Tonal Organization*.
   Firefox; Safari doesn't support MIDI).
 - **Gravity:** the twelve tones placed round the circle of fifths and
   numbered by their pull toward the tonic. Walk them with the arrow keys
-  and hear each one against home.
+  and hear each one against home. A Circle | Spiral switch
+  redraws them on a turnable spiral of fifths (the choice is remembered).
 - **Learn:** a short course in chapters, with a contents list: what the
   concept is; the theory (home and away, ingoing and outgoing, vertical
   and horizontal); why use it, with eight "How to use it" cards for real
