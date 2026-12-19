@@ -124,3 +124,16 @@ test('security.txt is served, names a private contact, and has not expired', asy
     await server.close();
   }
 });
+
+test('CONTRIBUTING.md says how to help, the house rules, the licence and where to report a security problem', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const md = await readFile(new URL('../CONTRIBUTING.md', import.meta.url), 'utf8');
+  for (const h of ['## Ways to help', '## Before you open a pull request', '## House rules', '## Licence', '## Security problems'])
+    assert.ok(md.includes(h), h);
+  for (const s of ['npm test', 'SECURITY.md', 'LICENSE', 'PolyForm Noncommercial 1.0.0', 'all rights reserved',
+    'two independent sources', 'THIRD-PARTY-NOTICES.md', 'WCAG 2.2 AA', "Russell's book"])
+    assert.ok(md.includes(s), s);
+  assert.doesNotMatch(md, /[\w.+-]+@[\w-]+\.[a-z]{2,}/i, 'no email address');
+  assert.doesNotMatch(md, /\/home\/|\/root\/|claude\.ai\/code\/session/, 'no local paths or session links');
+  for (const [, host] of md.matchAll(/https?:\/\/([^/\s)>"']+)/g)) assert.ok(['github.com', 'www.w3.org'].includes(host), `unexpected host ${host}`);
+});
