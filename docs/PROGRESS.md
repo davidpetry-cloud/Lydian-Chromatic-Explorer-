@@ -1,6 +1,6 @@
 # Progress bookmark
 
-Last updated: 2026-12-19 (Gravity spiral of fifths merged and live in #52; nothing open).
+Last updated: 2026-12-19 (Gravity spiral live in #52; its five sources on the Reference page in #54; nothing open).
 
 ## Resume here (2026-12-19)
 
@@ -9,20 +9,32 @@ Last updated: 2026-12-19 (Gravity spiral of fifths merged and live in #52; nothi
   gravity path around tones it doesn't join. Plain zeros everywhere (no
   slashed zeros, David). Spec `docs/superpowers/specs/2026-12-19-gravity-spiral-design.md`,
   plan `docs/superpowers/plans/2026-12-19-gravity-spiral.md`.
+- **Also live (#54):** the Reference page lists the spiral's five academic
+  sources (Chew 2000; Meredith 2007; Temperley 1997 and 2000; Moss,
+  Neuwirth and Rohrmeier 2023) with a "Spiral of fifths" glossary entry.
+  Publication details were checked on Crossref; the full texts were not
+  read.
 - **Nothing is in progress.** Pick one of these next, with David's go-ahead:
-  1. Four small deferred items from the spiral review:
+  1. Three small deferred items from the spiral review:
      - the path-drawing animation doesn't replay after a turn until the
        layout is switched;
      - the phone checks in the browser tests look at the first turn only
        (the geometry tests cover all twelve);
-     - a missing space in `notes.js` (`ACC_SPOKEN ={`);
-     - `docs/theory-sources.md` should name the unit tests, not Wolfram, as
-       the check on line-of-fifths positions.
-  2. The other gravity mockups, which are not built yet: waves and figures,
-     the gravity well, the gravity ladder.
-  3. Reading the spiral's sources: Chew (Spiral Array) and Meredith 2007.
-     Their sites were unreachable; allowing `www.ccarh.org` and
-     `research.gold.ac.uk` (David's OK) would let a session read them.
+     - a missing space in `notes.js` (`ACC_SPOKEN ={`).
+     (The fourth, naming the unit tests instead of Wolfram in
+     `docs/theory-sources.md`, was done in #54.)
+  2. The other gravity ideas, none built yet: waves and figures (a mockup
+     exists as a private artifact), the gravity well, the gravity ladder,
+     and a **sine wave section** David asked about (2026-12-19) and then
+     put on hold. Plan for it: the tonic's and the chosen tone's pure sine
+     waves with their sum, a Play button for the two as sine tones (sound
+     only after a press, stops on its own), a plain caption on how often
+     the waves line up, and the usual reduced-motion and screen-reader
+     versions. Mock it up before building.
+  3. Reading the spiral's sources in full (they are cited from records and
+     abstracts only): Chew's thesis and Meredith 2007. Their sites were
+     unreachable; allowing `www.ccarh.org` and `research.gold.ac.uk`
+     (David's OK) would let a session read them.
   4. Older open items: mirror "jazz names first" in the site's CLAUDE.md;
      an optional AAA display panel; a Real Book chord-symbol check (needs a
      PDF, or OK to reach musescore.org); a short test with real people.
