@@ -282,21 +282,37 @@ input[type="number"] {
 .gravity-circle { display: block; width: 100%; max-width: 520px; height: auto; margin: 0 auto; }
 .gravity-steps { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 12px; }
 .gravity-steps .btn { min-height: 44px; }
+.gravity-layout-switch, .gravity-turn { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.gravity-layout-switch { margin-bottom: 8px; }
+.gravity-turn { margin-top: 8px; }
+.gravity-layout-switch .btn, .gravity-turn .btn { min-height: 44px; min-width: 44px; }
+.gravity-circle.is-turning .gpath { animation: none; }
 .gpath { fill: none; stroke: var(--amber); stroke-width: 2; stroke-opacity: 0.55; stroke-linejoin: round;
   stroke-dasharray: 2400; stroke-dashoffset: 0; animation: draw 1.6s var(--ease); }
 @keyframes draw { from { stroke-dashoffset: 2400; } }
 .gcenter { fill: var(--muted); }
 .gnode { cursor: pointer; }
-.gnode circle { fill: var(--surface); stroke: var(--border2); stroke-width: 2; }
-.gnode.is-lydian circle { stroke: var(--amber); }
-.gnode.is-tonic circle { fill: var(--amber); stroke: var(--amber); }
+/* Every dot's edge reaches 3:1 against the card (WCAG 1.4.11); Lydian tones get the accent. */
+.gnode .gdot { fill: var(--surface); stroke: var(--muted2); stroke-width: 2; }
+.gnode.is-lydian .gdot { stroke: var(--amber); }
+.gnode.is-tonic .gdot { fill: var(--amber); stroke: var(--amber); }
 .gnode .gmark { fill: none; stroke: var(--teal); stroke-width: 3; stroke-dasharray: 6 4; }
 .gname { font-family: var(--sans); font-weight: 600; font-size: 17px; fill: var(--white); pointer-events: none; }
 .gnode.is-tonic .gname { fill: var(--on-accent); }
-.grank { font-family: var(--mono); font-size: 14px; fill: var(--muted2); pointer-events: none; }
-.gnode.is-sounding circle { fill: var(--teal); }
+.grank { font-family: var(--sans); font-variant-numeric: tabular-nums; font-size: 14px; fill: var(--muted2); pointer-events: none; }
+.gnode.is-sounding .gdot { fill: var(--teal); }
 .gnode:focus { outline: none; }
-.gnode:focus-visible circle { stroke: var(--teal); stroke-width: 5; }
+.gnode:focus-visible .gdot { stroke: var(--teal); stroke-width: 5; }
+/* The spiral of fifths: the helix, and the two spellings the order never uses. */
+.gspine { fill: none; stroke: var(--muted); stroke-width: 1.5; stroke-linecap: round; }
+.gspine.is-back { stroke-dasharray: 3 5; }
+.gghost circle { fill: none; stroke: var(--muted); stroke-width: 2; stroke-dasharray: 5 4; }
+.gghost text { font-family: var(--sans); font-size: 15px; fill: var(--muted); }
+/* The spiral's box is wider than the circle's, so its text is set larger to draw the same size (about 11 px names, 9 px ranks on a 320 px phone). */
+.gravity-circle[data-layout="spiral"] .gname { font-size: 25px; }
+.gravity-circle[data-layout="spiral"] .grank { font-size: 20px; fill: var(--muted2); }
+.gravity-circle[data-layout="spiral"] .gghost text { font-size: 21px; }
+.gravity-circle[data-layout="spiral"] .gnode.is-tonic .grank { fill: var(--on-accent); }
 .gravity-note { font-size: var(--fs-lg); color: var(--white); margin: 0; }
 @media (max-width: 860px) { .gravity-layout { grid-template-columns: minmax(0, 1fr); } }
 
@@ -402,7 +418,7 @@ input[type="number"] {
 .staff-brace { stroke: var(--muted); stroke-width: 1.5; }
 .staff-glyph { font-family: 'LCE Notation'; font-size: 32px; fill: var(--text); }
 .staff-clef { fill: var(--muted2); }
-.staff-rank { font-family: var(--mono); font-size: var(--fs-xs); fill: var(--amber); }
+.staff-rank { font-family: var(--sans); font-variant-numeric: tabular-nums; font-size: var(--fs-xs); fill: var(--amber); }
 /* 14.4 drawing units × the staff's 1.25 scale = 18 px (staff-view.js). */
 .staff-symbol { font-family: var(--sans); font-size: 14.4px; font-weight: 600; fill: var(--white); }
 .staff-ring { fill: none; stroke: var(--teal); stroke-width: 1.5; }

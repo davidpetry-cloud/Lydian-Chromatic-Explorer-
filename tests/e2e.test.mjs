@@ -2896,3 +2896,150 @@ test('the accessibility statement: skip link, a way back, Back to top and links 
   assert.equal(await app.locator('h1').textContent(), 'Accessibility statement');
   await app.close();
 });
+
+// ---------- Gravity: a spiral of fifths beside the circle (docs/superpowers/specs/2026-12-19-gravity-spiral-design.md) ----------
+
+test('gravity spiral: the switch shows the order on a helix of fifths, and is remembered', async () => {
+  const { page, problems } = await open('/#gravity');
+  assert.equal(await page.getAttribute('#gravity-layout-circle', 'aria-pressed'), 'true');
+  assert.equal(await page.isVisible('#gravity-turn-left'), false);
+  await page.click('#gravity-layout-spiral');
+  assert.equal(await page.getAttribute('#gravity-layout-spiral', 'aria-pressed'), 'true');
+  assert.equal(await page.getAttribute('#gravity-layout-circle', 'aria-pressed'), 'false');
+  assert.equal(await page.getAttribute('#gravity-circle', 'data-layout'), 'spiral');
+  assert.equal(await page.locator('#gravity-circle .gnode').count(), 12);
+  const ghosts = page.locator('#gravity-circle .gghost');
+  assert.equal(await ghosts.count(), 2);
+  assert.deepEqual((await ghosts.locator('text').allTextContents()).sort(), ['A♭', 'C♯']);
+  for (const g of await ghosts.all()) assert.equal(await g.getAttribute('aria-hidden'), 'true');
+  assert.equal(await page.isVisible('#gravity-turn-left'), true);
+  assert.equal(await page.isVisible('#gravity-turn-right'), true);
+  assert.match(await page.textContent('#gravity-hint'), /spiral/);
+  assert.match(await page.textContent('#gravity-hint'), /inferred/);
+  await page.reload();
+  await page.waitForFunction(() => document.getElementById('gravity-circle')?.dataset.layout === 'spiral' && document.querySelectorAll('#gravity-circle .gnode').length === 12);
+  await page.click('#gravity-layout-circle');
+  assert.equal(await page.getAttribute('#gravity-circle', 'data-layout'), 'circle');
+  assert.equal(await page.locator('#gravity-circle .gghost').count(), 0);
+  assert.equal(await page.isVisible('#gravity-turn-left'), false);
+  assert.deepEqual(problems, []);
+  await page.close();
+});
+
+test('gravity spiral: turning keeps the walk, the sound and the scale overlay', async () => {
+  const { page, problems } = await open('/#gravity');
+  await page.click('#gravity-layout-spiral');
+  await page.locator('#gravity-circle .gnode[tabindex="0"]').focus();
+  await page.keyboard.press('ArrowRight');
+  const dot = page.locator('#gravity-circle .gnode[data-rank="2"] .gdot');
+  const before = await dot.getAttribute('cx');
+  await page.click('#gravity-turn-right');
+  assert.notEqual(await dot.getAttribute('cx'), before);
+  assert.equal(await page.getAttribute('#gravity-circle .gnode[data-rank="2"]', 'tabindex'), '0');
+  await page.locator('#gravity-circle .gnode[data-rank="2"]').focus();
+  await page.keyboard.press('Enter');
+  assert.match(await page.textContent('#gravity-note'), /rank 2 of 12/);
+  await playing(page, '#gravity-status');
+  await page.click('#gravity-turn-left');
+  await page.selectOption('#gravity-overlay', 'lydian');
+  assert.equal(await page.locator('#gravity-circle .gnode .gmark').count(), 7);
+  await page.click('#gravity-stop');
+  assert.deepEqual(problems, []);
+  await page.close();
+});
+
+test('gravity spiral: fits a 320 px phone in both themes, with readable edges', async () => {
+  for (const theme of ['dark', 'light']) {
+    const { page, problems } = await open('/#gravity');
+    await page.setViewportSize({ width: 320, height: 800 });
+    await setTheme(page, theme);
+    await page.evaluate(COLOUR_KIT);
+    await page.click('#gravity-layout-spiral');
+    const r = await page.evaluate(() => {
+      const svg = document.getElementById('gravity-circle');
+      const bg = __behind(svg);
+      const edge = (c) => __ratio(__rgb(getComputedStyle(c).stroke), bg);
+      return {
+        wide: document.documentElement.scrollWidth,
+        sizes: [...svg.querySelectorAll('.gnode .gdot')].map((c) => c.getBoundingClientRect().width),
+        nodeEdges: [...svg.querySelectorAll('.gnode .gdot')].map(edge),
+        ghostEdges: [...svg.querySelectorAll('.gghost circle')].map(edge),
+      };
+    });
+    assert.ok(r.wide <= 320, `${theme}: page is ${r.wide} px wide`);
+    for (const w of r.sizes) assert.ok(w >= 24, `${theme}: a dot is only ${w.toFixed(1)} px`);
+    for (const c of [...r.nodeEdges, ...r.ghostEdges]) assert.ok(c >= 3, `${theme}: an edge is ${c.toFixed(2)}:1`);
+    assert.deepEqual(problems, []);
+    await page.close();
+  }
+});
+
+test('gravity spiral: a spelled tonic (F♭, from G♭7) draws without error', async () => {
+  const { page, problems } = await open();
+  await enterChord(page, 'Gb7');
+  await page.click('#tab-gravity');
+  await page.click('#gravity-layout-spiral');
+  assert.equal(await page.locator('#gravity-circle .gnode').count(), 12);
+  assert.match(await page.getAttribute('#gravity-circle .gnode[data-rank="1"]', 'aria-label'), /^F flat\b/);
+  assert.equal(await page.locator('#gravity-circle .gghost').count(), 2);
+  assert.deepEqual(problems, []);
+  await page.close();
+});
+
+test('gravity spiral: rank numbers and note names inside the dots read at 5:1 in both themes', async () => {
+  for (const theme of ['dark', 'light']) {
+    const { page, problems } = await open('/#gravity');
+    await setTheme(page, theme);
+    await page.evaluate(COLOUR_KIT);
+    await page.click('#gravity-layout-spiral');
+    const worst = await page.evaluate(() => Math.min(...[...document.querySelectorAll('#gravity-circle .gnode')].flatMap((g) => {
+      const fill = __rgb(getComputedStyle(g.querySelector('.gdot')).fill);
+      return ['.grank', '.gname'].map((s) => __ratio(__rgb(getComputedStyle(g.querySelector(s)).fill), fill));
+    })));
+    assert.ok(worst >= 5, `${theme}: weakest text in a dot is ${worst.toFixed(2)}:1`);
+    assert.deepEqual(problems, []);
+    await page.close();
+  }
+});
+
+test('gravity spiral: turning never moves the buttons, the hint says how to Tab in, and text stays readable on a phone (review, 2026-12-19)', async () => {
+  for (const width of [320, 1280]) {
+    const { page, problems } = await open('/#gravity');
+    await page.setViewportSize({ width, height: 900 });
+    await page.click('#gravity-layout-spiral');
+    assert.match(await page.textContent('#gravity-hint'), /Tab to the spiral/);
+    const where = async () => page.evaluate(() => { const r = document.getElementById('gravity-turn-right').getBoundingClientRect(); return Math.round(r.top + window.scrollY); });
+    const start = await where();
+    for (let i = 0; i < 12; i++) {
+      await page.click('#gravity-turn-right');
+      assert.equal(await where(), start, `${width}px: Turn right moved after ${i + 1} turns`);
+    }
+    if (width === 320) {
+      const px = await page.evaluate(() => {
+        const svg = document.getElementById('gravity-circle');
+        const k = svg.getBoundingClientRect().width / svg.viewBox.baseVal.width;
+        const size = (sel) => parseFloat(getComputedStyle(svg.querySelector(sel)).fontSize) * k;
+        return { rank: size('.grank'), name: size('.gname') };
+      });
+      assert.ok(px.rank >= 9, `rank numbers draw ${px.rank.toFixed(1)} px`);
+      assert.ok(px.name >= 11, `note names draw ${px.name.toFixed(1)} px`);
+    }
+    assert.deepEqual(problems, []);
+    await page.close();
+  }
+});
+
+test('no slashed zeros: rank numbers are in Outfit, and DM Mono takes its zero from Outfit (David, 2026-12-19)', async () => {
+  const { page, problems } = await open('/#gravity');
+  const fam = (sel) => page.evaluate((s) => getComputedStyle(document.querySelector(s)).fontFamily, sel);
+  assert.match(await fam('#gravity-circle .gnode[data-rank="10"] .grank'), /^"?Outfit/);
+  await page.click('#gravity-layout-spiral');
+  assert.match(await fam('#gravity-circle .gnode[data-rank="10"] .grank'), /^"?Outfit/);
+  assert.match(await fam('#chord-text'), /^"?Plain Zero"?, "?DM Mono/);
+  const face = await page.evaluate(async () => { await document.fonts.ready; return [...document.fonts].some((f) => f.family.replace(/"/g, '') === 'Plain Zero' && f.unicodeRange.toUpperCase() === 'U+30'); });
+  assert.ok(face, 'a Plain Zero face covers only the digit 0');
+  const css = await page.evaluate(() => [...document.styleSheets].flatMap((s) => [...s.cssRules]).map((r) => r.cssText).find((t) => t.startsWith('.staff-rank')));
+  assert.match(css, /font-family: var\(--sans\)/);
+  assert.deepEqual(problems, []);
+  await page.close();
+});

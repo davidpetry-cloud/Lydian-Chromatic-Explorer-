@@ -640,3 +640,18 @@ test('showNotationPref is off unless the player turned notation on', async () =>
     assert.equal(showNotationPref(), false);
   });
 });
+
+test('gravityLayoutPref: the circle unless the player chose the spiral (David, 2026-12-19)', async () => {
+  const { gravityLayoutPref } = await import('../public/js/prefs.js');
+  const box = {};
+  withStorage({ getItem: (k) => box[k] ?? null, setItem: (k, v) => { box[k] = v; } }, () => {
+    assert.equal(gravityLayoutPref(), 'circle');
+    box['lce.gravityLayout'] = '"spiral"';
+    assert.equal(gravityLayoutPref(), 'spiral');
+    box['lce.gravityLayout'] = '"helix"';
+    assert.equal(gravityLayoutPref(), 'circle');
+  });
+  withStorage({ getItem() { throw new Error('blocked'); }, setItem() { throw new Error('blocked'); } }, () => {
+    assert.equal(gravityLayoutPref(), 'circle');
+  });
+});

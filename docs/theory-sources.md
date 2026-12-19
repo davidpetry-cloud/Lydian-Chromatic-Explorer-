@@ -446,6 +446,19 @@ These ship as `pending`: the app refuses them and lists them in Reference.
 None is pending now (2026-11-24): 7sus4, the last, ships with the sus chords
 above. Reference hides the list while it is empty.
 
+## Gravity spiral of fifths (2026-12-19)
+
+The Gravity view can draw the same order on a spiral instead of a circle. It
+adds no new theory claim: the order and its sources are unchanged (see "Scales
+and gravity"). What it adds is a way of drawing.
+
+| Row | Sources | Status |
+|---|---|---|
+| A helix that turns a quarter turn per fifth puts tones a major third apart one above another | Chew, *Towards a Mathematical Model of Tonality* (MIT PhD thesis, 2000; the Spiral Array); Meredith (2007), on the line of fifths and pitch spelling | Shape credited to Chew. Neither text could be read from this environment (the sites were unreachable); both are cited from their abstracts and from citing papers. The quarter-turn and stacked-thirds geometry was checked by computation. |
+| Each spelled note has one place on a line of fifths (F C G D A E B, then sharps rising and flats falling) | Temperley (2000), "The line of fifths", *Music Analysis* 19(3); Meredith (2007) | Known through citing papers, not read directly. The positions (C 0, G 1, F −1, F♯ 6, B♭ −2) are computed from intervals in `notes.js` and checked by unit tests and with Wolfram. |
+| The spiral's two faint circles (♭6 and ♯1 from the tonic, A♭ and C♯ from C) are spellings the order never uses | Computed: the twelve ranks take every line-of-fifths step from −5 to 8 except −4 and 7 | No source needed: it follows from the order above. |
+| The order past rank 7 is inferred | As "Scales and gravity" | The spiral's hint says so in the app. |
+
 ## Not yet used
 
 The four horizontal scales: sources mention them ("Seven Principal Scales and Four Horizontal Scales") but don't agree on the details, so the glossary describes the idea without listing them.

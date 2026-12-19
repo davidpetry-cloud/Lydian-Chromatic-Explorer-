@@ -1,6 +1,33 @@
 # Progress bookmark
 
-Last updated: 2026-12-17 (#42–#48 merged and live: accessibility statement, six UX rules, a second source for "passing chord"; quick UX/UI audit clean).
+Last updated: 2026-12-19 (Gravity spiral of fifths: built on branch `claude/gravity-spiral-1797698484`, draft PR open; Task 4 (reviews) still to do).
+
+## Resume here (2026-12-19)
+
+- **Gravity spiral of fifths**, David's pick from the mockups (Circle | Spiral
+  switch). Spec `docs/superpowers/specs/2026-12-19-gravity-spiral-design.md`,
+  plan `docs/superpowers/plans/2026-12-19-gravity-spiral.md`.
+  - Tasks 1–3 done and committed (line-of-fifths maths, spiral geometry, the
+    switch). Full `npm test` passed, 528/528.
+  - All four tasks done: accessibility review (one contrast fix), security
+    review clean, a fresh whole-branch review with its fixes (the figure no
+    longer resizes as it turns; the path bows around tones it doesn't join;
+    larger text on phones; the hint says how to Tab in), and no slashed zeros
+    anywhere (David). `npm test` 533/533. **Next:** David's yes to merge PR #52.
+  - Deferred small items: the path-drawing animation doesn't replay after a
+    turn until the layout is switched; the phone checks in the browser tests
+    look at the first turn only (geometry tests cover all twelve); a missing
+    space in `notes.js`; theory-sources should name the unit tests, not
+    Wolfram, as the check on line-of-fifths positions.
+  - Calls made while building: the rank number sits inside each spiral dot;
+    the spiral is wider (radius 200, tilt 0.65, a 15° starting turn) so no two
+    dots touch at any turn; every dot edge now reaches 3:1, on the circle too.
+  - To verify sources: Chew (Spiral Array) and Meredith 2007 sites were
+    unreachable; allowing `www.ccarh.org` and `research.gold.ac.uk` would let
+    a session read them.
+- **David's standing wish:** keep offering new ways to see and hear concepts
+  (3D, waves, shapes). Other mockups not yet built: waves and figures, the
+  gravity well, the gravity ladder.
 stands, so any future session (or person) can pick up from here.
 
 ## Live

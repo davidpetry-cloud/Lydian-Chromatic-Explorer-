@@ -236,7 +236,15 @@
       <p class="lede">Twelve tones, one centre. Stack fifths up from the Lydian tonic and each new tone sits a little further from home.</p>
       <div class="gravity-layout" id="gravity-root">
         <div class="gravity-figure card">
-          <svg id="gravity-circle" class="gravity-circle" viewBox="0 0 400 400" role="group" aria-labelledby="h-gravity" aria-describedby="gravity-hint"></svg>
+          <div class="gravity-layout-switch" role="group" aria-label="Draw the order as">
+            <button class="btn" id="gravity-layout-circle" type="button" aria-pressed="true">Circle</button>
+            <button class="btn" id="gravity-layout-spiral" type="button" aria-pressed="false">Spiral</button>
+          </div>
+          <svg id="gravity-circle" class="gravity-circle" data-layout="circle" viewBox="0 0 400 400" role="group" aria-labelledby="h-gravity" aria-describedby="gravity-hint"></svg>
+          <div class="gravity-turn" id="gravity-turn" hidden>
+            <button class="btn" id="gravity-turn-left" type="button"><span aria-hidden="true">↺</span> Turn left</button>
+            <button class="btn" id="gravity-turn-right" type="button">Turn right <span aria-hidden="true">↻</span></button>
+          </div>
           <div class="gravity-steps">
             <button class="btn" id="gravity-prev" type="button"><span aria-hidden="true">◀</span> Previous tone</button>
             <button class="btn" id="gravity-next" type="button">Next tone <span aria-hidden="true">▶</span></button>
