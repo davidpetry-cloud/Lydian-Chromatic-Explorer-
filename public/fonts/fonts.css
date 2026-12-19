@@ -267,3 +267,14 @@
   src: url(./lce-notation.woff2) format('woff2');
   unicode-range: U+E050, U+E062, U+E0A2, U+E260-E264;
 }
+
+/* DM Mono draws a slashed zero; David wants plain zeros (2026-12-19). This
+   face lends DM Mono Outfit's zero and nothing else: --mono lists it first. */
+@font-face {
+  font-family: 'Plain Zero';
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+  src: url(./outfit-300-700-latin.woff2) format('woff2');
+  unicode-range: U+0030;
+}

@@ -4,7 +4,7 @@
 // over a tonic drone and explains where it sits.
 import { noteName, spokenName, pc, parseNote, degreeLabel, asciiName } from '../theory/notes.js';
 import { GRAVITY_DEGREES, gravityOrder, gravitySpiral } from '../theory/gravity.js';
-import { spiralPoint, fitBox, dotRadius } from './spiral-geometry.js';
+import { spiralPoint, dotRadius, routePath, spiralFrame } from './spiral-geometry.js';
 import { PRINCIPAL_SCALES, scalePcs } from '../theory/scales.js';
 import { describeLimit, gravityLayoutPref, writePref } from '../prefs.js';
 import { INSTRUMENTS, BASS_FALLBACK_WORDS, droneMidis } from '../audio/instruments.js';
@@ -19,7 +19,7 @@ const MARK = NODE_R + 3; // a dashed ring just outside the dot; neighbours' ring
 
 const HINTS = {
   circle: 'Each tone is placed round the circle of fifths and numbered by its distance from the tonic, 1 to 12. Tab to the circle, use the arrow keys to walk the order, and press Enter to hear a tone against the tonic.',
-  spiral: 'The same twelve tones on a spiral of fifths: each fifth up turns a quarter turn and climbs a step, so tones a major third apart sit one above another. Ranks 1 to 7 climb without a gap; rank 8 skips a step. The two faint dashed circles are spellings the order never uses. The order past rank 7 is inferred, not quoted from Russell. Turn the spiral with the buttons; arrow keys walk the order and Enter plays a tone.',
+  spiral: 'The same twelve tones on a spiral of fifths: each fifth up turns a quarter turn and climbs a step, so tones a major third apart sit one above another. Ranks 1 to 7 climb without a gap; rank 8 skips a step. The two faint dashed circles are spellings the order never uses. The order past rank 7 is inferred, not quoted from Russell. Turn the spiral with the buttons. Tab to the spiral, use the arrow keys to walk the order, and press Enter to hear a tone against the tonic.',
 };
 
 // Original wording: where each rank sits relative to the tonic.
@@ -125,12 +125,13 @@ export function mountGravity({ app, announce }) {
     const at = (fifths) => {
       const p = spiralPoint(fifths, turn);
       // The rank sits inside the dot, under the name, so labels never collide.
-      return { ...p, r: dotRadius(p.scale), lx: p.x, ly: p.y + 15, ny: p.y - 6 };
+      return { ...p, r: dotRadius(p.scale), lx: p.x, ly: p.y + 15, ny: p.y - 8 };
     };
     const placed = tones.map((t) => ({ note: t.note, rank: t.rank, ...at(t.fifths) }));
     const faint = ghosts.map((g) => ({ note: g.note, ...at(g.fifths) }));
     const all = [...placed, ...faint];
-    const box = fitBox(all.flatMap((n) => [{ x: n.x - n.r, y: n.y - n.r }, { x: n.x + n.r, y: n.y + n.r }]), 6);
+    // One box for every turn, so turning never resizes the figure or moves the buttons.
+    const box = spiralFrame(tones.map((t) => t.fifths), ghosts.map((g) => g.fifths));
     svg.setAttribute('viewBox', [box.x, box.y, box.w, box.h].map((v) => v.toFixed(1)).join(' '));
     // The helix itself, split where it passes behind: the back runs dashed and under everything.
     const span = tones.map((t) => t.fifths).concat(ghosts.map((g) => g.fifths));
@@ -146,7 +147,9 @@ export function mountGravity({ app, announce }) {
       d: run.pts.map((p, i) => `${i ? 'L' : 'M'}${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' '),
     });
     for (const run of runs.filter((r) => r.back)) svg.append(spine(run));
-    const d = placed.map((n, i) => `${i ? 'L' : 'M'}${n.x.toFixed(1)} ${n.y.toFixed(1)}`).join(' ');
+    // Each step bows just enough to clear the tones it doesn't join.
+    const d = [`M${placed[0].x.toFixed(1)} ${placed[0].y.toFixed(1)}`, ...routePath(placed, all).map((s) =>
+      `Q${s.cx.toFixed(1)} ${s.cy.toFixed(1)} ${s.x.toFixed(1)} ${s.y.toFixed(1)}`)].join(' ');
     svg.append(el('path', { class: 'gpath', d, pathLength: 2400, 'aria-hidden': 'true' }));
     for (const run of runs.filter((r) => !r.back)) svg.append(spine(run));
     // Spellings the order never uses (A♭ and C♯ from C): faint, and silent to screen readers.

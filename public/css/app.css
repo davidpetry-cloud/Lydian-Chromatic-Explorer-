@@ -299,7 +299,7 @@ input[type="number"] {
 .gnode .gmark { fill: none; stroke: var(--teal); stroke-width: 3; stroke-dasharray: 6 4; }
 .gname { font-family: var(--sans); font-weight: 600; font-size: 17px; fill: var(--white); pointer-events: none; }
 .gnode.is-tonic .gname { fill: var(--on-accent); }
-.grank { font-family: var(--mono); font-size: 14px; fill: var(--muted2); pointer-events: none; }
+.grank { font-family: var(--sans); font-variant-numeric: tabular-nums; font-size: 14px; fill: var(--muted2); pointer-events: none; }
 .gnode.is-sounding .gdot { fill: var(--teal); }
 .gnode:focus { outline: none; }
 .gnode:focus-visible .gdot { stroke: var(--teal); stroke-width: 5; }
@@ -308,7 +308,10 @@ input[type="number"] {
 .gspine.is-back { stroke-dasharray: 3 5; }
 .gghost circle { fill: none; stroke: var(--muted); stroke-width: 2; stroke-dasharray: 5 4; }
 .gghost text { font-family: var(--sans); font-size: 15px; fill: var(--muted); }
-.gravity-circle[data-layout="spiral"] .grank { font-size: 13px; fill: var(--muted2); }
+/* The spiral's box is wider than the circle's, so its text is set larger to draw the same size (about 11 px names, 9 px ranks on a 320 px phone). */
+.gravity-circle[data-layout="spiral"] .gname { font-size: 25px; }
+.gravity-circle[data-layout="spiral"] .grank { font-size: 20px; fill: var(--muted2); }
+.gravity-circle[data-layout="spiral"] .gghost text { font-size: 21px; }
 .gravity-circle[data-layout="spiral"] .gnode.is-tonic .grank { fill: var(--on-accent); }
 .gravity-note { font-size: var(--fs-lg); color: var(--white); margin: 0; }
 @media (max-width: 860px) { .gravity-layout { grid-template-columns: minmax(0, 1fr); } }
@@ -415,7 +418,7 @@ input[type="number"] {
 .staff-brace { stroke: var(--muted); stroke-width: 1.5; }
 .staff-glyph { font-family: 'LCE Notation'; font-size: 32px; fill: var(--text); }
 .staff-clef { fill: var(--muted2); }
-.staff-rank { font-family: var(--mono); font-size: var(--fs-xs); fill: var(--amber); }
+.staff-rank { font-family: var(--sans); font-variant-numeric: tabular-nums; font-size: var(--fs-xs); fill: var(--amber); }
 /* 14.4 drawing units × the staff's 1.25 scale = 18 px (staff-view.js). */
 .staff-symbol { font-family: var(--sans); font-size: 14.4px; font-weight: 600; fill: var(--white); }
 .staff-ring { fill: none; stroke: var(--teal); stroke-width: 1.5; }

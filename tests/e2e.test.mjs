@@ -3001,3 +3001,45 @@ test('gravity spiral: rank numbers and note names inside the dots read at 5:1 in
     await page.close();
   }
 });
+
+test('gravity spiral: turning never moves the buttons, the hint says how to Tab in, and text stays readable on a phone (review, 2026-12-19)', async () => {
+  for (const width of [320, 1280]) {
+    const { page, problems } = await open('/#gravity');
+    await page.setViewportSize({ width, height: 900 });
+    await page.click('#gravity-layout-spiral');
+    assert.match(await page.textContent('#gravity-hint'), /Tab to the spiral/);
+    const where = async () => page.evaluate(() => { const r = document.getElementById('gravity-turn-right').getBoundingClientRect(); return Math.round(r.top + window.scrollY); });
+    const start = await where();
+    for (let i = 0; i < 12; i++) {
+      await page.click('#gravity-turn-right');
+      assert.equal(await where(), start, `${width}px: Turn right moved after ${i + 1} turns`);
+    }
+    if (width === 320) {
+      const px = await page.evaluate(() => {
+        const svg = document.getElementById('gravity-circle');
+        const k = svg.getBoundingClientRect().width / svg.viewBox.baseVal.width;
+        const size = (sel) => parseFloat(getComputedStyle(svg.querySelector(sel)).fontSize) * k;
+        return { rank: size('.grank'), name: size('.gname') };
+      });
+      assert.ok(px.rank >= 9, `rank numbers draw ${px.rank.toFixed(1)} px`);
+      assert.ok(px.name >= 11, `note names draw ${px.name.toFixed(1)} px`);
+    }
+    assert.deepEqual(problems, []);
+    await page.close();
+  }
+});
+
+test('no slashed zeros: rank numbers are in Outfit, and DM Mono takes its zero from Outfit (David, 2026-12-19)', async () => {
+  const { page, problems } = await open('/#gravity');
+  const fam = (sel) => page.evaluate((s) => getComputedStyle(document.querySelector(s)).fontFamily, sel);
+  assert.match(await fam('#gravity-circle .gnode[data-rank="10"] .grank'), /^"?Outfit/);
+  await page.click('#gravity-layout-spiral');
+  assert.match(await fam('#gravity-circle .gnode[data-rank="10"] .grank'), /^"?Outfit/);
+  assert.match(await fam('#chord-text'), /^"?Plain Zero"?, "?DM Mono/);
+  const face = await page.evaluate(async () => { await document.fonts.ready; return [...document.fonts].some((f) => f.family.replace(/"/g, '') === 'Plain Zero' && f.unicodeRange.toUpperCase() === 'U+30'); });
+  assert.ok(face, 'a Plain Zero face covers only the digit 0');
+  const css = await page.evaluate(() => [...document.styleSheets].flatMap((s) => [...s.cssRules]).map((r) => r.cssText).find((t) => t.startsWith('.staff-rank')));
+  assert.match(css, /font-family: var\(--sans\)/);
+  assert.deepEqual(problems, []);
+  await page.close();
+});

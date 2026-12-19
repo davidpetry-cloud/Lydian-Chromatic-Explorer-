@@ -50,7 +50,7 @@
   /* Type: families */
   --sans:    'Outfit', sans-serif;
   --serif:   'Cormorant Garamond', Georgia, serif;
-  --mono:    'DM Mono', monospace;
+  --mono:    'Plain Zero', 'DM Mono', monospace; /* a plain zero, not DM Mono's slashed one */
   --display: 'Outfit', system-ui, sans-serif;
 
   /* Type: sizes */
