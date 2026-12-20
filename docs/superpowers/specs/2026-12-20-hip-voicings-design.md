@@ -177,3 +177,18 @@ Found by search on 2026-12-20, not yet read in full:
 - The exact example voicings, within the rules above, and their keys.
 - How the examples list is rendered (one player per example, in order).
 - Test design, beyond the checks named above.
+
+## References read (APA 7)
+
+David asked for APA 7 references (2026-12-20). When a source is used in the
+app, its entry in `public/js/data/sources.js` and its row in
+`docs/theory-sources.md` use the same APA 7 form, plus the page numbers the
+claim rests on.
+
+Pellegrin, R. (2023). Salience, common tones, and middleground dissonance in
+the fourth chorus of Brad Mehldau's improvisation on "All the Things You
+Are." *Intégral, 36*, 247–261.
+https://theory.esm.rochester.edu/integral/wp-content/uploads/2023/05/Integral_Vol36_Pellegrin.pdf
+
+(No DOI found on Crossref, 2026-12-20, so the publisher's URL is given.
+Claims used: p. 251 and pp. 255–256.)
