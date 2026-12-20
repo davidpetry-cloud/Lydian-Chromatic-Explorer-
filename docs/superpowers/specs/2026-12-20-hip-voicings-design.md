@@ -86,6 +86,20 @@ writing, the examples, the computed reading under each example, one
 sentence tying the reach to the Lydian Chromatic Concept, practice ideas,
 Try it in Practice, and its sources.
 
+## Credit where credit is due (David, 2026-12-20)
+
+- **The musicians:** each card names the pianist whose sound it describes
+  (with two sources), and says plainly that the examples are original ones
+  written in that manner, not transcriptions of their playing.
+- **The scholars:** every claim on a card carries an APA 7 in-text citation
+  where it is made, with the page when there is one, for example
+  "(Pellegrin, 2023, p. 251)". The full APA 7 reference appears on the
+  Reference page and in `docs/theory-sources.md`.
+- **The concept:** the Lydian tie-in credits George Russell's Lydian
+  Chromatic Concept and the sources the app already uses for it.
+- A test checks that every in-text citation on a card matches a source in
+  the Sources list, and that every cited source is listed.
+
 ## How each example is read (Claude's call, 2026-12-20)
 
 - **The notes played decide the parent scale,** as in Russell's concept: the
