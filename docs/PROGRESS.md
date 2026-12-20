@@ -2,7 +2,27 @@
 
 Last updated: 2026-12-19 (Gravity spiral live in #52; its five sources on the Reference page in #54; nothing open).
 
-## Resume here (2026-12-19)
+## Resume here (2026-12-20)
+
+- **Waiting on David: draft PR #57,** the design for a "Hip voicings" Learn
+  chapter (`docs/superpowers/specs/2026-12-20-hip-voicings-design.md`):
+  original voicings in the manner of Tyner, Corea, Hancock, Evans and
+  Mehldau, each read from its Lydian tonic and ordered from inside to far
+  out; pianists named only with two sources; APA 7 in-text citations.
+  Once approved: write the plan (writing-plans), then build on the same
+  branch. Opus, high. Pellegrin (2023) has been read (David's PDF, kept out
+  of the repo); the other leads still need reading.
+- **APA 7 rule** added to this file's Theory accuracy section (David,
+  2026-12-20). Converting the existing Sources list to APA 7 is a separate,
+  not yet requested task.
+- **Sine waves mockup** done, beside Waves and figures, in the private
+  waves mockup artifact. Not built into the app; its sources (Plomp and
+  Levelt 1965, Roederer, Sethares, OpenStax, HyperPhysics) are unread.
+- **Dependabot:** Playwright 1.66.0 updates (#56 here, #59 on the site)
+  passed their checks and resolve only to the npm registry; they wait on
+  David's go-ahead to merge.
+
+## Earlier (2026-12-19)
 
 - **Live:** the Gravity view's Circle | Spiral switch (#52). The spiral of
   fifths turns with buttons, keeps one size at every turn, and bows its
