@@ -6,9 +6,12 @@ import { LEARN, CHAPTERS } from '../data/learn.js';
 import { HOWTO } from '../data/howto.js';
 import { EXERCISES } from '../data/exercises.js';
 import { VOICE_RULES } from '../data/voicelead.js';
-import { pc } from '../theory/notes.js';
+import { pc, noteName } from '../theory/notes.js';
 import { SOURCES } from '../data/sources.js';
-import { parseChord, chordName, lydianAnalysis } from '../theory/chords.js';
+import { parseChord, chordName, chordNotes, lydianAnalysis } from '../theory/chords.js';
+import { notesReading } from '../theory/voicing-reading.js';
+import { gravityReading } from '../theory/reading.js';
+import { scaleById } from '../theory/scales.js';
 import { voiceProgression } from '../theory/voicing.js';
 import { spellerFor } from '../theory/spelling.js';
 import { drawStaff, staffChord } from './staff-view.js';
@@ -63,11 +66,17 @@ export function mountLearn({ app, announce }) {
     ex.append(make(heading, { text: `Listen: ${example.label}` }));
     if (example.description) ex.append(make('p', { cls: 'hint', text: example.description }));
     const list = make('ol', { cls: 'learn-chords', attrs: { 'aria-label': 'Chords in this example' } });
-    const chords = example.chords.map(({ symbol, beats, midis }) => {
+    // A chord may carry a jazz display name (Hip voicings); the staff and
+    // playback use its basic symbol.
+    const chords = example.chords.map(({ symbol, beats, midis, display }) => {
       const chord = parseChord(symbol);
-      list.append(make('li', { text: `${chordName(chord)} · ${beats} beats` }));
-      return { chord, beats, midis };
+      const name = display ?? chordName(chord);
+      list.append(make('li', { text: `${name} · ${beats} beats` }));
+      return { chord, beats, midis, name };
     });
+    // readFromNotes: each hand-written voicing is read from the notes played
+    // (theory/voicing-reading.js); every other example reads from its chord.
+    const readings = example.readFromNotes ? chords.map((c) => notesReading(c.chord, c.midis)) : null;
     const items = [...list.children];
     const row = make('div', { cls: 'control-row' });
     // The ▶ and ■ symbols are decoration; screen readers hear just the words.
@@ -89,7 +98,7 @@ export function mountLearn({ app, announce }) {
       ? chords.map((c) => ({ bass: 36 + pc(c.chord.bass), upper: c.midis }))
       : voiceProgression(chords.map((c) => c.chord));
     const drawn = () => drawStaff({ chords: chords.map(({ chord }, i) => {
-      const centre = lydianAnalysis(chord).tonic ?? chord.root;
+      const centre = readings?.[i]?.tonic ?? lydianAnalysis(chord).tonic ?? chord.root;
       return staffChord(chord, centre, voiced[i].upper, spellerFor(chord, centre), { count, bass: withBass() });
     }) });
     const staffBox = make('div', { cls: 'learn-staff', attrs: {
@@ -105,6 +114,17 @@ export function mountLearn({ app, announce }) {
     if (count === 'rank') {
       ex.append(make('p', { cls: 'hint staff-numbers', text: 'The numbers on this staff are gravity ranks, not chord tones: 1 is home, and the higher the number, the further from home.' }));
     }
+    if (readings) {
+      const lines = make('ul', { cls: 'hip-reading hint', attrs: { 'aria-label': 'Read from the notes played' } });
+      readings.forEach((r, i) => {
+        const c = chords[i];
+        if (!r) { lines.append(make('li', { text: `${c.name}: no parent scale holds these notes.` })); return; }
+        const played = [36 + pc(c.chord.bass), ...c.midis];
+        const words = gravityReading(played, r.tonic, r.parentNotes, chordNotes(c.chord)).words;
+        lines.append(make('li', { text: `${c.name}: read from ${noteName(r.tonic)} (${scaleById(r.parentScale).name}), ranks ${r.ranks[0]} · ${r.ranks.slice(1).join(' ')}; ${words}.` }));
+      });
+      ex.append(lines);
+    }
     if (example.fault) {
       const fault = make('p', { cls: 'vl-fault' });
       fault.append(make('strong', { text: 'At fault:' }), document.createTextNode(` ${example.fault}`));
@@ -116,7 +136,7 @@ export function mountLearn({ app, announce }) {
       // A second press stops it, like Practice's Play toggles.
       if (active?.play === play) { app.transport.stop('user'); return; }
       if (!(await app.transport.whenReady(app.engine.resume()))) return;
-      const label = `${example.label}: ${chords.map((c) => chordName(c.chord)).join(', ')}`;
+      const label = `${example.label}: ${chords.map((c) => c.name).join(', ')}`;
       // Mark this example active before playing: the first step fires at once.
       clearActive();
       active = { id: key, items, now, label, play };
@@ -178,10 +198,12 @@ export function mountLearn({ app, announce }) {
       const vl = s.chapter === 'voice-leading';
       card.append(exampleBlock({ key: s.id, example: s.example, heading: 'h4', always: vl }));
     }
+    // Several examples per card (Hip voicings), in order.
+    (s.examples ?? []).forEach((example, i) => card.append(exampleBlock({ key: `${s.id}-${i}`, example, heading: 'h4' })));
 
     const foot = make('p', { cls: 'learn-foot hint' });
     if (s.try) {
-      const first = s.try === 'practice' ? s.example?.chords?.[0]?.symbol : null;
+      const first = s.try === 'practice' ? (s.example ?? s.examples?.[0])?.chords?.[0]?.symbol : null;
       const chord = first ? parseChord(first) : null;
       const link = make('a', { text: chord ? `Try ${chordName(chord)} in Practice` : `Try it in ${VIEW_NAMES[s.try]}`, attrs: { href: `#${s.try}` } });
       if (chord) link.addEventListener('click', () => app.practice.setChord(chord, 'learn'));

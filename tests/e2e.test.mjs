@@ -3043,3 +3043,36 @@ test('no slashed zeros: rank numbers are in Outfit, and DM Mono takes its zero f
   assert.deepEqual(problems, []);
   await page.close();
 });
+
+// Hip voicings (plan 2026-12-21): several examples per card, each read from its notes.
+test('Hip voicings: a card shows several examples, each with its reading from the notes', async () => {
+  const { page, problems } = await open('/#learn');
+  const card = page.locator('#learn-fourths');
+  const examples = await card.locator('.learn-example').count();
+  assert.ok(examples >= 2 && examples <= 4, `${examples} examples`);
+  for (let i = 0; i < examples; i++) {
+    const ex = card.locator('.learn-example').nth(i);
+    assert.equal(await ex.locator('.hip-reading li').count(), await ex.locator('.learn-chords li').count());
+  }
+  const first = await card.locator('.hip-reading li').first().textContent();
+  assert.match(first, /read from F/);
+  assert.match(first, /ranks 4 · 6 5 4 3/);
+  assert.deepEqual(problems, []);
+  await page.close();
+});
+
+test('Hip voicings: the Voice leading staves still read from each chord, as before', async () => {
+  const { page } = await open('/#learn');
+  // Notation-font glyphs (private-use characters) are stripped; the rest is the chord names and numbers.
+  assert.deepEqual(await page.$$eval('#vl-guide-tones .learn-staff', (els) => els.map((e) => e.textContent.replace(/[\ue000-\uf8ff]/g, ''))),
+    ['D–711357G711357CΔ711357', 'D–7137G7173CΔ7137']);
+  await page.close();
+});
+
+test('Hip voicings: no sideways page scroll at 320 px', async () => {
+  const page = await browser.newPage({ viewport: { width: 320, height: 640 } });
+  await page.goto(server.url + '/#learn');
+  await page.waitForSelector('#learn-fourths .learn-example');
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= 320));
+  await page.close();
+});
