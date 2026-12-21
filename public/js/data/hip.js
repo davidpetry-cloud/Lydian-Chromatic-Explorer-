@@ -182,7 +182,7 @@ export const HIP = Object.freeze([
     title: 'Upper-structure triads',
     paragraphs: [
       'Over a dominant 7th, keep the 3rd and 7th in the left hand and put a triad on top: the triad supplies the tensions (“Upper Structure,” n.d.). It is a voicing approach developed by jazz pianists and arrangers (“Upper Structure,” n.d.): a polychord, two chords sounding at once (Hutchinson, n.d.-b).',
-      'A D triad over C7 gives the 9th, ♯11 and 13th: C7♯11. An A♭ triad over C7 gives the ♭13, the root and the ♯9: an altered dominant. Spelled by its role, the ♯9 is D♯, the note an A♭ triad would call E♭.',
+      'A D triad over C7 gives the 9th, ♯11 and 13th: C7♯11. An A♭ triad over C7 gives the ♯5, the root and the ♯9: C7alt, the altered dominant, which Russell lists as a 7th with ♯5 and ♯9 (Russell, 2001). Spelled by role, the ♯5 is G♯ and the ♯9 is D♯, the notes an A♭ triad would call A♭ and E♭.',
     ],
     credit: 'No single pianist: a shared technique. The examples are original, written for this app.',
     examples: [
@@ -193,14 +193,15 @@ export const HIP = Object.freeze([
       }),
       example({
         label: 'A♭ over C7, then FΔ9',
-        description: 'E and B♭ in the left hand, an A♭ triad on top (C, D♯ and A♭ as C7 spells them): C7alt. Then FΔ9 as A, C, E, G.',
-        chords: [ch('C7alt', 4, [52, 58, 60, 63, 68], 'A♭/C7'), ch('Fmaj9', 8, [57, 60, 64, 67], 'FΔ9')],
+        description: 'E and B♭ in the left hand, an A♭ triad on top, spelled as C7alt spells it: C (root), D♯ (♯9) and G♯ (♯5). Then FΔ9 as A, C, E, G.',
+        chords: [ch('C7alt', 4, [52, 58, 60, 63, 68]), ch('Fmaj9', 8, [57, 60, 64, 67], 'FΔ9')],
       }),
     ],
     reach: 10,
     tieIn: 'Read from its notes, D over C7 sits on C in the Lydian Flat Seventh scale, and its B♭ reaches rank 10: further from home than any note in the cards before it, though still a note of its parent scale (Russell, 2001). A♭ over C7 reads from E, Lydian Augmented, and its bass C is rank 8.',
     ideas: [
       'Over one C7, alternate D on top and A♭ on top, and listen to the distance change.',
+      'Add the 13th, A, above the A♭ triad. Calling the A♭ the ♯5 (G♯) rather than the ♭13 leaves the name 13 free for it.',
       'Play the upper structure alone, with no left hand, and hear which chord the triad suggests by itself.',
     ],
     sources: ['wikipedia-upper-structure', 'hutchinson-polychords', 'russell-2001'],

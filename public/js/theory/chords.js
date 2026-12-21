@@ -41,7 +41,7 @@ const ROWS = [
   // modal tonics (p. 29); see docs/theory-sources.md (2026-11-24).
   q('7s5', '7♯5', ['7#5', '+7', '7+'], ['1', '3', '#5', 'b7'], '3', 'lydian-augmented', 'verified', CHART_A,
     'Chart A also lists it in Lydian Diminished, Lydian Flat Seventh and Auxiliary Augmented; this app uses the most ingoing home.'),
-  q('7alt', 'altered', ['7alt', 'alt'], ['1', '3', 'b7', 'b2', '#2', '#4', 'b6'], '3', 'lydian-augmented', 'verified', CHART_A,
+  q('7alt', 'altered', ['7alt', 'alt'], ['1', '3', 'b7', 'b2', '#2', '#4', '#5'], '3', 'lydian-augmented', 'verified', CHART_A,
     'Chart A lists the altered tensions (♯5 with ♭9, ♯9 or ♯11) on this mode; the name “altered” is the common jazz name.'),
   q('dim7', 'diminished 7', ['dim7', '°7', 'o7'], ['1', 'b3', 'b5', 'bb7'], 'b5', 'lydian-diminished', 'verified', ['french-chart-a', 'italianpiano'],
     'Chart A also lists it in Auxiliary Diminished; this app uses the more ingoing home. The second source agrees on Lydian Diminished but names no mode, so the tonic awaits a book check.'),
@@ -161,7 +161,7 @@ const PLAIN = { 5: 7, 9: 2, 11: 5, 13: 9 };
 
 /**
  * chordMember as it reads on a staff: altered 5ths and tensions carry their
- * ♯ or ♭ (♯5, ♭9, ♯11, ♭13); the 3rd and 7th stay plain, since the chord's
+ * ♯ or ♭ (♯5, ♭9, ♯9, ♯11); the 3rd and 7th stay plain, since the chord's
  * quality already says which they are (David, 2026-12-14).
  */
 export function chordToneLabel(chord, note) {
