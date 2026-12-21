@@ -527,7 +527,7 @@ A second example beside "ii–V–I as one gravity" in The theory (David, 2026-1
 
 | Claim | Sources | Notes |
 |---|---|---|
-| The ii of a minor ii–V–i is half-diminished (m7♭5) | `wikipedia-ii-v-i` ("Ii–V–I progression," n.d.); `hutchinson-jazz-voicings`' chapter names ø7 as m7(♭5) in jazz | Wikipedia used because no textbook page on the minor ii–V–i was reachable (Hutchinson has none; Open Music Theory refused the request). |
+| The ii of a minor ii–V–i is half-diminished (m7♭5) | `wikipedia-ii-v-i` ("Ii–V–I progression," n.d.); Hutchinson's "Jazz Chord Basics" page also names ø7 as m7(♭5) in jazz (read, not cited in the app) | Wikipedia used because no textbook page on the minor ii–V–i was reachable (Hutchinson has none; Open Music Theory refused the request). |
 | Its V is an altered dominant | `keller-rootless` (Keller, 2002, p. 26: "The altered dominant is used as the V in a minor ii-V-i progression"); `wikipedia-ii-v-i` (its example's V is G♭9) | Agree. |
 | The last chord varies | `wikipedia-ii-v-i` ends on Cm(Δ7); this example ends on C–7, as David plays it | Said in the app rather than picking one. |
 | The three chords' Lydian tonics: A♭ Lydian, F Lydian Diminished, E♭ Lydian | Computed from each chord's verified row above (Russell, 2001) | Eight different chord notes, so no seven-note scale holds all three. |
@@ -537,6 +537,16 @@ References (APA 7):
 Ii–V–I progression. (n.d.). In *Wikipedia*. Retrieved December 21, 2026, from https://en.wikipedia.org/wiki/Ii%E2%80%93V%E2%80%93I_progression
 
 Keller, R. (2002). *Rootless voicings for jazz* [Course notes, Music 84]. Harvey Mudd College. https://www.cs.hmc.edu/courses/2002/fall/mus84/rootless.pdf
+
+## "Maiden Voyage" changes (2026-12-21)
+
+On the Hip voicings sus card (David, 2026-12-21). The chord symbols only; the voicings are original.
+
+| Claim | Sources | Notes |
+|---|---|---|
+| 32-bar AABA, two chords per section: A–7/D and C–7/F (A), B♭–7/E♭ and a fourth chord (B) | `wikipedia-maiden-voyage` ("Maiden Voyage," n.d.), which cites the Real Book, Owens and Hancock | **One source read.** A second (jazzstandards.com or similar) was blocked by the network; asked David to allow it. |
+| The fourth chord: the Real Book writes A♭–7/D♭; Thomas Owens hears C♯–13, which the E in the recording supports | `wikipedia-maiden-voyage` | Sources differ; the app plays Owens's reading and names both. |
+| Each sus chord reads from the Lydian tonic a whole step below its bass (C, E♭, D♭); C♯–13 reads from E | Computed from the notes played (`notesReading`) | |
 
 ## Not yet used
 
