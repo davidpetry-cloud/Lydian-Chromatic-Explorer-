@@ -3,6 +3,8 @@
 // Each section names its tradition, Russell's Lydian Chromatic Concept,
 // classical voice leading, or both, and cites the sources in sources.js.
 // "Ideas" are practice suggestions, not rules from either tradition.
+import { HIP } from './hip.js';
+
 const section = (s) => Object.freeze({ ideas: [], try: null, ...s });
 
 // Chapters render in this order; a chapter with no sections yet is skipped.
@@ -13,6 +15,7 @@ export const CHAPTERS = Object.freeze([
   { id: 'exercises', title: 'Exercises' },
   { id: 'tension', title: 'Tension and release' },
   { id: 'voice-leading', title: 'Voice leading' },
+  { id: 'hip', title: 'Hip voicings' },
 ].map((c) => Object.freeze(c)));
 
 export const LEARN = Object.freeze([
@@ -325,4 +328,5 @@ export const LEARN = Object.freeze([
     try: 'practice',
     sources: ['geneseo-dominant-seventh', 'harmony-musicianship-lt7', 'wikipedia-harmonic-rhythm', 'britannica-harmonic-rhythm', 'wikipedia-pedal-point', 'puget-sound-pedal', 'omt-inversion', 'wikipedia-first-inversion'],
   }),
+  ...HIP,
 ]);

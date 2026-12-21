@@ -5,10 +5,10 @@ import { SOURCES } from '../public/js/data/sources.js';
 import { parseChord } from '../public/js/theory/chords.js';
 
 const tension = ['scale-dial', 'gravity-distance', 'pedal-point', 'harmonic-rhythm', 'line-over-chords', 'suspension', 'passing-diminished'];
-const ids = ['what-it-is', 'home-away', 'ingoing-outgoing', 'vertical', 'horizontal', 'why-use-it', 'two-views', ...tension, 'voice-leading-bass'];
+const ids = ['what-it-is', 'home-away', 'ingoing-outgoing', 'vertical', 'horizontal', 'why-use-it', 'two-views', ...tension, 'voice-leading-bass', 'fourths', 'so-what', 'sus-triad', 'rootless-ab', 'triads-over', 'upper-structure'];
 const known = new Set(SOURCES.map((s) => s.id));
 
-test('fifteen sections, in chapter order', () => {
+test('twenty-one sections, in chapter order (Hip voicings adds six)', () => {
   assert.deepEqual(LEARN.map((s) => s.id), ids);
 });
 
@@ -54,9 +54,9 @@ test('the tendency-tone examples end on a plain C triad', () => {
   assert.equal(LEARN.find((s) => s.id === 'voice-leading-bass').example.chords[2].symbol, 'C');
 });
 
-test('six chapters, in order, with their titles', () => {
-  assert.deepEqual(CHAPTERS.map((c) => c.id), ['concept', 'theory', 'purpose', 'exercises', 'tension', 'voice-leading']);
-  assert.deepEqual(CHAPTERS.map((c) => c.title), ['What it is', 'The theory', 'Why use it', 'Exercises', 'Tension and release', 'Voice leading']);
+test('seven chapters, in order, with their titles', () => {
+  assert.deepEqual(CHAPTERS.map((c) => c.id), ['concept', 'theory', 'purpose', 'exercises', 'tension', 'voice-leading', 'hip']);
+  assert.deepEqual(CHAPTERS.map((c) => c.title), ['What it is', 'The theory', 'Why use it', 'Exercises', 'Tension and release', 'Voice leading', 'Hip voicings']);
 });
 
 test('every section belongs to a chapter, and the stops sit where the plan puts them', () => {
@@ -67,6 +67,7 @@ test('every section belongs to a chapter, and the stops sit where the plan puts 
     'what-it-is': 'concept', 'home-away': 'theory', 'ingoing-outgoing': 'theory', vertical: 'theory', horizontal: 'theory',
     'why-use-it': 'purpose', 'two-views': 'purpose', 'voice-leading-bass': 'voice-leading',
     ...Object.fromEntries(tension.map((id) => [id, 'tension'])),
+    ...Object.fromEntries(['fourths', 'so-what', 'sus-triad', 'rootless-ab', 'triads-over', 'upper-structure'].map((id) => [id, 'hip'])),
   });
   // Sections run in chapter order, so the page reads top to bottom.
   const order = LEARN.map((s) => CHAPTERS.findIndex((c) => c.id === s.chapter));

@@ -1831,8 +1831,8 @@ test('changing the chord type keeps the slash bass', async () => {
 
 test('Learn: chapters of sections, each example plays and shows where it is', async () => {
   const { page, problems } = await open('/#learn');
-  assert.equal(await page.locator('#view-learn .learn-section').count(), 15);
-  assert.equal(await page.locator('#view-learn .learn-section > h3').count(), 15);
+  assert.equal(await page.locator('#view-learn .learn-section').count(), 21);
+  assert.equal(await page.locator('#view-learn .learn-section > h3').count(), 21);
   const section = page.locator('#learn-horizontal');
   await section.locator('.learn-play').click();
   await page.waitForFunction(() => /D–7/.test(document.querySelector('#learn-horizontal .learn-now').textContent));
@@ -1896,11 +1896,11 @@ test('Learn: the tradition label follows the heading', async () => {
 test('Learn: a contents list links to each chapter that has content, in order', async () => {
   const { page } = await open('/#learn');
   const links = page.locator('nav.learn-contents a');
-  assert.deepEqual(await links.allTextContents(), ['What it is', 'The theory', 'Why use it', 'Exercises', 'Tension and release', 'Voice leading']);
+  assert.deepEqual(await links.allTextContents(), ['What it is', 'The theory', 'Why use it', 'Exercises', 'Tension and release', 'Voice leading', 'Hip voicings']);
   const chapters = await page.$$eval('#view-learn .learn-chapter', (els) => els.map((e) => e.id));
-  assert.deepEqual(chapters, ['learn-concept', 'learn-theory', 'learn-purpose', 'learn-exercises', 'learn-tension', 'learn-voice-leading']);
+  assert.deepEqual(chapters, ['learn-concept', 'learn-theory', 'learn-purpose', 'learn-exercises', 'learn-tension', 'learn-voice-leading', 'learn-hip']);
   assert.deepEqual(await page.$$eval('#view-learn .learn-chapter > h2', (els) => els.map((e) => e.textContent)),
-    ['What it is', 'The theory', 'Why use it', 'Exercises', 'Tension and release', 'Voice leading']);
+    ['What it is', 'The theory', 'Why use it', 'Exercises', 'Tension and release', 'Voice leading', 'Hip voicings']);
   for (const [i, id] of chapters.entries()) {
     await links.nth(i).focus();
     await page.keyboard.press('Enter');

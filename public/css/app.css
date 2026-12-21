@@ -335,6 +335,9 @@ input[type="number"] {
 .learn-chords li[aria-current="true"] { border-color: var(--amber); box-shadow: inset 0 0 0 2px var(--amber); color: var(--white); }
 .learn-foot { margin: 12px 0 0; }
 .hip-reading { list-style: none; padding: 0; margin: 0 0 12px; display: grid; gap: 4px; }
+.learn-tiein { margin: 12px 0 0; }
+/* APA references may hold a long URL: let it wrap rather than widen the page (WCAG 1.4.10). */
+#sources-list li { overflow-wrap: anywhere; }
 .learn-staff { overflow-x: auto; max-width: 100%; margin: 0 0 12px; border-radius: var(--r); }
 .learn-staff .staff { max-width: none; }
 .learn-staff:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }

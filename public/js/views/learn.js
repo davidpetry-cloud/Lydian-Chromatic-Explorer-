@@ -183,6 +183,8 @@ export function mountLearn({ app, announce }) {
     card.append(make('h3', { text: s.title, attrs: { id: `learn-h-${s.id}` } }));
     card.append(make('p', { cls: `learn-tradition is-${s.tradition}`, text: TRADITION[s.tradition] }));
     for (const p of s.paragraphs) card.append(make('p', { text: p }));
+    // Hip voicings: who the card credits, and (after the examples) its tie-in.
+    if (s.credit) card.append(make('p', { cls: 'learn-credit hint', text: s.credit }));
 
     if (s.ideas.length) {
       const ul = make('ul', { cls: 'learn-ideas', attrs: { 'aria-label': 'Ideas to try' } });
@@ -200,6 +202,11 @@ export function mountLearn({ app, announce }) {
     }
     // Several examples per card (Hip voicings), in order.
     (s.examples ?? []).forEach((example, i) => card.append(exampleBlock({ key: `${s.id}-${i}`, example, heading: 'h4' })));
+    if (s.tieIn) {
+      const tie = make('p', { cls: 'learn-tiein' });
+      tie.append(make('strong', { text: 'In gravity: ' }), document.createTextNode(s.tieIn));
+      card.append(tie);
+    }
 
     const foot = make('p', { cls: 'learn-foot hint' });
     if (s.try) {
