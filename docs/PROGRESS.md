@@ -1,32 +1,50 @@
 # Progress bookmark
 
-Last updated: 2026-12-21 (Hip voicings chapter built in draft PR #57; waiting for David's yes).
-stands, so any future session (or person) can pick up from here.
+Last updated: 2026-12-21 (Hip voicings live in #57; minor ii–V–i and "Maiden Voyage" live in #58; nothing open).
+
+This file says where the work stands, so any future session (or person) can pick up from here.
 
 ## Resume here (2026-12-21)
 
-- **Waiting on David: draft PR #57** (branch `claude/hip-voicings-1797797651`).
-  Learn has a new chapter, "Hip voicings": six cards ordered from inside
-  to far out (fourths, So What, sus triad, rootless A/B, triads over a
-  bass, upper structures). Each card plays two to four original voicings
-  on the staff and reads each chord from the notes played: its Lydian
-  tonic, parent scale and the rank of every note. Pianists are named only
-  with two sources (Tyner, Corea, Hancock, Evans). Mehldau has one source
-  so is not named yet; Jarrett has no card. Every claim has an APA 7
-  in-text citation, and the new sources are on the Reference page.
+- **Live (#57): Learn's "Hip voicings" chapter.** Six cards, ordered from
+  inside to far out: fourths, So What, sus triad, rootless A/B, triads
+  over a bass, and upper structures. Each card plays original voicings and
+  reads each chord from the notes played: its Lydian tonic, its parent
+  scale and the rank of every note. Every claim carries an APA 7 citation.
   Spec `docs/superpowers/specs/2026-12-20-hip-voicings-design.md`, plan
-  `docs/superpowers/plans/2026-12-21-hip-voicings.md`. All 550 tests pass.
-- **Sources for David to fetch** (as PDFs, kept out of the repo), to name
-  more pianists or add a second source:
-  - Waters, K., on Herbie Hancock's harmony (the UC Irvine copy would
-    not load here).
-  - Levine, M., *The Jazz Piano Book* (Sher Music, 1989).
-  - Arthurs (2011) or another written study of Brad Mehldau's voicings.
-  - Any written study of Keith Jarrett's voicings.
-- **Two cards lean on Wikipedia** for the pianist's name (So What/Evans and
-  Hancock's sus voicing); `docs/theory-sources.md` says so. A textbook
-  source would replace them.
-- **Sine waves mockup** done in the private waves mockup artifact; not built
+  `docs/superpowers/plans/2026-12-21-hip-voicings.md`.
+- **Also in #57 (David, 2026-12-21): the altered chord names its raised
+  5th ♯5, not ♭13.** C7alt spells it G♯, which leaves the 13th free for a
+  player who adds it. This applies across the whole app.
+- **Live (#58): two additions.**
+  - A minor ii–V–i in C minor (D–7(♭5), G7(♭9), C–7) sits beside "ii–V–I
+    as one gravity". It reads from three Lydian tonics (A♭, F Lydian
+    Diminished, E♭). Sources: Keller (2002, p. 26) and Wikipedia.
+  - The "Maiden Voyage" changes are on the Hancock sus card, in original
+    voicings. Sources differ on the fourth chord (Real Book A♭–7/D♭,
+    Owens C♯–13); the card names both and plays Owens's reading.
+- **Open, needs David (as PDFs, kept out of the repo):**
+  - A second source for the "Maiden Voyage" changes: a Real Book page or
+    Henry Martin's *Enjoying Jazz*. Only Wikipedia has been read so far;
+    jazzstandards.com lists no changes.
+  - Levine, M., *The Jazz Piano Book* (Sher Music, 1989), or Waters on
+    Hancock. Either would replace the Wikipedia-only credits for Evans
+    (So What) and Hancock (sus). David chose to ship those credits as
+    they are.
+  - Arthurs (2011) or another study of Brad Mehldau's voicings, so he can
+    be named. Any study of Keith Jarrett's voicings, for a Jarrett card.
+- **Small items from the hip-voicings review, not yet done** (Sonnet,
+  medium):
+  - The Tyner sentence overstates; merge its two citations into one
+    parenthesis.
+  - One rootless-card idea is cited to the Bill Evans article, but the
+    idea comes from Siskind.
+  - The sus card's text says "G7" where the chord list shows G13.
+  - The reading line for A♭/C7 names C "♯5 from E"; by role it is B♯.
+  - `notesReading` has no unit test for its fallback branch.
+  - The inline "Try … in Practice" links are 18 px tall, short of the
+    44 px aim.
+- **Sine waves mockup:** in the private waves mockup artifact; not built
   into the app; its sources are unread.
 
 ## Earlier (2026-12-19)
