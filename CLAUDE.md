@@ -61,6 +61,12 @@ Every visible change follows WCAG 2.2 AA and the easy-navigation rule above (Dav
   F♯). A classical name (augmented sixth, German sixth) appears only as a
   cross-reference for classical players, never as the main label, and
   only with two sources.
+- References in APA 7 (David, 2026-12-20): cite every source in APA 7,
+  with an in-text citation (author, year, page) where each claim is made
+  and the full reference on the Reference page and in
+  `docs/theory-sources.md`. Give credit where it is due: name every
+  musician and scholar whose work a page draws on. Use a DOI when one
+  exists, else the publisher's URL.
 - Scales and the gravity order are computed from intervals in
   `public/js/theory/`; never hand-write note lists.
 - Any change to theory data needs a source per row in

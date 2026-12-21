@@ -366,7 +366,15 @@ test('chordToneLabel marks altered 5ths and tensions with ♯ or ♭', () => {
   assert.equal(tone('Cm7b5', 'G♭'), '♭5');
   assert.equal(tone('C7b9', 'D♭'), '♭9');
   assert.equal(tone('C7#9', 'D♯'), '♯9');
-  assert.equal(tone('C7alt', 'A♭'), '♭13');
+  assert.equal(tone('C7alt', 'G♯'), '♯5');
+});
+
+test('the altered chord names its raised 5th ♯5 and spells it by role (David, 2026-12-21)', async () => {
+  const { spellerFor, spelledName } = await import('../public/js/theory/spelling.js');
+  const c = parseChord('C7alt');
+  assert.ok(chordNotes(c).some((n) => noteName(n) === 'G♯'), 'C7alt holds G♯');
+  assert.ok(!chordNotes(c).some((n) => noteName(n) === 'A♭'), 'C7alt holds no A♭');
+  assert.equal(spelledName(spellerFor(c, null)(68)), 'G♯4');
 });
 
 test('chordToneLabel leaves 3rds, 7ths and natural tensions plain', () => {

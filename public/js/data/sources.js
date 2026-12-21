@@ -1,9 +1,10 @@
 // Sources behind the theory data and the glossary. Ids are used in
 // QUALITIES[*].sources and GLOSSARY[*].sources. See docs/theory-sources.md.
-const s = (id, citation, url, kind) => Object.freeze({ id, citation, url, kind });
+// cite: the APA 7 in-text key ("Author, Year"), set for sources cited in text.
+const s = (id, citation, url, kind, cite = null) => Object.freeze({ id, citation, url, kind, cite });
 
 export const SOURCES = Object.freeze([
-  s('russell-2001', 'George Russell, Lydian Chromatic Concept of Tonal Organization, 4th ed. (Brookline, MA: Concept Publishing, 2001).', null, 'primary'),
+  s('russell-2001', 'Russell, G. (2001). Lydian chromatic concept of tonal organization (4th ed.). Concept Publishing.', null, 'primary', 'Russell, 2001'),
   s('italianpiano', 'Italian Piano, “George Russell Lydian Chromatic Concept, explained, full lesson.”', 'https://www.italianpiano.com/music-lessons/george-russell-lydian-chromatic-concept/', 'secondary'),
   s('french-2018', 'Andy French, “Lydian Chromatic Concept of Tonal Organization, Part 3” (2018).', 'https://www.andyfrench.co.uk/2018/05/lydian-chromatic-concept-of-tonal-organization-part-3/', 'secondary'),
   s('tjps', 'The Jazz Piano Site, “Lydian Chromatic Concept.”', 'https://www.thejazzpianosite.com/jazz-piano-lessons/modern-jazz-theory/lydian-chromatic-concept/', 'secondary'),
@@ -38,11 +39,11 @@ export const SOURCES = Object.freeze([
   s('pianowithjonny-rootless', 'Piano With Jonny, “Rootless Voicings.”', 'https://pianowithjonny.com/piano-lessons/rootless-voicings/', 'secondary'),
   s('tjps-rootless', 'The Jazz Piano Site, “Rootless Chord Voicings.”', 'https://www.thejazzpianosite.com/?p=458', 'secondary'),
   // Textbooks and university course pages (kind 'textbook'), read in full on 2026-11-24.
-  s('hutchinson-jazz-voicings', 'Robert Hutchinson, Music Theory for the 21st-Century Classroom (University of Puget Sound), §31.7 “Jazz Chord Voicings.”', 'https://musictheory.pugetsound.edu/mt21c/JazzChordVoicings.html', 'textbook'),
-  s('hutchinson-quartal', 'Robert Hutchinson, Music Theory for the 21st-Century Classroom (University of Puget Sound), §32.3 “Quartal, Quintal, and Secundal Harmony.”', 'https://musictheory.pugetsound.edu/mt21c/QuintalHarmony.html', 'textbook'),
+  s('hutchinson-jazz-voicings', 'Hutchinson, R. (n.d.-a). Jazz chord voicings (§31.7). In Music theory for the 21st-century classroom. University of Puget Sound.', 'https://musictheory.pugetsound.edu/mt21c/JazzChordVoicings.html', 'textbook', 'Hutchinson, n.d.-a'),
+  s('hutchinson-quartal', 'Hutchinson, R. (n.d.-c). Quartal, quintal, and secundal harmony (§32.3). In Music theory for the 21st-century classroom. University of Puget Sound.', 'https://musictheory.pugetsound.edu/mt21c/QuintalHarmony.html', 'textbook', 'Hutchinson, n.d.-c'),
   s('sfcm-four-part', 'San Francisco Conservatory of Music, harmony supplement, ch. 5, “Procedures of Four-Part Writing”: open and close position.', 'https://sfcm.edu/sites/default/files/sfcm-theory/harmony_supplements/chap_05/chap_05.pdf', 'textbook'),
   s('haupers-berklee', 'Mitch Haupers (Associate Professor, Berklee College of Music), “There Are No Shortcuts: Good chords come to those who wait”: four-way close and drop 2 and 4.', 'https://college.berklee.edu/node/1030532', 'textbook'),
-  s('keller-rootless', 'Robert Keller, “Rootless Voicings for Jazz” (Harvey Mudd College, Music 84 course notes, February 2002).', 'https://www.cs.hmc.edu/courses/2002/fall/mus84/rootless.pdf', 'textbook'),
+  s('keller-rootless', 'Keller, R. (2002). Rootless voicings for jazz [Course notes, Music 84]. Harvey Mudd College.', 'https://www.cs.hmc.edu/courses/2002/fall/mus84/rootless.pdf', 'textbook', 'Keller, 2002'),
   s('acevedo-rush-quartal', 'Stefanie Acevedo and Toby W. Rush, Music Theory 21c, “Quartal Harmony.”', 'https://tobyrush.com/book/text/twc/twc04.html', 'textbook'),
   s('brick-fourths', 'Andy Brick, Contemporary Music Theory (HMU 415, Stevens Institute of Technology), class notes 4, “Chords by Fourths.”', 'https://personal.stevens.edu/~abrick/contemp_theory/contemp_theory_notes_04.html', 'textbook'),
   s('brick-seconds', 'Andy Brick, Contemporary Music Theory (HMU 415, Stevens Institute of Technology), class notes 6, “Chords by seconds” and clusters.', 'https://personal.stevens.edu/~abrick/contemp_theory/contemp_theory_notes_06.html', 'textbook'),
@@ -54,7 +55,7 @@ export const SOURCES = Object.freeze([
   s('omt-applied', 'Open Music Theory, “Applied chords”: the chromatically raised tone tends to be the leading tone of the tonicized key.', 'https://openmusictheory.github.io/appliedChords.html', 'textbook'),
   s('wikipedia-dim7', 'Wikipedia, “Diminished seventh chord”: built of minor thirds, its inversions are symmetrical; in jazz it often acts as a passing chord (F–F♯°7–G7).', 'https://en.wikipedia.org/wiki/Diminished_seventh_chord', 'secondary'),
   s('watkins-chord-progression', 'Mark Watkins (Director of Jazz Studies, Brigham Young University–Idaho), “Chord Progression,” from Fundamentals of Jazz Improvisation: What Everybody Thinks You Already Know, item 23 “Diminished passing chords”: B♭ B° | C– C♯° | D–, a diminished chord on the raised root between two chords a whole step apart.', 'https://content.byui.edu/file/be14498b-aa3f-4b2a-b9e6-4fb3fdbd1d12/1/14%20Chord%20Progresion.pdf', 'textbook'),
-  s('hutchinson-sus', 'Robert Hutchinson, Music Theory for the 21st-Century Classroom (University of Puget Sound), §6.5 “Simple ‘Sus’ Chords”: a 4th (sus4) or a major 2nd (sus2) in place of the 3rd.', 'https://musictheory.pugetsound.edu/mt21c/SimpleSusChords.html', 'textbook'),
+  s('hutchinson-sus', 'Hutchinson, R. (n.d.-d). Simple “sus” chords (§6.5). In Music theory for the 21st-century classroom. University of Puget Sound.', 'https://musictheory.pugetsound.edu/mt21c/SimpleSusChords.html', 'textbook', 'Hutchinson, n.d.-d'),
   s('hutchinson-chord-symbols', 'Robert Hutchinson, Music Theory for the 21st-Century Classroom (University of Puget Sound), §31.2 “Chord Symbol Specifics”: “sus” means 4, so C7sus is C–F–G–B♭.', 'https://musictheory.pugetsound.edu/mt21c/ChordSymbolSpecifics.html', 'textbook'),
   s('omt-lead-sheet', 'Open Music Theory, “Lead-Sheet Chord Symbols” handout: Csus(4), Csus2 and C7sus4 with their figures.', 'https://openmusictheory.github.io/Graphics/Handouts/LSandFBsymbols.pdf', 'textbook'),
   s('hutchinson-parallels', 'Robert Hutchinson, Music Theory for the 21st-Century Classroom (University of Puget Sound), §26.3 “Objectionable Parallels.”', 'https://musictheory.pugetsound.edu/mt21c/ObjectionableParallels.html', 'textbook'),
@@ -74,6 +75,19 @@ export const SOURCES = Object.freeze([
   s('temperley-1997', 'David Temperley, “An Algorithm for Harmonic Analysis,” Music Perception 15, no. 1 (1997): 31–68: notes placed on an endless line of fifths, so F♯ and G♭ sit apart.', 'https://doi.org/10.2307/40285738', 'academic'),
   s('temperley-2000', 'David Temperley, “The Line of Fifths,” Music Analysis 19, no. 3 (2000): 289–319: why spelled notes need a line that never closes.', 'https://doi.org/10.1111/1468-2249.00122', 'academic'),
   s('moss-2023', 'Fabian C. Moss, Markus Neuwirth and Martin Rohrmeier, “The Line of Fifths and the Co-evolution of Tonal Pitch-Classes,” Journal of Mathematics and Music 17, no. 2 (2023): 173–197.', 'https://infoscience.epfl.ch/record/293313', 'academic'),
+  // Hip voicings (2026-12-21), in APA 7. Wikipedia only where nothing better
+  // was reachable; see docs/theory-sources.md.
+  s('pellegrin-2023', 'Pellegrin, R. (2023). Salience, common tones, and middleground dissonance in the fourth chorus of Brad Mehldau’s improvisation on “All the Things You Are.” Intégral, 36, 247–261.', 'https://theory.esm.rochester.edu/integral/wp-content/uploads/2023/05/Integral_Vol36_Pellegrin.pdf', 'academic', 'Pellegrin, 2023'),
+  s('satterthwaite-2020', 'Satterthwaite, G. (2020). Beyond fourths and pentatonics: A critical analysis of selected recordings of McCoy Tyner from 1962 to 1963 [Doctoral dissertation, University of North Texas]. UNT Digital Library.', 'https://digital.library.unt.edu/ark:/67531/metadc1703303/', 'academic', 'Satterthwaite, 2020'),
+  s('linna-2019', 'Linna, S. (2019). McCoy Tyner, modal jazz, and the dominant chord [Doctoral dissertation, Sibelius Academy of the University of the Arts Helsinki]. EST Publication Series 50.', 'https://taju.uniarts.fi/handle/11111/1017', 'academic', 'Linna, 2019'),
+  s('colligan-fourths', 'Colligan, G. (n.d.). Chord doctor: Fourth voicings. Keyboard. Copy shared for teaching by City College of San Francisco.', 'https://fog.ccsf.edu/~rmauleon/Fourth_voicing_article.pdf', 'secondary', 'Colligan, n.d.'),
+  s('siskind-2022', 'Siskind, J. (2022). Playing solo jazz piano. Indiana University Press. Chapter B, “Three positions of the left hand.”', 'https://jeremysiskind.com/wp-content/uploads/2022/12/Chapter-B-1.pdf', 'textbook', 'Siskind, 2022'),
+  s('hutchinson-polychords', 'Hutchinson, R. (n.d.-b). Polychords (§32.4). In Music theory for the 21st-century classroom. University of Puget Sound.', 'https://musictheory.pugetsound.edu/mt21c/polychords.html', 'textbook', 'Hutchinson, n.d.-b'),
+  s('wikipedia-so-what-chord', 'So What chord. (n.d.). In Wikipedia. Retrieved December 21, 2026, from https://en.wikipedia.org/wiki/So_What_chord', 'https://en.wikipedia.org/wiki/So_What_chord', 'secondary', '“So What Chord,” n.d.'),
+  s('wikipedia-bill-evans', 'Bill Evans. (n.d.). In Wikipedia. Retrieved December 21, 2026, from https://en.wikipedia.org/wiki/Bill_Evans', 'https://en.wikipedia.org/wiki/Bill_Evans', 'secondary', '“Bill Evans,” n.d.'),
+  s('wikipedia-suspended-chord', 'Suspended chord. (n.d.). In Wikipedia. Retrieved December 21, 2026, from https://en.wikipedia.org/wiki/Suspended_chord', 'https://en.wikipedia.org/wiki/Suspended_chord', 'secondary', '“Suspended Chord,” n.d.'),
+  s('wikipedia-maiden-voyage', 'Maiden Voyage (composition). (n.d.). In Wikipedia. Retrieved December 21, 2026, from https://en.wikipedia.org/wiki/Maiden_Voyage_(composition)', 'https://en.wikipedia.org/wiki/Maiden_Voyage_(composition)', 'secondary', '“Maiden Voyage,” n.d.'),
+  s('wikipedia-upper-structure', 'Upper structure. (n.d.). In Wikipedia. Retrieved December 21, 2026, from https://en.wikipedia.org/wiki/Upper_structure', 'https://en.wikipedia.org/wiki/Upper_structure', 'secondary', '“Upper Structure,” n.d.'),
   s('kvr-forum', 'KVR Audio Music Theory Forum, “George Russell’s Lydian Chromatic Concept of Tonal…,” page 2.', 'https://www.kvraudio.com/forum/viewtopic.php?t=227223&start=15', 'secondary'),
 ]);
 

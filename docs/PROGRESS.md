@@ -1,8 +1,35 @@
 # Progress bookmark
 
-Last updated: 2026-12-19 (Gravity spiral live in #52; its five sources on the Reference page in #54; nothing open).
+Last updated: 2026-12-21 (Hip voicings chapter built in draft PR #57; waiting for David's yes).
+stands, so any future session (or person) can pick up from here.
 
-## Resume here (2026-12-19)
+## Resume here (2026-12-21)
+
+- **Waiting on David: draft PR #57** (branch `claude/hip-voicings-1797797651`).
+  Learn has a new chapter, "Hip voicings": six cards ordered from inside
+  to far out (fourths, So What, sus triad, rootless A/B, triads over a
+  bass, upper structures). Each card plays two to four original voicings
+  on the staff and reads each chord from the notes played: its Lydian
+  tonic, parent scale and the rank of every note. Pianists are named only
+  with two sources (Tyner, Corea, Hancock, Evans). Mehldau has one source
+  so is not named yet; Jarrett has no card. Every claim has an APA 7
+  in-text citation, and the new sources are on the Reference page.
+  Spec `docs/superpowers/specs/2026-12-20-hip-voicings-design.md`, plan
+  `docs/superpowers/plans/2026-12-21-hip-voicings.md`. All 550 tests pass.
+- **Sources for David to fetch** (as PDFs, kept out of the repo), to name
+  more pianists or add a second source:
+  - Waters, K., on Herbie Hancock's harmony (the UC Irvine copy would
+    not load here).
+  - Levine, M., *The Jazz Piano Book* (Sher Music, 1989).
+  - Arthurs (2011) or another written study of Brad Mehldau's voicings.
+  - Any written study of Keith Jarrett's voicings.
+- **Two cards lean on Wikipedia** for the pianist's name (So What/Evans and
+  Hancock's sus voicing); `docs/theory-sources.md` says so. A textbook
+  source would replace them.
+- **Sine waves mockup** done in the private waves mockup artifact; not built
+  into the app; its sources are unread.
+
+## Earlier (2026-12-19)
 
 - **Live:** the Gravity view's Circle | Spiral switch (#52). The spiral of
   fifths turns with buttons, keeps one size at every turn, and bows its

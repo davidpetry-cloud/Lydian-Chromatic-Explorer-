@@ -734,7 +734,7 @@ test('the chord table lists verified chords and the book citation is there', asy
   await page.fill('#ref-search', 'suspended');
   assert.equal(await page.locator('#chord-table tbody tr:not([hidden])').count(), 4);
   assert.match(await page.textContent('#chord-table'), /D–7|C–7/);
-  assert.match(await page.textContent('#sources-list'), /Concept Publishing, 2001/);
+  assert.match(await page.textContent('#sources-list'), /Russell, G\. \(2001\)\. Lydian chromatic concept of tonal organization \(4th ed\.\)\. Concept Publishing\./);
   await page.close();
 });
 
@@ -1831,8 +1831,8 @@ test('changing the chord type keeps the slash bass', async () => {
 
 test('Learn: chapters of sections, each example plays and shows where it is', async () => {
   const { page, problems } = await open('/#learn');
-  assert.equal(await page.locator('#view-learn .learn-section').count(), 15);
-  assert.equal(await page.locator('#view-learn .learn-section > h3').count(), 15);
+  assert.equal(await page.locator('#view-learn .learn-section').count(), 21);
+  assert.equal(await page.locator('#view-learn .learn-section > h3').count(), 21);
   const section = page.locator('#learn-horizontal');
   await section.locator('.learn-play').click();
   await page.waitForFunction(() => /D–7/.test(document.querySelector('#learn-horizontal .learn-now').textContent));
@@ -1896,11 +1896,11 @@ test('Learn: the tradition label follows the heading', async () => {
 test('Learn: a contents list links to each chapter that has content, in order', async () => {
   const { page } = await open('/#learn');
   const links = page.locator('nav.learn-contents a');
-  assert.deepEqual(await links.allTextContents(), ['What it is', 'The theory', 'Why use it', 'Exercises', 'Tension and release', 'Voice leading']);
+  assert.deepEqual(await links.allTextContents(), ['What it is', 'The theory', 'Why use it', 'Exercises', 'Tension and release', 'Voice leading', 'Hip voicings']);
   const chapters = await page.$$eval('#view-learn .learn-chapter', (els) => els.map((e) => e.id));
-  assert.deepEqual(chapters, ['learn-concept', 'learn-theory', 'learn-purpose', 'learn-exercises', 'learn-tension', 'learn-voice-leading']);
+  assert.deepEqual(chapters, ['learn-concept', 'learn-theory', 'learn-purpose', 'learn-exercises', 'learn-tension', 'learn-voice-leading', 'learn-hip']);
   assert.deepEqual(await page.$$eval('#view-learn .learn-chapter > h2', (els) => els.map((e) => e.textContent)),
-    ['What it is', 'The theory', 'Why use it', 'Exercises', 'Tension and release', 'Voice leading']);
+    ['What it is', 'The theory', 'Why use it', 'Exercises', 'Tension and release', 'Voice leading', 'Hip voicings']);
   for (const [i, id] of chapters.entries()) {
     await links.nth(i).focus();
     await page.keyboard.press('Enter');
@@ -3041,5 +3041,38 @@ test('no slashed zeros: rank numbers are in Outfit, and DM Mono takes its zero f
   const css = await page.evaluate(() => [...document.styleSheets].flatMap((s) => [...s.cssRules]).map((r) => r.cssText).find((t) => t.startsWith('.staff-rank')));
   assert.match(css, /font-family: var\(--sans\)/);
   assert.deepEqual(problems, []);
+  await page.close();
+});
+
+// Hip voicings (plan 2026-12-21): several examples per card, each read from its notes.
+test('Hip voicings: a card shows several examples, each with its reading from the notes', async () => {
+  const { page, problems } = await open('/#learn');
+  const card = page.locator('#learn-fourths');
+  const examples = await card.locator('.learn-example').count();
+  assert.ok(examples >= 2 && examples <= 4, `${examples} examples`);
+  for (let i = 0; i < examples; i++) {
+    const ex = card.locator('.learn-example').nth(i);
+    assert.equal(await ex.locator('.hip-reading li').count(), await ex.locator('.learn-chords li').count());
+  }
+  const first = await card.locator('.hip-reading li').first().textContent();
+  assert.match(first, /read from F/);
+  assert.match(first, /ranks 4 · 6 5 4 3/);
+  assert.deepEqual(problems, []);
+  await page.close();
+});
+
+test('Hip voicings: the Voice leading staves still read from each chord, as before', async () => {
+  const { page } = await open('/#learn');
+  // Notation-font glyphs (private-use characters) are stripped; the rest is the chord names and numbers.
+  assert.deepEqual(await page.$$eval('#vl-guide-tones .learn-staff', (els) => els.map((e) => e.textContent.replace(/[\ue000-\uf8ff]/g, ''))),
+    ['D–711357G711357CΔ711357', 'D–7137G7173CΔ7137']);
+  await page.close();
+});
+
+test('Hip voicings: no sideways page scroll at 320 px', async () => {
+  const page = await browser.newPage({ viewport: { width: 320, height: 640 } });
+  await page.goto(server.url + '/#learn');
+  await page.waitForSelector('#learn-fourths .learn-example');
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= 320));
   await page.close();
 });

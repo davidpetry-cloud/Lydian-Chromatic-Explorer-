@@ -241,7 +241,7 @@ names them in a Note column.
 | half-diminished (m7♭5) | ♭5 or ♯4, whichever spells the parent with fewer accidentals | Lydian | Lydian +IV "min 7th ♭5" | mcclimon: p. 29, +IV = "minor seventh ♭5" | Verified |
 | diminished triad | ♭5 / ♯4 | Lydian | Not named. It is m7♭5 without the 7th (Lydian +IV). | — | **Inferred**: David chose on 2026-11-24 to ship it so labelled. Its cited sources name m7♭5, not the triad. |
 | 7♯5 | 3 or ♭4, fewer accidentals | Lydian Augmented | LA +V "7th +5"; **also** LD VII, L♭7 II and Aux Aug II, +IV, +V | mcclimon: p. 29, +V = "seventh +5 chords" | Verified; other homes named |
-| altered (7alt) | 3 or ♭4 | Lydian Augmented | LA +V: "7th +5 ♭9", "+9 +11", "7th +5 +9", "7th +5 +11" | mcclimon: p. 29, +V = "seventh +5 chords" fixes the tonic. Levine's table confirms the notes (the altered chord is VII of melodic minor) but not the tonic. | Verified |
+| altered (7alt) | 3 or ♭4 | Lydian Augmented | LA +V: "7th +5 ♭9", "+9 +11", "7th +5 +9", "7th +5 +11" | mcclimon: p. 29, +V = "seventh +5 chords" fixes the tonic. Levine's table confirms the notes (the altered chord is VII of melodic minor) but not the tonic. The raised 5th is named and spelled ♯5 (G♯ in C7alt), as Russell's labels write it ("+5"), not ♭13 (David, 2026-12-21): a player may add the 13th as well. | Verified |
 | minor-major 7 | ♭3 | Lydian Augmented | LA VI "min +7"; **also** LD I "Dim Maj 7th" | mcclimon: p. 29, VI = "minor and altered minor chords" fixes the tonic. Levine (CmM7 = C melodic minor = E♭ Lydian Augmented) confirms the notes. | Verified; second home named |
 | diminished 7 | ♭5 / ♯4 | Lydian Diminished | LD +IV "Dim tetrachord"; **also** Aux Dim +IV | italianpiano: Russell derives the diminished seventh chord from Lydian Diminished. It names no mode, and may be reading "Dim Maj 7th" (see below). | Verified on the scale; **the tonic waits for the book check**, and the app says so |
 | 7♭9 | ♭7 | Lydian Diminished | LD II "7th ♭9"; **also** LD VII and the auxiliary diminished scales | mcclimon: p. 29, II = "seventh and altered seventh chords" | Verified; other homes named |
@@ -458,6 +458,68 @@ and gravity"). What it adds is a way of drawing.
 | Each spelled note has one place on a line of fifths (F C G D A E B, then sharps rising and flats falling) | `temperley-2000`: Temperley, "The Line of Fifths", *Music Analysis* 19(3): 289–319 (2000); `temperley-1997`: Temperley, *Music Perception* 15(1): 31–68 (1997); `moss-2023`: Moss, Neuwirth and Rohrmeier, *Journal of Mathematics and Music* 17(2): 173–197 (2023); `meredith-2007` | Full texts not read here; details checked on Crossref (2026-12-19). The positions (C 0, G 1, F −1, F♯ 6, B♭ −2) are computed from intervals in `notes.js` and checked by `tests/gravity.test.mjs`. All five sources are listed on the app's Reference page, under the glossary's Spiral of fifths entry. |
 | The spiral's two faint circles (♭6 and ♯1 from the tonic, A♭ and C♯ from C) are spellings the order never uses | Computed: the twelve ranks take every line-of-fifths step from −5 to 8 except −4 and 7 | No source needed: it follows from the order above. |
 | The order past rank 7 is inferred | As "Scales and gravity" | The spiral's hint says so in the app. |
+
+## Hip voicings (2026-12-21)
+
+For the Learn chapter "Hip voicings"
+(`docs/superpowers/specs/2026-12-20-hip-voicings-design.md`). Every pianist
+named needs two independent sources saying they are known for the technique;
+every technique needs two sources. The examples are original; each one's
+Lydian tonic and ranks are computed from the notes played
+(`public/js/theory/voicing-reading.js`), so they need no source of their own.
+Wikipedia is used only where nothing better could be reached in this session,
+and said so.
+
+| Row | Sources (in-text key) | What they say | Verdict |
+|---|---|---|---|
+| Voicings stacked in fourths (quartal) | `hutchinson-quartal` (Hutchinson, n.d.-c, §32.3); `colligan-fourths` (Colligan, n.d.); `wikipedia-so-what-chord` | Hutchinson: quartal harmony is chords stacked entirely or mostly in fourths. Colligan: fourth voicings, as used by jazz pianists. | Agree |
+| McCoy Tyner is known for fourths | `satterthwaite-2020` (p. 1, and abstract); `linna-2019` (abstract); `colligan-fourths` | Satterthwaite: Tyner is recognised mostly for quartal harmony and pentatonic scales (he argues the picture is too narrow). Linna: writing on Tyner emphasises scales and quartal harmony (he also stresses Tyner's dominant chords). Colligan: Tyner's name is "almost synonymous" with fourths in jazz. | Agree, named. Both dissertations say the label is too narrow; the card says so. |
+| Chick Corea uses fourths | `colligan-fourths`; `wikipedia-so-what-chord` | Colligan names Corea, with Tyner and Hancock, among pianists who use fourth voicings. Wikipedia: Tyner's similar voicings were an early influence on Corea. | Agree, named |
+| The So What chord: three perfect fourths and a major third on top, a minor 11th shape | `wikipedia-so-what-chord`; `wikipedia-bill-evans` | Both: Evans used it on Miles Davis's "So What"; the Bill Evans article credits him with it, after Mark Levine's name for it. | Agree, named. **Both are Wikipedia**; Levine's *The Jazz Piano Book* (cited by both) is the book check wanted. |
+| A triad or 7th chord over another bass reads as a sus chord | `hutchinson-sus` (Hutchinson, n.d.-d, §6.5); `wikipedia-maiden-voyage` | Hutchinson: a 4th in place of the 3rd. Wikipedia: Am7 over D read as D–9 with a suspended 4th. | Agree |
+| Herbie Hancock is known for sus chords | `wikipedia-suspended-chord`; `wikipedia-maiden-voyage` | Hancock described the structural chord of "Maiden Voyage" as a 7th chord with a suspended 4th; Ted Gioia and Jerry Coker call its chords suspended. | Named, **both Wikipedia**. Waters's Hancock chapter (UC Irvine course reading) could not be read here; for David to check. |
+| Rootless voicings, A form (3 5 7 9) and B form (7 9 3 5) | `keller-rootless` (Keller, 2002); `hutchinson-jazz-voicings` (Hutchinson, n.d.-a, §31.7) | Keller: Type A 3-5-7-9, Type B 7-9-3-5. | Agree (already the app's rootless rule) |
+| Bill Evans left the root to the bass | `wikipedia-bill-evans`; `siskind-2022` (p. XVII) | Wikipedia: one of his traits is excluding the root, leaving it to the bassist. Siskind: Evans often plays the essential tones and adds the bass note afterwards, or omits it. | Agree, named |
+| Upper-structure triads: a triad on top of a fuller chord | `wikipedia-upper-structure`; `hutchinson-polychords` (Hutchinson, n.d.-b, §32.4) | Wikipedia: a major or minor triad in the top notes of a more complex harmony, a voicing approach of jazz pianists and arrangers. Hutchinson: a polychord is two chords, often two triads, sounding at once. | Agree; no single pianist named |
+| Triads over chords they don't spell | `pellegrin-2023` (pp. 255–256); `hutchinson-polychords`; `wikipedia-upper-structure` | Pellegrin: right-hand triads that don't correspond to the chord changes, including a stepwise descent of major triads. | Agree on the technique |
+| Brad Mehldau is known for it | `pellegrin-2023` only | Pellegrin analyses one Mehldau improvisation (pp. 251, 255–256). | **One source: Mehldau is not named on the card.** Stuhlmacher (Euromac 2017) is about a sighing motif, not triads; its file has moved. Arthurs (2011) not reached. For David to fetch. |
+| Keith Jarrett and a specific voicing | none found | — | **No card** |
+
+### References (APA 7)
+
+Bill Evans. (n.d.). In *Wikipedia*. Retrieved December 21, 2026, from https://en.wikipedia.org/wiki/Bill_Evans
+
+Colligan, G. (n.d.). Chord doctor: Fourth voicings. *Keyboard*. Copy shared for teaching by City College of San Francisco. https://fog.ccsf.edu/~rmauleon/Fourth_voicing_article.pdf
+
+Hutchinson, R. (n.d.-a). Jazz chord voicings (§31.7). In *Music theory for the 21st-century classroom*. University of Puget Sound. https://musictheory.pugetsound.edu/mt21c/JazzChordVoicings.html
+
+Hutchinson, R. (n.d.-b). Polychords (§32.4). In *Music theory for the 21st-century classroom*. University of Puget Sound. https://musictheory.pugetsound.edu/mt21c/polychords.html
+
+Hutchinson, R. (n.d.-c). Quartal, quintal, and secundal harmony (§32.3). In *Music theory for the 21st-century classroom*. University of Puget Sound. https://musictheory.pugetsound.edu/mt21c/QuintalHarmony.html
+
+Hutchinson, R. (n.d.-d). Simple “sus” chords (§6.5). In *Music theory for the 21st-century classroom*. University of Puget Sound. https://musictheory.pugetsound.edu/mt21c/SimpleSusChords.html
+
+Keller, R. (2002). *Rootless voicings for jazz* [Course notes, Music 84]. Harvey Mudd College. https://www.cs.hmc.edu/courses/2002/fall/mus84/rootless.pdf
+
+Linna, S. (2019). *McCoy Tyner, modal jazz, and the dominant chord* [Doctoral dissertation, Sibelius Academy of the University of the Arts Helsinki]. EST Publication Series 50. https://taju.uniarts.fi/handle/11111/1017
+
+Maiden Voyage (composition). (n.d.). In *Wikipedia*. Retrieved December 21, 2026, from https://en.wikipedia.org/wiki/Maiden_Voyage_(composition)
+
+Pellegrin, R. (2023). Salience, common tones, and middleground dissonance in the fourth chorus of Brad Mehldau's improvisation on "All the Things You Are." *Intégral, 36*, 247–261. https://theory.esm.rochester.edu/integral/wp-content/uploads/2023/05/Integral_Vol36_Pellegrin.pdf
+
+Russell, G. (2001). *Lydian chromatic concept of tonal organization* (4th ed.). Concept Publishing.
+
+Satterthwaite, G. (2020). *Beyond fourths and pentatonics: A critical analysis of selected recordings of McCoy Tyner from 1962 to 1963* [Doctoral dissertation, University of North Texas]. UNT Digital Library. https://digital.library.unt.edu/ark:/67531/metadc1703303/
+
+Siskind, J. (2022). *Playing solo jazz piano*. Indiana University Press. https://jeremysiskind.com/wp-content/uploads/2022/12/Chapter-B-1.pdf
+
+So What chord. (n.d.). In *Wikipedia*. Retrieved December 21, 2026, from https://en.wikipedia.org/wiki/So_What_chord
+
+Suspended chord. (n.d.). In *Wikipedia*. Retrieved December 21, 2026, from https://en.wikipedia.org/wiki/Suspended_chord
+
+Upper structure. (n.d.). In *Wikipedia*. Retrieved December 21, 2026, from https://en.wikipedia.org/wiki/Upper_structure
+
+No DOI was found for these on Crossref; publishers' or authors' URLs are given.
 
 ## Not yet used
 
