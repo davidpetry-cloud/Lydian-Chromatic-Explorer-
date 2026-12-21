@@ -544,7 +544,7 @@ On the Hip voicings sus card (David, 2026-12-21). The chord symbols only; the vo
 
 | Claim | Sources | Notes |
 |---|---|---|
-| 32-bar AABA, two chords per section: A–7/D and C–7/F (A), B♭–7/E♭ and a fourth chord (B) | `wikipedia-maiden-voyage` ("Maiden Voyage," n.d.), which cites the Real Book, Owens and Hancock | **One source read.** A second (jazzstandards.com or similar) was blocked by the network; asked David to allow it. |
+| 32-bar AABA, two chords per section: A–7/D and C–7/F (A), B♭–7/E♭ and a fourth chord (B) | `wikipedia-maiden-voyage` ("Maiden Voyage," n.d.), which cites the Real Book, Owens and Hancock | **One source read.** jazzstandards.com (allowed 2026-12-21) gives no changes, only a pointer to Henry Martin's *Enjoying Jazz* (Schirmer). A second source still needed: a Real Book page or Martin's book as a PDF from David. |
 | The fourth chord: the Real Book writes A♭–7/D♭; Thomas Owens hears C♯–13, which the E in the recording supports | `wikipedia-maiden-voyage` | Sources differ; the app plays Owens's reading and names both. |
 | Each sus chord reads from the Lydian tonic a whole step below its bass (C, E♭, D♭); C♯–13 reads from E | Computed from the notes played (`notesReading`) | |
 
