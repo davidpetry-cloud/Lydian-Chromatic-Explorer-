@@ -1834,10 +1834,10 @@ test('Learn: chapters of sections, each example plays and shows where it is', as
   assert.equal(await page.locator('#view-learn .learn-section').count(), 21);
   assert.equal(await page.locator('#view-learn .learn-section > h3').count(), 21);
   const section = page.locator('#learn-horizontal');
-  await section.locator('.learn-play').click();
+  await section.locator('.learn-play').first().click();
   await page.waitForFunction(() => /D–7/.test(document.querySelector('#learn-horizontal .learn-now').textContent));
   await page.waitForFunction(() => document.querySelectorAll('#learn-horizontal [aria-current="true"]').length === 1);
-  await section.locator('.learn-stop').click();
+  await section.locator('.learn-stop').first().click();
   await page.waitForFunction(() => document.getElementById('live').textContent === 'Stopped');
   assert.equal(await page.locator('#learn-horizontal [aria-current="true"]').count(), 0);
   assert.deepEqual(problems, []);
@@ -1867,7 +1867,7 @@ test('Learn: the first chord is highlighted as soon as an example starts', async
 
 test('Learn: changing the Practice chord does not replace a playing example', async () => {
   const { page } = await open('/#learn');
-  await page.locator('#learn-horizontal .learn-play').click();
+  await page.locator('#learn-horizontal .learn-play').first().click();
   await playing(page);
   await page.click('#tab-practice');
   await enterChord(page, 'G7');
@@ -2451,7 +2451,7 @@ test('Learn: voice-leading staves number each note by its place in its own chord
   // The bass stop in the same chapter counts chord tones too.
   assert.match(await page.locator('#learn-voice-leading-bass .learn-staff svg').getAttribute('aria-label'), /chord tone/);
   // Learn numbers chord tones everywhere, except the one stop that teaches ranks.
-  assert.match(await page.locator('#learn-horizontal .learn-staff svg').getAttribute('aria-label'), /chord tone \d/);
+  assert.match(await page.locator('#learn-horizontal .learn-staff svg').first().getAttribute('aria-label'), /chord tone \d/);
   assert.match(await page.locator('#learn-gravity-distance .learn-staff svg').getAttribute('aria-label'), /rank \d/);
   assert.doesNotMatch(await page.locator('#learn-gravity-distance .learn-staff svg').getAttribute('aria-label'), /chord tone/);
   assert.match(await page.locator('#learn-gravity-distance .staff-numbers').textContent(), /gravity rank/i);
@@ -3074,5 +3074,18 @@ test('Hip voicings: no sideways page scroll at 320 px', async () => {
   await page.goto(server.url + '/#learn');
   await page.waitForSelector('#learn-fourths .learn-example');
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= 320));
+  await page.close();
+});
+
+test('Learn: the minor ii–V–i plays beside the major one, each chord read from its own Lydian tonic', async () => {
+  const { page, problems } = await open('/#learn');
+  const section = page.locator('#learn-horizontal');
+  assert.equal(await section.locator('.learn-play').count(), 2);
+  assert.match(await section.locator('.learn-chords').nth(1).textContent(), /D–7\(♭5\).*G7\(♭9\).*C–7/s);
+  await section.locator('.learn-play').nth(1).click();
+  await page.waitForFunction(() => /D–7\(♭5\)/.test(document.querySelectorAll('#learn-horizontal .learn-now')[1].textContent));
+  await section.locator('.learn-stop').nth(1).click();
+  await page.waitForFunction(() => document.getElementById('live').textContent === 'Stopped');
+  assert.deepEqual(problems, []);
   await page.close();
 });

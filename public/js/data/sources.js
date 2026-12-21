@@ -88,6 +88,7 @@ export const SOURCES = Object.freeze([
   s('wikipedia-suspended-chord', 'Suspended chord. (n.d.). In Wikipedia. Retrieved December 21, 2026, from https://en.wikipedia.org/wiki/Suspended_chord', 'https://en.wikipedia.org/wiki/Suspended_chord', 'secondary', '“Suspended Chord,” n.d.'),
   s('wikipedia-maiden-voyage', 'Maiden Voyage (composition). (n.d.). In Wikipedia. Retrieved December 21, 2026, from https://en.wikipedia.org/wiki/Maiden_Voyage_(composition)', 'https://en.wikipedia.org/wiki/Maiden_Voyage_(composition)', 'secondary', '“Maiden Voyage,” n.d.'),
   s('wikipedia-upper-structure', 'Upper structure. (n.d.). In Wikipedia. Retrieved December 21, 2026, from https://en.wikipedia.org/wiki/Upper_structure', 'https://en.wikipedia.org/wiki/Upper_structure', 'secondary', '“Upper Structure,” n.d.'),
+  s('wikipedia-ii-v-i', 'Ii–V–I progression. (n.d.). In Wikipedia. Retrieved December 21, 2026, from https://en.wikipedia.org/wiki/Ii%E2%80%93V%E2%80%93I_progression', 'https://en.wikipedia.org/wiki/Ii%E2%80%93V%E2%80%93I_progression', 'secondary', '“Ii–V–I Progression,” n.d.'),
   s('kvr-forum', 'KVR Audio Music Theory Forum, “George Russell’s Lydian Chromatic Concept of Tonal…,” page 2.', 'https://www.kvraudio.com/forum/viewtopic.php?t=227223&start=15', 'secondary'),
 ]);
 
