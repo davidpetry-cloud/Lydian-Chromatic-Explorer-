@@ -1,26 +1,33 @@
 # Progress bookmark
 
-Last updated: 2026-12-19 (Gravity spiral live in #52; its five sources on the Reference page in #54; nothing open).
+Last updated: 2026-12-21 (Hip voicings chapter built in draft PR #57; waiting for David's yes).
+stands, so any future session (or person) can pick up from here.
 
-## Resume here (2026-12-20)
+## Resume here (2026-12-21)
 
-- **Waiting on David: draft PR #57,** the design for a "Hip voicings" Learn
-  chapter (`docs/superpowers/specs/2026-12-20-hip-voicings-design.md`):
-  original voicings in the manner of Tyner, Corea, Hancock, Evans and
-  Mehldau, each read from its Lydian tonic and ordered from inside to far
-  out; pianists named only with two sources; APA 7 in-text citations.
-  Once approved: write the plan (writing-plans), then build on the same
-  branch. Opus, high. Pellegrin (2023) has been read (David's PDF, kept out
-  of the repo); the other leads still need reading.
-- **APA 7 rule** added to this file's Theory accuracy section (David,
-  2026-12-20). Converting the existing Sources list to APA 7 is a separate,
-  not yet requested task.
-- **Sine waves mockup** done, beside Waves and figures, in the private
-  waves mockup artifact. Not built into the app; its sources (Plomp and
-  Levelt 1965, Roederer, Sethares, OpenStax, HyperPhysics) are unread.
-- **Dependabot:** Playwright 1.66.0 updates (#56 here, #59 on the site)
-  passed their checks and resolve only to the npm registry; they wait on
-  David's go-ahead to merge.
+- **Waiting on David: draft PR #57** (branch `claude/hip-voicings-1797797651`).
+  Learn has a new chapter, "Hip voicings": six cards ordered from inside
+  to far out (fourths, So What, sus triad, rootless A/B, triads over a
+  bass, upper structures). Each card plays two to four original voicings
+  on the staff and reads each chord from the notes played: its Lydian
+  tonic, parent scale and the rank of every note. Pianists are named only
+  with two sources (Tyner, Corea, Hancock, Evans). Mehldau has one source
+  so is not named yet; Jarrett has no card. Every claim has an APA 7
+  in-text citation, and the new sources are on the Reference page.
+  Spec `docs/superpowers/specs/2026-12-20-hip-voicings-design.md`, plan
+  `docs/superpowers/plans/2026-12-21-hip-voicings.md`. All 550 tests pass.
+- **Sources for David to fetch** (as PDFs, kept out of the repo), to name
+  more pianists or add a second source:
+  - Waters, K., on Herbie Hancock's harmony (the UC Irvine copy would
+    not load here).
+  - Levine, M., *The Jazz Piano Book* (Sher Music, 1989).
+  - Arthurs (2011) or another written study of Brad Mehldau's voicings.
+  - Any written study of Keith Jarrett's voicings.
+- **Two cards lean on Wikipedia** for the pianist's name (So What/Evans and
+  Hancock's sus voicing); `docs/theory-sources.md` says so. A textbook
+  source would replace them.
+- **Sine waves mockup** done in the private waves mockup artifact; not built
+  into the app; its sources are unread.
 
 ## Earlier (2026-12-19)
 
