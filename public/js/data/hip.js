@@ -19,7 +19,7 @@ export const HIP = Object.freeze([
     id: 'fourths',
     title: 'Fourths',
     paragraphs: [
-      'Stack the notes a 4th apart instead of a 3rd and you have quartal harmony (Hutchinson, n.d.-a); jazz pianists call these fourth voicings (Colligan, n.d.). With no 3rd to name it, a stack of fourths is vague about its root, so one shape can sit over several basses (“So What Chord,” n.d.).',
+      'Stack the notes a 4th apart instead of a 3rd and you have quartal harmony (Hutchinson, n.d.-c); jazz pianists call these fourth voicings (Colligan, n.d.). With no 3rd to name it, a stack of fourths is vague about its root, so one shape can sit over several basses (“So What Chord,” n.d.).',
       'McCoy Tyner’s name is close to synonymous with the sound (Colligan, n.d.), though both studies of his playing say the label is too narrow: he was just as much a bebop and dominant-chord player (Satterthwaite, 2020, p. 1) (Linna, 2019). His fourths were an early influence on Chick Corea (“So What Chord,” n.d.).',
     ],
     credit: 'In the manner of McCoy Tyner and Chick Corea. The examples are original, written for this app, not transcriptions of their playing.',
@@ -35,7 +35,7 @@ export const HIP = Object.freeze([
       }),
       example({
         label: 'The shape climbing the scale over a D–7 vamp',
-        description: 'The same stack moved up through the notes of D Dorian, one step at a time, while the bass holds D. One stack has a tritone in it (F to B), and that is the colour.',
+        description: 'The same stack moved up through the notes of D Dorian, one step at a time, while the bass holds D. Two of the stacks hold a tritone (F to B), and that is the colour.',
         chords: [ch('Dm7', 4, [52, 57, 62, 67]), ch('Dm7', 4, [53, 59, 64, 69]), ch('Dm7', 4, [55, 60, 65, 71]), ch('Dm7', 4, [57, 62, 67, 72])],
       }),
       example({
@@ -65,27 +65,27 @@ export const HIP = Object.freeze([
       example({
         label: 'The shape on D–7, then a step up',
         description: 'D, G, C, F and A over a D bass, then the same shape built from E (E, A, D, G, B), still over D.',
-        chords: [ch('Dm11', 4, [50, 55, 60, 65, 69], 'D–11'), ch('Dm7', 4, [52, 57, 62, 67, 71], 'D–13')],
+        chords: [ch('Dm11', 4, [50, 55, 60, 65, 69], 'D–11'), ch('Dm7', 4, [52, 57, 62, 67, 71], 'D–7')],
       }),
       example({
         label: 'The same notes over G',
-        description: 'D, G, C, F and A again, now over a G bass: the shape becomes G minor 11 without its 3rd.',
-        chords: [ch('Gm11', 8, [50, 55, 60, 65, 69], 'G–11')],
+        description: 'D, G, C, F and A again, now over a G bass: G9sus4, with C, the 4th, where the 3rd would be (Hutchinson, n.d.-d).',
+        chords: [ch('G7sus4', 8, [50, 55, 60, 65, 69], 'G9sus4')],
       }),
     ],
     reach: 7,
-    tieIn: `The same five notes read from F over a D bass and from B♭ over a G bass: the bass moves the Lydian tonic. Moved up a step to E over D, the shape’s top note B is rank 7 from F: the ♯4, the last tone of the Lydian scale. ${INSIDE}`,
+    tieIn: `The same five notes read from F over a D bass and over a G bass: the bass changes the chord’s name, not its Lydian tonic. Moved up a step to E over D, the shape’s top note B is rank 7 from F: the ♯4, the last tone of the Lydian scale. ${INSIDE}`,
     ideas: [
       'Play the shape on D, then on E, over a held D bass, and listen to the B appear.',
       'Over G7sus4 and FΔ7, look for the So What shape that fits each one.',
     ],
-    sources: ['wikipedia-so-what-chord', 'wikipedia-bill-evans', 'russell-2001'],
+    sources: ['wikipedia-so-what-chord', 'wikipedia-bill-evans', 'hutchinson-sus', 'russell-2001'],
   }),
   card({
     id: 'sus-triad',
     title: 'Sus chords from a triad',
     paragraphs: [
-      'Put a major triad a whole step below the bass on top and you get a sus chord: F over G is G9sus4, with C (the 4th) where the 3rd would be (Hutchinson, n.d.-c). Jazz writers read slash chords like this as suspended chords (“Maiden Voyage,” n.d.).',
+      'Put a major triad a whole step below the bass on top and you get a sus chord: F over G is G9sus4, with C (the 4th) where the 3rd would be (Hutchinson, n.d.-d). Jazz writers read slash chords like this as suspended chords (“Maiden Voyage,” n.d.).',
       'Herbie Hancock described the main chord of his “Maiden Voyage” as a 7th chord with a suspended 4th (“Suspended Chord,” n.d.), and writers on jazz hear that tune as a run of sus chords (“Maiden Voyage,” n.d.).',
     ],
     credit: 'In the manner of Herbie Hancock. The examples are original, written for this app, not transcriptions of his playing.',
@@ -119,7 +119,7 @@ export const HIP = Object.freeze([
     id: 'rootless-ab',
     title: 'Rootless A and B voicings',
     paragraphs: [
-      'Leave the root to the bass and the hand is free for colour: four notes in close position with the 3rd or the 7th at the bottom (Hutchinson, n.d.-d). The A form puts the 3rd at the bottom (3, 5, 7, 9); the B form puts the 7th there (7, 9, 3, 5). Through a ii–V, an A form into a B form moves only one finger (Keller, 2002).',
+      'Leave the root to the bass and the hand is free for colour: four notes in close position with the 3rd or the 7th at the bottom (Hutchinson, n.d.-a). The A form puts the 3rd at the bottom (3, 5, 7, 9); the B form puts the 7th there (7, 9, 3, 5). Through a ii–V, an A form into a B form moves only one finger (Keller, 2002).',
       'Bill Evans often left the root out of his chords, to the bass or to another beat (“Bill Evans,” n.d.), and in solo playing he often sounded the chord’s essential tones first and added the bass note after (Siskind, 2022, p. XVII). The Voice leading chapter’s rootless rule shows the idea before and after.',
     ],
     credit: 'In the manner of Bill Evans. The examples are original, written for this app, not transcriptions of his playing.',
@@ -165,8 +165,8 @@ export const HIP = Object.freeze([
       }),
       example({
         label: 'One group of notes over moving chords',
-        description: 'G, C and D held in the right hand over G–7, C7 and FΔ7. The notes stay; their meaning changes with each bass.',
-        chords: [ch('Gm7', 4, [55, 60, 62], 'G–7'), ch('C7', 4, [55, 60, 62]), ch('Fmaj7', 8, [55, 60, 62], 'FΔ7')],
+        description: 'G, C and D held in the right hand while the left plays guide tones, the 3rd and 7th of each chord: F and B♭ for G–7, E and B♭ for C7, E and A for FΔ7. The held notes stay; their meaning changes with each chord.',
+        chords: [ch('Gm7', 4, [53, 55, 58, 60, 62], 'G–7'), ch('C7', 4, [52, 55, 58, 60, 62]), ch('Fmaj7', 8, [52, 55, 57, 60, 62], 'FΔ7')],
       }),
     ],
     reach: 8,

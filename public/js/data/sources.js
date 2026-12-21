@@ -4,7 +4,7 @@
 const s = (id, citation, url, kind, cite = null) => Object.freeze({ id, citation, url, kind, cite });
 
 export const SOURCES = Object.freeze([
-  s('russell-2001', 'George Russell, Lydian Chromatic Concept of Tonal Organization, 4th ed. (Brookline, MA: Concept Publishing, 2001).', null, 'primary', 'Russell, 2001'),
+  s('russell-2001', 'Russell, G. (2001). Lydian chromatic concept of tonal organization (4th ed.). Concept Publishing.', null, 'primary', 'Russell, 2001'),
   s('italianpiano', 'Italian Piano, “George Russell Lydian Chromatic Concept, explained, full lesson.”', 'https://www.italianpiano.com/music-lessons/george-russell-lydian-chromatic-concept/', 'secondary'),
   s('french-2018', 'Andy French, “Lydian Chromatic Concept of Tonal Organization, Part 3” (2018).', 'https://www.andyfrench.co.uk/2018/05/lydian-chromatic-concept-of-tonal-organization-part-3/', 'secondary'),
   s('tjps', 'The Jazz Piano Site, “Lydian Chromatic Concept.”', 'https://www.thejazzpianosite.com/jazz-piano-lessons/modern-jazz-theory/lydian-chromatic-concept/', 'secondary'),
@@ -39,11 +39,11 @@ export const SOURCES = Object.freeze([
   s('pianowithjonny-rootless', 'Piano With Jonny, “Rootless Voicings.”', 'https://pianowithjonny.com/piano-lessons/rootless-voicings/', 'secondary'),
   s('tjps-rootless', 'The Jazz Piano Site, “Rootless Chord Voicings.”', 'https://www.thejazzpianosite.com/?p=458', 'secondary'),
   // Textbooks and university course pages (kind 'textbook'), read in full on 2026-11-24.
-  s('hutchinson-jazz-voicings', 'Robert Hutchinson, Music Theory for the 21st-Century Classroom (University of Puget Sound), §31.7 “Jazz Chord Voicings.”', 'https://musictheory.pugetsound.edu/mt21c/JazzChordVoicings.html', 'textbook', 'Hutchinson, n.d.-d'),
-  s('hutchinson-quartal', 'Hutchinson, R. (n.d.-a). Quartal, quintal, and secundal harmony (§32.3). In Music theory for the 21st-century classroom. University of Puget Sound.', 'https://musictheory.pugetsound.edu/mt21c/QuintalHarmony.html', 'textbook', 'Hutchinson, n.d.-a'),
+  s('hutchinson-jazz-voicings', 'Hutchinson, R. (n.d.-a). Jazz chord voicings (§31.7). In Music theory for the 21st-century classroom. University of Puget Sound.', 'https://musictheory.pugetsound.edu/mt21c/JazzChordVoicings.html', 'textbook', 'Hutchinson, n.d.-a'),
+  s('hutchinson-quartal', 'Hutchinson, R. (n.d.-c). Quartal, quintal, and secundal harmony (§32.3). In Music theory for the 21st-century classroom. University of Puget Sound.', 'https://musictheory.pugetsound.edu/mt21c/QuintalHarmony.html', 'textbook', 'Hutchinson, n.d.-c'),
   s('sfcm-four-part', 'San Francisco Conservatory of Music, harmony supplement, ch. 5, “Procedures of Four-Part Writing”: open and close position.', 'https://sfcm.edu/sites/default/files/sfcm-theory/harmony_supplements/chap_05/chap_05.pdf', 'textbook'),
   s('haupers-berklee', 'Mitch Haupers (Associate Professor, Berklee College of Music), “There Are No Shortcuts: Good chords come to those who wait”: four-way close and drop 2 and 4.', 'https://college.berklee.edu/node/1030532', 'textbook'),
-  s('keller-rootless', 'Robert Keller, “Rootless Voicings for Jazz” (Harvey Mudd College, Music 84 course notes, February 2002).', 'https://www.cs.hmc.edu/courses/2002/fall/mus84/rootless.pdf', 'textbook', 'Keller, 2002'),
+  s('keller-rootless', 'Keller, R. (2002). Rootless voicings for jazz [Course notes, Music 84]. Harvey Mudd College.', 'https://www.cs.hmc.edu/courses/2002/fall/mus84/rootless.pdf', 'textbook', 'Keller, 2002'),
   s('acevedo-rush-quartal', 'Stefanie Acevedo and Toby W. Rush, Music Theory 21c, “Quartal Harmony.”', 'https://tobyrush.com/book/text/twc/twc04.html', 'textbook'),
   s('brick-fourths', 'Andy Brick, Contemporary Music Theory (HMU 415, Stevens Institute of Technology), class notes 4, “Chords by Fourths.”', 'https://personal.stevens.edu/~abrick/contemp_theory/contemp_theory_notes_04.html', 'textbook'),
   s('brick-seconds', 'Andy Brick, Contemporary Music Theory (HMU 415, Stevens Institute of Technology), class notes 6, “Chords by seconds” and clusters.', 'https://personal.stevens.edu/~abrick/contemp_theory/contemp_theory_notes_06.html', 'textbook'),
@@ -55,7 +55,7 @@ export const SOURCES = Object.freeze([
   s('omt-applied', 'Open Music Theory, “Applied chords”: the chromatically raised tone tends to be the leading tone of the tonicized key.', 'https://openmusictheory.github.io/appliedChords.html', 'textbook'),
   s('wikipedia-dim7', 'Wikipedia, “Diminished seventh chord”: built of minor thirds, its inversions are symmetrical; in jazz it often acts as a passing chord (F–F♯°7–G7).', 'https://en.wikipedia.org/wiki/Diminished_seventh_chord', 'secondary'),
   s('watkins-chord-progression', 'Mark Watkins (Director of Jazz Studies, Brigham Young University–Idaho), “Chord Progression,” from Fundamentals of Jazz Improvisation: What Everybody Thinks You Already Know, item 23 “Diminished passing chords”: B♭ B° | C– C♯° | D–, a diminished chord on the raised root between two chords a whole step apart.', 'https://content.byui.edu/file/be14498b-aa3f-4b2a-b9e6-4fb3fdbd1d12/1/14%20Chord%20Progresion.pdf', 'textbook'),
-  s('hutchinson-sus', 'Robert Hutchinson, Music Theory for the 21st-Century Classroom (University of Puget Sound), §6.5 “Simple ‘Sus’ Chords”: a 4th (sus4) or a major 2nd (sus2) in place of the 3rd.', 'https://musictheory.pugetsound.edu/mt21c/SimpleSusChords.html', 'textbook', 'Hutchinson, n.d.-c'),
+  s('hutchinson-sus', 'Hutchinson, R. (n.d.-d). Simple “sus” chords (§6.5). In Music theory for the 21st-century classroom. University of Puget Sound.', 'https://musictheory.pugetsound.edu/mt21c/SimpleSusChords.html', 'textbook', 'Hutchinson, n.d.-d'),
   s('hutchinson-chord-symbols', 'Robert Hutchinson, Music Theory for the 21st-Century Classroom (University of Puget Sound), §31.2 “Chord Symbol Specifics”: “sus” means 4, so C7sus is C–F–G–B♭.', 'https://musictheory.pugetsound.edu/mt21c/ChordSymbolSpecifics.html', 'textbook'),
   s('omt-lead-sheet', 'Open Music Theory, “Lead-Sheet Chord Symbols” handout: Csus(4), Csus2 and C7sus4 with their figures.', 'https://openmusictheory.github.io/Graphics/Handouts/LSandFBsymbols.pdf', 'textbook'),
   s('hutchinson-parallels', 'Robert Hutchinson, Music Theory for the 21st-Century Classroom (University of Puget Sound), §26.3 “Objectionable Parallels.”', 'https://musictheory.pugetsound.edu/mt21c/ObjectionableParallels.html', 'textbook'),

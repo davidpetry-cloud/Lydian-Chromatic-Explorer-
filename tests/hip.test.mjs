@@ -118,3 +118,61 @@ test('no card says a voicing resolves or should move, and each says its examples
     assert.ok(card.ideas.length >= 2, card.id);
   }
 });
+
+import { chordNotes } from '../public/js/theory/chords.js';
+import { pc } from '../public/js/theory/notes.js';
+
+// Final review fixes (2026-12-21).
+test('every source with an in-text key is APA 7, not only the hip ones', () => {
+  for (const src of SOURCES.filter((x) => x.cite)) {
+    assert.match(src.cite, /^.+,”? (\d{4}[a-z]?|n\.d\.(-[a-z])?)$/, src.id);
+    assert.match(src.citation, /\((\d{4}[a-z]?|n\.d\.(-[a-z])?)\)\./, src.id);
+  }
+});
+
+test('Hutchinson’s undated works are lettered a, b, c… in title order (APA 7 §9.47)', () => {
+  const nd = SOURCES.filter((x) => /^Hutchinson, n\.d\.-[a-z]$/.test(x.cite ?? ''));
+  const title = (x) => x.citation.split('). ')[1].toLowerCase();
+  const byTitle = [...nd].sort((a, b) => title(a).localeCompare(title(b)));
+  assert.deepEqual(byTitle.map((x) => x.cite.at(-1)), byTitle.map((_, i) => 'abcdefghij'[i]));
+});
+
+const card = (id) => HIP.find((c) => c.id === id);
+const hasTritone = (midis) => midis.some((a) => midis.some((b) => Math.abs(a - b) % 12 === 6));
+
+test('the fourths card counts its tritone stacks right', () => {
+  const climb = card('fourths').examples[1];
+  const n = climb.chords.filter((c) => hasTritone(c.midis)).length;
+  assert.equal(n, 2);
+  assert.match(climb.description, /Two of the stacks/);
+});
+
+test('So What over G: named for its notes, and read from the same tonic as over D', () => {
+  const [onD, overG] = card('so-what').examples;
+  assert.equal(onD.chords[1].display, 'D–7');
+  assert.equal(overG.chords[0].display, 'G9sus4');
+  const t = (c) => noteName(notesReading(parseChord(c.symbol), c.midis).tonic);
+  assert.equal(t(onD.chords[0]), 'F');
+  assert.equal(t(overG.chords[0]), 'F');
+  assert.doesNotMatch(card('so-what').tieIn, /bass moves the Lydian tonic/);
+});
+
+test('the held triad sounds over guide tones, so each chord is played, not only named', () => {
+  const held = card('triads-over').examples.find((e) => /One group/.test(e.label));
+  for (const c of held.chords) {
+    const notes = chordNotes(parseChord(c.symbol)).map(pc);
+    const played = c.midis.map((m) => m % 12);
+    assert.ok(played.includes(notes[1]) && played.includes(notes[3]), `${c.symbol} has its 3rd and 7th`);
+  }
+});
+
+test('citations in example descriptions are listed among the card’s sources too', () => {
+  const keyOf = new Map(SOURCES.map((x) => [x.cite, x.id]));
+  for (const c of HIP) {
+    for (const e of c.examples) {
+      for (const m of e.description.matchAll(CITATION)) {
+        assert.ok(c.sources.includes(keyOf.get(m[1])), `${c.id}: ${m[1]}`);
+      }
+    }
+  }
+});

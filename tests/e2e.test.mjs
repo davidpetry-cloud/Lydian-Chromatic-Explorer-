@@ -734,7 +734,7 @@ test('the chord table lists verified chords and the book citation is there', asy
   await page.fill('#ref-search', 'suspended');
   assert.equal(await page.locator('#chord-table tbody tr:not([hidden])').count(), 4);
   assert.match(await page.textContent('#chord-table'), /D–7|C–7/);
-  assert.match(await page.textContent('#sources-list'), /Concept Publishing, 2001/);
+  assert.match(await page.textContent('#sources-list'), /Russell, G\. \(2001\)\. Lydian chromatic concept of tonal organization \(4th ed\.\)\. Concept Publishing\./);
   await page.close();
 });
 

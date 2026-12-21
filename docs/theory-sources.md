@@ -472,13 +472,13 @@ and said so.
 
 | Row | Sources (in-text key) | What they say | Verdict |
 |---|---|---|---|
-| Voicings stacked in fourths (quartal) | `hutchinson-quartal` (Hutchinson, n.d.-a, §32.3); `colligan-fourths` (Colligan, n.d.); `wikipedia-so-what-chord` | Hutchinson: quartal harmony is chords stacked entirely or mostly in fourths. Colligan: fourth voicings, as used by jazz pianists. | Agree |
+| Voicings stacked in fourths (quartal) | `hutchinson-quartal` (Hutchinson, n.d.-c, §32.3); `colligan-fourths` (Colligan, n.d.); `wikipedia-so-what-chord` | Hutchinson: quartal harmony is chords stacked entirely or mostly in fourths. Colligan: fourth voicings, as used by jazz pianists. | Agree |
 | McCoy Tyner is known for fourths | `satterthwaite-2020` (p. 1, and abstract); `linna-2019` (abstract); `colligan-fourths` | Satterthwaite: Tyner is recognised mostly for quartal harmony and pentatonic scales (he argues the picture is too narrow). Linna: writing on Tyner emphasises scales and quartal harmony (he also stresses Tyner's dominant chords). Colligan: Tyner's name is "almost synonymous" with fourths in jazz. | Agree, named. Both dissertations say the label is too narrow; the card says so. |
 | Chick Corea uses fourths | `colligan-fourths`; `wikipedia-so-what-chord` | Colligan names Corea, with Tyner and Hancock, among pianists who use fourth voicings. Wikipedia: Tyner's similar voicings were an early influence on Corea. | Agree, named |
 | The So What chord: three perfect fourths and a major third on top, a minor 11th shape | `wikipedia-so-what-chord`; `wikipedia-bill-evans` | Both: Evans used it on Miles Davis's "So What"; the Bill Evans article credits him with it, after Mark Levine's name for it. | Agree, named. **Both are Wikipedia**; Levine's *The Jazz Piano Book* (cited by both) is the book check wanted. |
-| A triad or 7th chord over another bass reads as a sus chord | `hutchinson-sus` (Hutchinson, n.d.-c, §6.5); `wikipedia-maiden-voyage` | Hutchinson: a 4th in place of the 3rd. Wikipedia: Am7 over D read as D–9 with a suspended 4th. | Agree |
+| A triad or 7th chord over another bass reads as a sus chord | `hutchinson-sus` (Hutchinson, n.d.-d, §6.5); `wikipedia-maiden-voyage` | Hutchinson: a 4th in place of the 3rd. Wikipedia: Am7 over D read as D–9 with a suspended 4th. | Agree |
 | Herbie Hancock is known for sus chords | `wikipedia-suspended-chord`; `wikipedia-maiden-voyage` | Hancock described the structural chord of "Maiden Voyage" as a 7th chord with a suspended 4th; Ted Gioia and Jerry Coker call its chords suspended. | Named, **both Wikipedia**. Waters's Hancock chapter (UC Irvine course reading) could not be read here; for David to check. |
-| Rootless voicings, A form (3 5 7 9) and B form (7 9 3 5) | `keller-rootless` (Keller, 2002); `hutchinson-jazz-voicings` (Hutchinson, n.d.-d, §31.7) | Keller: Type A 3-5-7-9, Type B 7-9-3-5. | Agree (already the app's rootless rule) |
+| Rootless voicings, A form (3 5 7 9) and B form (7 9 3 5) | `keller-rootless` (Keller, 2002); `hutchinson-jazz-voicings` (Hutchinson, n.d.-a, §31.7) | Keller: Type A 3-5-7-9, Type B 7-9-3-5. | Agree (already the app's rootless rule) |
 | Bill Evans left the root to the bass | `wikipedia-bill-evans`; `siskind-2022` (p. XVII) | Wikipedia: one of his traits is excluding the root, leaving it to the bassist. Siskind: Evans often plays the essential tones and adds the bass note afterwards, or omits it. | Agree, named |
 | Upper-structure triads: a triad on top of a fuller chord | `wikipedia-upper-structure`; `hutchinson-polychords` (Hutchinson, n.d.-b, §32.4) | Wikipedia: a major or minor triad in the top notes of a more complex harmony, a voicing approach of jazz pianists and arrangers. Hutchinson: a polychord is two chords, often two triads, sounding at once. | Agree; no single pianist named |
 | Triads over chords they don't spell | `pellegrin-2023` (pp. 255–256); `hutchinson-polychords`; `wikipedia-upper-structure` | Pellegrin: right-hand triads that don't correspond to the chord changes, including a stepwise descent of major triads. | Agree on the technique |
@@ -491,15 +491,23 @@ Bill Evans. (n.d.). In *Wikipedia*. Retrieved December 21, 2026, from https://en
 
 Colligan, G. (n.d.). Chord doctor: Fourth voicings. *Keyboard*. Copy shared for teaching by City College of San Francisco. https://fog.ccsf.edu/~rmauleon/Fourth_voicing_article.pdf
 
-Hutchinson, R. (n.d.-a). Quartal, quintal, and secundal harmony (§32.3). In *Music theory for the 21st-century classroom*. University of Puget Sound. https://musictheory.pugetsound.edu/mt21c/QuintalHarmony.html
+Hutchinson, R. (n.d.-a). Jazz chord voicings (§31.7). In *Music theory for the 21st-century classroom*. University of Puget Sound. https://musictheory.pugetsound.edu/mt21c/JazzChordVoicings.html
 
 Hutchinson, R. (n.d.-b). Polychords (§32.4). In *Music theory for the 21st-century classroom*. University of Puget Sound. https://musictheory.pugetsound.edu/mt21c/polychords.html
+
+Hutchinson, R. (n.d.-c). Quartal, quintal, and secundal harmony (§32.3). In *Music theory for the 21st-century classroom*. University of Puget Sound. https://musictheory.pugetsound.edu/mt21c/QuintalHarmony.html
+
+Hutchinson, R. (n.d.-d). Simple “sus” chords (§6.5). In *Music theory for the 21st-century classroom*. University of Puget Sound. https://musictheory.pugetsound.edu/mt21c/SimpleSusChords.html
+
+Keller, R. (2002). *Rootless voicings for jazz* [Course notes, Music 84]. Harvey Mudd College. https://www.cs.hmc.edu/courses/2002/fall/mus84/rootless.pdf
 
 Linna, S. (2019). *McCoy Tyner, modal jazz, and the dominant chord* [Doctoral dissertation, Sibelius Academy of the University of the Arts Helsinki]. EST Publication Series 50. https://taju.uniarts.fi/handle/11111/1017
 
 Maiden Voyage (composition). (n.d.). In *Wikipedia*. Retrieved December 21, 2026, from https://en.wikipedia.org/wiki/Maiden_Voyage_(composition)
 
 Pellegrin, R. (2023). Salience, common tones, and middleground dissonance in the fourth chorus of Brad Mehldau's improvisation on "All the Things You Are." *Intégral, 36*, 247–261. https://theory.esm.rochester.edu/integral/wp-content/uploads/2023/05/Integral_Vol36_Pellegrin.pdf
+
+Russell, G. (2001). *Lydian chromatic concept of tonal organization* (4th ed.). Concept Publishing.
 
 Satterthwaite, G. (2020). *Beyond fourths and pentatonics: A critical analysis of selected recordings of McCoy Tyner from 1962 to 1963* [Doctoral dissertation, University of North Texas]. UNT Digital Library. https://digital.library.unt.edu/ark:/67531/metadc1703303/
 
