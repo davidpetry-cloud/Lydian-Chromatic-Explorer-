@@ -31,3 +31,24 @@ test('the same notes over plain C7 fit no parent, so the reader refuses', () => 
 test('an F triad over G (G7sus4) reads from F: ranks 3 · 1 5 2', () => {
   assert.deepEqual(notesReading(parseChord('G7sus4'), [53, 57, 60]).ranks, [3, 1, 5, 2]);
 });
+
+import { SOURCES } from '../public/js/data/sources.js';
+import { HIP_SOURCE_IDS } from '../public/js/data/hip.js';
+
+// APA 7 (David, 2026-12-20): an in-text key "Author, Year" (or "“Title,” Year"
+// for a page with no author; n.d. and n.d.-a when there is no date), and a
+// reference with the year in brackets.
+test('every hip-voicings source is APA 7 with an in-text key', () => {
+  assert.ok(HIP_SOURCE_IDS.length > 0);
+  for (const id of HIP_SOURCE_IDS) {
+    const src = SOURCES.find((x) => x.id === id);
+    assert.ok(src, id);
+    assert.match(src.cite ?? '', /^.+,”? (\d{4}[a-z]?|n\.d\.(-[a-z])?)$/, id);
+    assert.match(src.citation, /\((\d{4}[a-z]?|n\.d\.(-[a-z])?)\)\./, id);
+  }
+});
+
+test('source ids are unique', () => {
+  const ids = SOURCES.map((x) => x.id);
+  assert.deepEqual(ids.filter((id, i) => ids.indexOf(id) !== i), []);
+});
