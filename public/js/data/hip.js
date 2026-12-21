@@ -182,7 +182,7 @@ export const HIP = Object.freeze([
     title: 'Upper-structure triads',
     paragraphs: [
       'Over a dominant 7th, keep the 3rd and 7th in the left hand and put a triad on top: the triad supplies the tensions (“Upper Structure,” n.d.). It is a voicing approach developed by jazz pianists and arrangers (“Upper Structure,” n.d.): a polychord, two chords sounding at once (Hutchinson, n.d.-b).',
-      'A D triad over C7 gives the 9th, ♯11 and 13th: C7♯11. An A♭ triad over C7 gives the ♭13, the root and the ♯9: an altered dominant.',
+      'A D triad over C7 gives the 9th, ♯11 and 13th: C7♯11. An A♭ triad over C7 gives the ♭13, the root and the ♯9: an altered dominant. Spelled by its role, the ♯9 is D♯, the note an A♭ triad would call E♭.',
     ],
     credit: 'No single pianist: a shared technique. The examples are original, written for this app.',
     examples: [
@@ -193,7 +193,7 @@ export const HIP = Object.freeze([
       }),
       example({
         label: 'A♭ over C7, then FΔ9',
-        description: 'E and B♭ in the left hand, C, E♭ and A♭ on top: C7alt. Then FΔ9 as A, C, E, G.',
+        description: 'E and B♭ in the left hand, an A♭ triad on top (C, D♯ and A♭ as C7 spells them): C7alt. Then FΔ9 as A, C, E, G.',
         chords: [ch('C7alt', 4, [52, 58, 60, 63, 68], 'A♭/C7'), ch('Fmaj9', 8, [57, 60, 64, 67], 'FΔ9')],
       }),
     ],
