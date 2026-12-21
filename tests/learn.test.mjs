@@ -210,3 +210,23 @@ test('passing diminished: C♯°7 between CΔ7 and D–7, both names, only three
   assert.equal(new URL(jazz[1].url).hostname, 'content.byui.edu');
   assert.match(jazz[1].citation, /Diminished passing chords/);
 });
+
+// Minor ii–V–i beside the major one (David, 2026-12-21).
+test('horizontal: a minor ii–V–i in C minor beside the major one, with no single Lydian tonic', async () => {
+  const { chordNotes, lydianAnalysis } = await import('../public/js/theory/chords.js');
+  const { noteName, pc } = await import('../public/js/theory/notes.js');
+  const s = LEARN.find((x) => x.id === 'horizontal');
+  assert.equal(s.examples.length, 2);
+  assert.deepEqual(s.examples[0].chords.map((c) => c.symbol), ['Dm7', 'G7', 'Cmaj7']);
+  const minor = s.examples[1];
+  assert.deepEqual(minor.chords.map((c) => c.symbol), ['Dm7b5', 'G7b9', 'Cm7']);
+  const homes = minor.chords.map((c) => { const a = lydianAnalysis(parseChord(c.symbol)); return `${noteName(a.tonic)} ${a.parentScale}`; });
+  assert.deepEqual(homes, ['A♭ lydian', 'F lydian-diminished', 'E♭ lydian']);
+  const text = s.paragraphs.join(' ');
+  for (const t of ['A♭', 'F', 'E♭', 'Lydian Diminished']) assert.ok(text.includes(t), t);
+  const pcs = new Set(minor.chords.flatMap((c) => chordNotes(parseChord(c.symbol)).map(pc)));
+  assert.equal(pcs.size, 8);
+  assert.match(text, /eight notes/);
+  assert.match(text, /C–Δ7/, 'says the last chord varies between sources');
+  for (const id of ['wikipedia-ii-v-i', 'keller-rootless', 'russell-2001']) assert.ok(s.sources.includes(id), id);
+});

@@ -100,15 +100,24 @@ export const LEARN = Object.freeze([
     paragraphs: [
       'Horizontal means hearing a whole passage, not chord by chord, even though each chord has its own Lydian tonic. D minor 7 and G7 both live in F Lydian; in this phrase they lead on to C, where it lands.',
       'Playing horizontally means choosing one sound that floats over several chords instead of changing scale on every chord. The next chapter, Why use it, shows when that way of hearing pays off.',
+      'In minor the picture is less tidy. D–7(♭5), G7(♭9) and C–7 make a minor ii–V–i in C minor: a half-diminished ii (“Ii–V–I Progression,” n.d.) and an altered dominant as the V (Keller, 2002, p. 26). The last chord varies; the encyclopedia’s example ends on C–Δ7 (“Ii–V–I Progression,” n.d.). Read chord by chord, the three lean toward three Lydian tonics: A♭, then F in its Lydian Diminished scale, then E♭ (Russell, 2001). Between them they use eight notes, one more than any seven-note scale holds: G7(♭9)’s B becomes C–7’s B♭.',
     ],
-    example: {
-      label: 'ii–V–I as one gravity',
-      description: 'D minor 7, G7, then C major 7, with smooth voice leading. Listen for the whole phrase settling into C, rather than three separate chords.',
-      bpm: 80,
-      chords: [{ symbol: 'Dm7', beats: 4 }, { symbol: 'G7', beats: 4 }, { symbol: 'Cmaj7', beats: 8 }],
-    },
+    examples: [
+      {
+        label: 'ii–V–I as one gravity',
+        description: 'D minor 7, G7, then C major 7, with smooth voice leading. Listen for the whole phrase settling into C, rather than three separate chords.',
+        bpm: 80,
+        chords: [{ symbol: 'Dm7', beats: 4 }, { symbol: 'G7', beats: 4 }, { symbol: 'Cmaj7', beats: 8 }],
+      },
+      {
+        label: 'Minor ii–V–i in C minor',
+        description: 'D–7(♭5), G7(♭9), then C–7. Watch the Lydian tonic move with each chord, and listen for whether the phrase still lands on C.',
+        bpm: 80,
+        chords: [{ symbol: 'Dm7b5', beats: 4 }, { symbol: 'G7b9', beats: 4 }, { symbol: 'Cm7', beats: 8 }],
+      },
+    ],
     try: 'practice',
-    sources: ['italianpiano', 'cafesaxophone'],
+    sources: ['italianpiano', 'cafesaxophone', 'wikipedia-ii-v-i', 'keller-rootless', 'russell-2001'],
   }),
   section({
     id: 'why-use-it',

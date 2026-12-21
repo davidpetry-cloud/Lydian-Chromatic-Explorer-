@@ -106,9 +106,20 @@ export const HIP = Object.freeze([
         description: 'F over G, then G7 with its 3rd (B) in place of C, then CΔ9.',
         chords: [ch('G7sus4', 4, [53, 57, 60], 'F/G'), ch('G7', 4, [53, 59, 64], 'G13'), ch('Cmaj9', 8, [52, 59, 62], 'CΔ9')],
       }),
+      example({
+        label: 'The changes of “Maiden Voyage”',
+        description: 'Hancock’s tune in short, a bar per chord: A–7/D and C–7/F from the A section, B♭–7/E♭ and the fourth chord from the bridge, then home to A–7/D (“Maiden Voyage,” n.d.). The first three are each a minor 7th over a bass a 5th below: sus chords. Sources differ on the fourth chord: the Real Book writes A♭–7/D♭, while Thomas Owens hears C♯–13, and the E in the recording supports him (“Maiden Voyage,” n.d.). This plays Owens’s reading. The voicings are original, not Hancock’s.',
+        chords: [
+          ch('D7sus4', 4, [57, 60, 64, 67], 'A–7/D'),
+          ch('F7sus4', 4, [58, 60, 63, 67], 'C–7/F'),
+          ch('Eb7sus4', 4, [56, 58, 61, 65], 'B♭–7/E♭'),
+          ch('C#m9', 4, [52, 58, 59, 63, 68], 'C♯–13'),
+          ch('D7sus4', 8, [57, 60, 64, 67], 'A–7/D'),
+        ],
+      }),
     ],
     reach: 7,
-    tieIn: `Read from its notes, F over G is the F triad (ranks 1, 5 and 2) over a G at rank 3: the tonic’s own chord over another bass. Only the B of G7 reaches rank 7. ${INSIDE}`,
+    tieIn: `Read from its notes, F over G is the F triad (ranks 1, 5 and 2) over a G at rank 3: the tonic’s own chord over another bass. “Maiden Voyage” does the same three times: each sus chord reads from the Lydian tonic a whole step below its bass (C under D, E♭ under F, D♭ under E♭). Only the B of G7 and the A♯ of C♯–13 reach rank 7. ${INSIDE}`,
     ideas: [
       'Over any 7sus4, play the major triad a whole step below the bass.',
       'Hold a sus chord for four bars before letting the 3rd in, and listen to how little changes in gravity.',

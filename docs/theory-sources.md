@@ -521,6 +521,33 @@ Upper structure. (n.d.). In *Wikipedia*. Retrieved December 21, 2026, from https
 
 No DOI was found for these on Crossref; publishers' or authors' URLs are given.
 
+## Minor ii–V–i (2026-12-21)
+
+A second example beside "ii–V–I as one gravity" in The theory (David, 2026-12-21): D–7(♭5), G7(♭9), C–7 in C minor.
+
+| Claim | Sources | Notes |
+|---|---|---|
+| The ii of a minor ii–V–i is half-diminished (m7♭5) | `wikipedia-ii-v-i` ("Ii–V–I progression," n.d.); Hutchinson's "Jazz Chord Basics" page also names ø7 as m7(♭5) in jazz (read, not cited in the app) | Wikipedia used because no textbook page on the minor ii–V–i was reachable (Hutchinson has none; Open Music Theory refused the request). |
+| Its V is an altered dominant | `keller-rootless` (Keller, 2002, p. 26: "The altered dominant is used as the V in a minor ii-V-i progression"); `wikipedia-ii-v-i` (its example's V is G♭9) | Agree. |
+| The last chord varies | `wikipedia-ii-v-i` ends on Cm(Δ7); this example ends on C–7, as David plays it | Said in the app rather than picking one. |
+| The three chords' Lydian tonics: A♭ Lydian, F Lydian Diminished, E♭ Lydian | Computed from each chord's verified row above (Russell, 2001) | Eight different chord notes, so no seven-note scale holds all three. |
+
+References (APA 7):
+
+Ii–V–I progression. (n.d.). In *Wikipedia*. Retrieved December 21, 2026, from https://en.wikipedia.org/wiki/Ii%E2%80%93V%E2%80%93I_progression
+
+Keller, R. (2002). *Rootless voicings for jazz* [Course notes, Music 84]. Harvey Mudd College. https://www.cs.hmc.edu/courses/2002/fall/mus84/rootless.pdf
+
+## "Maiden Voyage" changes (2026-12-21)
+
+On the Hip voicings sus card (David, 2026-12-21). The chord symbols only; the voicings are original.
+
+| Claim | Sources | Notes |
+|---|---|---|
+| 32-bar AABA, two chords per section: A–7/D and C–7/F (A), B♭–7/E♭ and a fourth chord (B) | `wikipedia-maiden-voyage` ("Maiden Voyage," n.d.), which cites the Real Book, Owens and Hancock | **One source read.** jazzstandards.com (allowed 2026-12-21) gives no changes, only a pointer to Henry Martin's *Enjoying Jazz* (Schirmer). A second source still needed: a Real Book page or Martin's book as a PDF from David. |
+| The fourth chord: the Real Book writes A♭–7/D♭; Thomas Owens hears C♯–13, which the E in the recording supports | `wikipedia-maiden-voyage` | Sources differ; the app plays Owens's reading and names both. |
+| Each sus chord reads from the Lydian tonic a whole step below its bass (C, E♭, D♭); C♯–13 reads from E | Computed from the notes played (`notesReading`) | |
+
 ## Not yet used
 
 The four horizontal scales: sources mention them ("Seven Principal Scales and Four Horizontal Scales") but don't agree on the details, so the glossary describes the idea without listing them.

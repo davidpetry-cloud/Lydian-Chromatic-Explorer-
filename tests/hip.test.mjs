@@ -176,3 +176,17 @@ test('citations in example descriptions are listed among the card’s sources to
     }
   }
 });
+
+// "Maiden Voyage" changes on the Hancock card (David, 2026-12-21).
+test('the Hancock card plays the changes of “Maiden Voyage”, with original voicings and the source disagreement named', () => {
+  const ex = card('sus-triad').examples.find((e) => /Maiden Voyage/.test(e.label));
+  assert.ok(ex, 'a Maiden Voyage example');
+  assert.deepEqual(ex.chords.map((c) => c.display), ['A–7/D', 'C–7/F', 'B♭–7/E♭', 'C♯–13', 'A–7/D']);
+  assert.deepEqual(ex.chords.map((c) => noteName(parseChord(c.symbol).bass)), ['D', 'F', 'E♭', 'C♯', 'D']);
+  const tonics = ex.chords.map((c) => noteName(notesReading(parseChord(c.symbol), c.midis).tonic));
+  assert.deepEqual(tonics, ['C', 'E♭', 'D♭', 'E', 'C']);
+  assert.match(ex.description, /Real Book/);
+  assert.match(ex.description, /Owens/);
+  assert.match(ex.description, /original/);
+  assert.ok(card('sus-triad').examples.length <= 4);
+});
