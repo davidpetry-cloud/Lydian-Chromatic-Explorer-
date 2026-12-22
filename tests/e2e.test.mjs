@@ -3139,3 +3139,185 @@ test('a sine note is one plain wave at its pitch, and two of them swell as often
   assert.equal(got.dips, 8, JSON.stringify(got));
   await page.close();
 });
+
+const wavesText = (page) => page.evaluate(() => Object.fromEntries(
+  ['tonic-label', 'tone-label', 'pair-caption', 'sum-caption', 'status'].map((k) => [k, document.getElementById(`waves-${k}`).textContent])));
+
+test('Sine waves card: sits below the figure and follows the tone and tonic picked above', async () => {
+  const { page, problems } = await open('/#gravity');
+  assert.ok(await page.evaluate(() => document.getElementById('gravity-root').compareDocumentPosition(document.getElementById('waves')) & Node.DOCUMENT_POSITION_FOLLOWING));
+  const tone = async () => (await wavesText(page))['tone-label'];
+  assert.match(await tone(), /^G\b.*392\.0/, 'the fifth, before any pick');
+  await page.selectOption('#gravity-tonic', 'D');
+  assert.match(await tone(), /^A\b/, 'still the fifth when only the tonic changed');
+  assert.match((await wavesText(page))['tonic-label'], /^D\b.*293\.7/);
+  await page.selectOption('#gravity-tonic', 'C');
+  await page.locator('#gravity-circle .gnode[data-rank="5"]').click();
+  assert.match(await tone(), /^E\b.*329\.6/);
+  await page.locator('#gravity-circle .gnode[data-rank="5"]').focus();
+  await page.keyboard.press('ArrowRight');
+  assert.match(await tone(), /^B\b.*493\.9/);
+  assert.equal(await page.evaluate(() => document.activeElement.dataset.rank), '6', 'focus stays on the circle');
+  await page.click('#gravity-next');
+  assert.match(await tone(), /^F♯/);
+  assert.equal(await page.evaluate(() => document.activeElement.id), 'gravity-next');
+  const before = await page.getAttribute('#waves-pair .wave-tone', 'd');
+  await page.click('#gravity-next');
+  assert.notEqual(await page.getAttribute('#waves-pair .wave-tone', 'd'), before);
+  assert.match((await wavesText(page))['sum-caption'], /swells \d+\.\d times a second/);
+  await page.click('#gravity-stop');
+  assert.deepEqual(problems, []);
+  await page.close();
+});
+
+test('Sine waves card: pure tuning marks where peaks meet, and says so only when the drawing shows it', async () => {
+  const { page, problems } = await open('/#gravity');
+  const marks = () => page.locator('#waves-pair .wave-meet').count();
+  assert.equal(await page.getAttribute('#waves-piano', 'aria-pressed'), 'true');
+  assert.equal(await marks(), 0);
+  assert.match((await wavesText(page))['pair-caption'], /never line up exactly/);
+  await page.click('#waves-pure');
+  assert.equal(await page.getAttribute('#waves-pure', 'aria-pressed'), 'true');
+  assert.equal(await page.getAttribute('#waves-piano', 'aria-pressed'), 'false');
+  assert.equal(await marks(), 3); // at 0, 7.6 and 15.3 thousandths
+  assert.match((await wavesText(page))['pair-caption'], /3 times for every 2 .* every 7\.6 thousandths/);
+  await page.locator('#gravity-circle .gnode[data-rank="8"]').click();
+  assert.match((await wavesText(page))['pair-caption'], /6,561 times for every 4,096 .* past the end of this drawing/);
+  assert.equal(await marks(), 0);
+  await page.locator('#gravity-circle .gnode[data-rank="1"]').click();
+  const home = await wavesText(page);
+  assert.match(home['pair-caption'], /the tonic itself/);
+  assert.match(home['sum-caption'], /never swells/);
+  assert.doesNotMatch(JSON.stringify(home), /NaN|Infinity|undefined|null/);
+  await page.click('#gravity-stop');
+  assert.deepEqual(problems, []);
+  await page.close();
+});
+
+test('Sine waves card: each button plays, says what plays, and stops by itself or on Stop', async () => {
+  const { page, problems } = await open('/#gravity');
+  await page.evaluate(async () => {
+    const { app } = await import('/js/main.js');
+    window.__played = [];
+    const note = app.engine.note.bind(app.engine);
+    app.engine.note = (midi, at, dur, opts) => { window.__played.push({ midi, dur, instrument: opts?.instrument }); return note(midi, at, dur, opts); };
+  });
+  const press = async (sel) => { await page.evaluate(() => { window.__played.length = 0; }); await page.click(sel); await playing(page, '#waves-status'); };
+  await press('#waves-together');
+  assert.match((await wavesText(page)).status, /^Playing: C and G as sine waves, piano tuning/);
+  assert.deepEqual(await page.evaluate(() => window.__played), [{ midi: 60, dur: 3, instrument: 'sine' }, { midi: 67, dur: 3, instrument: 'sine' }]);
+  await page.waitForFunction(() => document.getElementById('waves-status').textContent === 'Silent.', null, { timeout: 5000 });
+  await press('#waves-one');
+  await page.waitForFunction(() => window.__played.length === 4, null, { timeout: 5000 });
+  assert.deepEqual(await page.evaluate(() => window.__played.map((n) => n.midi)), [60, 67, 60, 67]);
+  await page.waitForFunction(() => document.getElementById('waves-status').textContent === 'Silent.', null, { timeout: 5000 });
+  for (const apart of [2, 8, 30, 130]) {
+    await press(`.waves-swell[data-apart="${apart}"]`);
+    const hz = await page.evaluate(() => window.__played.map((n) => 440 * 2 ** ((n.midi - 69) / 12)));
+    assert.ok(Math.abs(hz[1] - hz[0] - apart) < 1e-6, `${apart}: ${hz}`);
+    assert.ok(await page.evaluate(() => window.__played.every((n) => n.dur <= 5)));
+    await page.click('#waves-stop');
+    assert.equal((await wavesText(page)).status, 'Silent.');
+  }
+  await press('#waves-together');
+  await page.keyboard.press('Escape');
+  assert.equal((await wavesText(page)).status, 'Silent.');
+  // Another tone picked mid-sound: the drawing follows, and a tone's own drone takes over.
+  await press('#waves-together');
+  await page.locator('#gravity-circle .gnode[data-rank="3"]').click();
+  await page.waitForFunction(() => /Drone on C/.test(document.getElementById('waves-status').textContent));
+  assert.match((await wavesText(page))['tone-label'], /^D\b/);
+  await page.click('#gravity-stop');
+  assert.deepEqual(problems, []);
+  await page.close();
+});
+
+test('Sine waves card: Stop while the piano is still loading keeps it silent', async () => {
+  const { page, problems } = await open('/#gravity');
+  let release;
+  const held = new Promise((r) => { release = r; });
+  await page.route('**/audio/piano/**', async (route) => { await held; await route.continue(); });
+  await page.click('#waves-together');
+  await page.waitForFunction(() => /Loading the piano/.test(document.getElementById('waves-status').textContent));
+  await page.click('#waves-stop');
+  release();
+  await page.waitForFunction(async () => (await import('/js/main.js')).app.engine.sound() === 'piano');
+  await page.waitForTimeout(200);
+  assert.deepEqual(await page.evaluate(async () => { const { app } = await import('/js/main.js'); return [app.transport.isPlaying(), app.engine.voiceCount()]; }), [false, 0]);
+  assert.doesNotMatch((await wavesText(page)).status, /Playing|Loading/);
+  assert.deepEqual(problems, []);
+  await page.close();
+});
+
+test('Sine waves card: a tonic spelled outside the picker (F♭, from G♭7) draws and plays', async () => {
+  const { page, problems } = await open();
+  await enterChord(page, 'Gb7');
+  await page.click('#tab-gravity');
+  await page.click('#waves-pure');
+  const t = await wavesText(page);
+  assert.match(t['tonic-label'], /^F♭/);
+  assert.match(t['tone-label'], /^C♭/);
+  await page.click('#waves-together');
+  await playing(page, '#waves-status');
+  assert.match((await wavesText(page)).status, /F♭ and C♭/);
+  await page.click('#waves-stop');
+  assert.deepEqual(problems, []);
+  await page.close();
+});
+
+test('Sine waves card: fits a 320 px phone in both themes, with 44 px buttons and lines at 3:1', async () => {
+  for (const theme of ['dark', 'light']) {
+    const { page, problems } = await open('/#gravity');
+    await page.setViewportSize({ width: 320, height: 800 });
+    await setTheme(page, theme);
+    await page.evaluate(COLOUR_KIT);
+    await page.click('#waves-pure');
+    const r = await page.evaluate(() => {
+      const card = document.getElementById('waves');
+      const line = (sel) => { const e = card.querySelector(sel); return __ratio(__rgb(getComputedStyle(e).stroke), __behind(e)); };
+      return {
+        wide: document.documentElement.scrollWidth,
+        buttons: [...card.querySelectorAll('button')].map((b) => { const q = b.getBoundingClientRect(); return { id: b.id || b.dataset.apart, w: q.width, h: q.height }; }),
+        lines: ['.wave-tonic', '.wave-tone', '.wave-meet', '.wave-sum'].map(line),
+        fill: __ratio(__rgb(getComputedStyle(card.querySelector('.wave-swell')).fill), __behind(card.querySelector('.wave-swell'))),
+        dashes: [getComputedStyle(card.querySelector('.wave-tonic')).strokeDasharray, getComputedStyle(card.querySelector('.wave-tone')).strokeDasharray],
+        svgs: [...card.querySelectorAll('svg')].every((s) => s.getAttribute('aria-hidden') === 'true' && s.getBoundingClientRect().height > 20),
+      };
+    });
+    assert.ok(r.wide <= 320, `${theme}: page is ${r.wide} px wide`);
+    assert.equal(r.buttons.length, 9);
+    for (const b of r.buttons) assert.ok(b.h >= 44 && b.w >= 44, `${theme}: ${JSON.stringify(b)}`);
+    for (const c of [...r.lines, r.fill]) assert.ok(c >= 3, `${theme}: ${JSON.stringify(r)}`);
+    assert.notEqual(r.dashes[0], r.dashes[1]);
+    assert.ok(r.svgs);
+    assert.deepEqual(problems, []);
+    await page.close();
+  }
+});
+
+test('Sine waves card: a link from This tone leads down to it and one leads back, clear of the sticky header', async () => {
+  for (const width of [320, 1280]) {
+    const { page, problems } = await open('/#gravity');
+    await page.setViewportSize({ width, height: 800 });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.locator('#gravity-circle .gnode[tabindex="0"]').focus();
+    for (let i = 0; i < 4; i++) await page.keyboard.press('ArrowRight');
+    const clear = (sel) => page.evaluate((s) => {
+      const r = document.querySelector(s).getBoundingClientRect();
+      return r.top >= document.querySelector('.app-header').getBoundingClientRect().bottom && r.top < innerHeight;
+    }, sel);
+    for (const id of ['to-waves', 'waves-back']) {
+      const box = await page.locator(`#${id}`).boundingBox();
+      assert.ok(box.height >= 44, `${id} is ${box.height} px tall`);
+    }
+    await page.click('#to-waves');
+    assert.equal(await page.evaluate(() => document.activeElement.id), 'h-waves');
+    assert.ok(await clear('#h-waves'), `${width}: heading hidden`);
+    assert.equal(new URL(page.url()).hash, '#gravity');
+    await page.click('#waves-back');
+    assert.equal(await page.evaluate(() => document.activeElement.dataset.rank), '5', 'back on the tone you left');
+    assert.ok(await clear('#gravity-layout-circle'), `${width}: figure hidden`);
+    assert.deepEqual(problems, []);
+    await page.close();
+  }
+});

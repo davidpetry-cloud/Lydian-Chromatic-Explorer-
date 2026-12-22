@@ -71,3 +71,14 @@ test('the swell drawing dips to nothing once per beat', () => {
   const quiet = top.filter((p) => Math.abs(p.y - 30) < 0.5).map((p) => p.x);
   assert.ok(quiet.some((x) => Math.abs(x - 50) < 3) && quiet.some((x) => Math.abs(x - 150) < 3), quiet.join(','));
 });
+
+test('every citation in the card has its full reference on the Reference page (APA 7)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const { SOURCES } = await import('../public/js/data/sources.js');
+  const html = readFileSync(new URL('../public/index.html', import.meta.url), 'utf8').replace(/&amp;/g, '&');
+  const card = html.slice(html.indexOf('id="waves"'), html.indexOf('</section>', html.indexOf('id="waves"')));
+  const keys = [...card.matchAll(/\(([^()]*(?:\d{4}|n\.d\.)[^()]*)\)/g)].flatMap((m) => m[1].split('; ')).map((k) => k.replace(/, read here as an abstract only$/, ''));
+  assert.deepEqual(keys, ['Moebs et al., 2016', 'Wolfe, n.d.', 'Plomp & Levelt, 1965', '“Critical Band,” n.d.']);
+  const cites = new Set(SOURCES.map((s) => s.cite));
+  for (const k of keys) assert.ok(cites.has(k), k);
+});

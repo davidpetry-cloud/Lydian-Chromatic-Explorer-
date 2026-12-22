@@ -2,7 +2,7 @@
 // in Node. A box is { w, mid, amp }: its width, the middle line and how far
 // a wave reaches above and below it.
 
-const PER_WAVE = 16; // points per wave of the fastest tone: smooth at any size shown
+const PER_WAVE = 40; // points per wave of the fastest tone: smooth at any size shown
 const at = (x, y) => `${Number(x.toFixed(2))} ${Number(y.toFixed(2))}`;
 
 /** The average of the tones' waves over `seconds`, each starting at its peak. */

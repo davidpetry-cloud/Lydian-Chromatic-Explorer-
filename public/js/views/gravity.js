@@ -8,6 +8,7 @@ import { spiralPoint, dotRadius, routePath, spiralFrame } from './spiral-geometr
 import { PRINCIPAL_SCALES, scalePcs } from '../theory/scales.js';
 import { describeLimit, gravityLayoutPref, writePref } from '../prefs.js';
 import { INSTRUMENTS, BASS_FALLBACK_WORDS, droneMidis } from '../audio/instruments.js';
+import { mountWaves } from './waves.js';
 
 const SVG = 'http://www.w3.org/2000/svg';
 const ROOTS = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'];
@@ -55,6 +56,7 @@ export function mountGravity({ app, announce }) {
   let nodes = [];
   let layout = gravityLayoutPref();
   let turn = 0;
+  const waves = mountWaves({ app, announce });
   const hint = document.getElementById('gravity-hint');
   const turnRow = document.getElementById('gravity-turn');
   const layoutButtons = { circle: document.getElementById('gravity-layout-circle'), spiral: document.getElementById('gravity-layout-spiral') };
@@ -67,6 +69,12 @@ export function mountGravity({ app, announce }) {
     focusRank = ((rank - 1 + 12) % 12) + 1;
     for (const n of nodes) n.g.setAttribute('tabindex', n.rank === focusRank ? '0' : '-1');
     if (move) nodes[focusRank - 1].g.focus();
+  }
+
+  // A tone the player chose, by tap, arrow key or button: the waves below follow it.
+  function pick(rank, move) {
+    setFocus(rank, move);
+    waves.show(tonic, focusRank);
   }
 
   async function sound(rank) {
@@ -186,7 +194,7 @@ export function mountGravity({ app, announce }) {
       const rank = el('text', { x: n.lx, y: n.ly, 'text-anchor': 'middle', 'dominant-baseline': 'middle', class: 'grank' });
       rank.textContent = String(n.rank);
       g.append(name, rank);
-      g.addEventListener('click', () => { setFocus(n.rank, false); sound(n.rank); });
+      g.addEventListener('click', () => { pick(n.rank, false); sound(n.rank); });
       svg.append(g);
       n.g = g;
     }
@@ -200,6 +208,7 @@ export function mountGravity({ app, announce }) {
       return tr;
     }));
     setFocus(focusRank, false);
+    waves.show(tonic);
   }
 
   // A tonic spelled outside the twelve picker roots (F♭ from G♭7) gets its own option.
@@ -220,11 +229,11 @@ export function mountGravity({ app, announce }) {
 
   svg.addEventListener('keydown', (e) => {
     const moves = { ArrowRight: focusRank + 1, ArrowDown: focusRank + 1, ArrowLeft: focusRank - 1, ArrowUp: focusRank - 1, Home: 1, End: 12 };
-    if (e.key in moves) { e.preventDefault(); setFocus(moves[e.key]); return; }
-    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); sound(focusRank); }
+    if (e.key in moves) { e.preventDefault(); pick(moves[e.key]); return; }
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(focusRank, false); sound(focusRank); }
   });
   // Big step buttons, so the ladder can be climbed on a phone without aiming at a dot.
-  const step = (by) => { setFocus(focusRank + by, false); sound(focusRank); };
+  const step = (by) => { pick(focusRank + by, false); sound(focusRank); };
   document.getElementById('gravity-prev').addEventListener('click', () => step(-1));
   document.getElementById('gravity-next').addEventListener('click', () => step(1));
   tonicSelect.addEventListener('change', () => { tonic = parseNote(tonicSelect.value); render(); });
@@ -251,6 +260,18 @@ export function mountGravity({ app, announce }) {
   const spin = (by) => { turn = (turn + by + 12) % 12; svg.classList.add('is-turning'); render(); };
   document.getElementById('gravity-turn-left').addEventListener('click', () => spin(-1));
   document.getElementById('gravity-turn-right').addEventListener('click', () => spin(1));
+
+  // Down to the sine waves and back, without touching the URL or the view.
+  function jump(link, target, focusOn) {
+    document.getElementById(link).addEventListener('click', (e) => {
+      e.preventDefault();
+      const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      document.getElementById(target).scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+      focusOn().focus({ preventScroll: true });
+    });
+  }
+  jump('to-waves', 'waves', () => document.getElementById('h-waves'));
+  jump('waves-back', 'gravity-root', () => nodes[focusRank - 1].g);
 
   showLayout(layout);
   render();

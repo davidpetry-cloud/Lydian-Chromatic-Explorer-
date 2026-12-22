@@ -316,6 +316,36 @@ input[type="number"] {
 .gravity-note { font-size: var(--fs-lg); color: var(--white); margin: 0; }
 @media (max-width: 860px) { .gravity-layout { grid-template-columns: minmax(0, 1fr); } }
 
+/* The Sine waves card. Drawings stretch to the card; their lines keep one width. */
+.waves { margin-top: 20px; }
+/* A jump lands below the sticky header, which wraps to two rows on a phone. */
+.waves, .gravity-layout { scroll-margin-top: 84px; }
+@media (max-width: 860px) { .waves, .gravity-layout { scroll-margin-top: 140px; } }
+.waves-jump { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; }
+.waves h3 { margin-top: 28px; }
+.waves-controls + .hint { margin-top: 10px; }
+.waves > p { max-width: 68ch; }
+.waves figure { margin: 20px 0; }
+.waves figcaption { margin-top: 6px; max-width: 68ch; }
+.waves-label { margin: 0 0 4px; font-weight: 500; color: var(--white); }
+.waves svg { display: block; width: 100%; overflow: visible; }
+.waves-pair { height: 180px; }
+.waves-sum { height: 90px; }
+#waves-tone-label { margin-top: 4px; }
+.waves-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.waves-controls .btn { min-height: 44px; }
+.waves-controls .now-playing { margin: 0; }
+.wave-tonic, .wave-tone, .wave-meet, .wave-sum { fill: none; stroke-width: 2; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.wave-tonic { stroke: var(--muted2); stroke-dasharray: 7 4; }
+.wave-tone { stroke: var(--amber); }
+.wave-meet { stroke: var(--teal); stroke-dasharray: 2 5; }
+.wave-sum { stroke: var(--white); stroke-width: 1.5; }
+.wave-swell { fill: var(--teal); }
+.waves-swells { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); margin: 12px 0; }
+.waves-swell.btn { display: grid; gap: 4px; justify-items: start; padding: 12px; height: auto; text-align: left; border-radius: var(--r-sm); }
+.waves-swell svg { height: 48px; }
+.waves-swell-name { color: var(--white); }
+
 /* ---------- Learn view ---------- */
 .learn { display: grid; gap: 20px; grid-template-columns: minmax(0, 1fr); max-width: 820px; }
 .learn-section h3, .learn-howto h3 { margin-top: 4px; }
