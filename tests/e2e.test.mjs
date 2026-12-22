@@ -3413,3 +3413,31 @@ test('Sine waves card: its links land clear of the header however tall the reade
   assert.deepEqual(problems, []);
   await page.close();
 });
+
+// Some browsers round every letter up to a whole pixel, which makes the four
+// names 232 px wide instead of 213; a scrollbar takes 15 px more.
+test('phones: the menu stays on one row in browsers that draw wider letters, beside a scrollbar', async () => {
+  const own = await chromium.launch({ ignoreDefaultArgs: ['--hide-scrollbars'] });
+  try {
+    const page = await own.newPage({ viewport: { width: 320, height: 800 } });
+    await page.goto(`${server.url}/#practice`);
+    await page.waitForFunction(() => document.getElementById('tonic')?.textContent.length > 0);
+    await page.evaluate(() => document.fonts.ready);
+    for (const width of [320, 340, 341, 360, 361, 390, 400, 401, 430, 431]) {
+      await page.setViewportSize({ width, height: 800 });
+      const menu = await page.evaluate(() => {
+        const tabs = [...document.querySelectorAll('.tab')];
+        const text = (t) => { const r = document.createRange(); r.selectNodeContents(t); return r.getBoundingClientRect().width; };
+        tabs.forEach((t) => { t.style.letterSpacing = ''; });
+        const size = parseFloat(getComputedStyle(tabs[0]).fontSize);
+        const letters = tabs.reduce((n, t) => n + t.textContent.trim().length, 0);
+        const short = 232 * (size / 15) - tabs.reduce((n, t) => n + text(t), 0);
+        tabs.forEach((t) => { t.style.letterSpacing = `${Math.max(0, short / letters)}px`; });
+        const box = tabs.map((t) => t.getBoundingClientRect());
+        return { rows: new Set(tabs.map((t) => t.offsetTop)).size, widths: box.map((b) => Math.round(b.width)), heights: box.map((b) => Math.round(b.height)), room: document.querySelector('.tabs').clientWidth };
+      });
+      assert.equal(menu.rows, 1, `${width} px: ${JSON.stringify(menu)}`);
+      assert.ok(Math.min(...menu.widths, ...menu.heights) >= 44, `${width} px: ${JSON.stringify(menu)}`);
+    }
+  } finally { await own.close(); }
+});
