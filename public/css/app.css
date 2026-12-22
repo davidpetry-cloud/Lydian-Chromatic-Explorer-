@@ -341,8 +341,9 @@ input[type="number"] {
 .wave-meet { stroke: var(--teal); stroke-dasharray: 2 5; }
 .wave-sum { stroke: var(--white); stroke-width: 1.5; }
 .wave-swell { fill: var(--teal); }
-.waves-swells { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); margin: 12px 0; }
-.waves-swell.btn { display: grid; gap: 4px; justify-items: start; padding: 12px; height: auto; text-align: left; border-radius: var(--r-sm); }
+.waves-swells { display: grid; gap: 12px; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 12px 0; }
+@media (max-width: 860px) { .waves-swells { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.waves-swell.btn { display: grid; gap: 4px; justify-items: start; padding: 12px; height: auto; text-align: left; border-radius: var(--r-sm); border-color: var(--muted); }
 .waves-swell svg { height: 48px; }
 .waves-swell-name { color: var(--white); }
 

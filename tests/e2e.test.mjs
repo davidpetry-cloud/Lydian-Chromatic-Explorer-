@@ -3321,3 +3321,29 @@ test('Sine waves card: a link from This tone leads down to it and one leads back
     await page.close();
   }
 });
+
+test('Sine waves card: the four pictures look like buttons: a 3:1 edge, a play sign, and even rows (review, 2026-12-22)', async () => {
+  for (const theme of ['dark', 'light']) {
+    const { page, problems } = await open('/#gravity');
+    await setTheme(page, theme);
+    await page.evaluate(COLOUR_KIT);
+    for (const width of [320, 700, 900, 1280]) {
+      await page.setViewportSize({ width, height: 800 });
+      const r = await page.evaluate(() => {
+        const all = [...document.querySelectorAll('.waves-swell')];
+        const rows = {};
+        for (const b of all) { const y = Math.round(b.getBoundingClientRect().top); rows[y] = (rows[y] ?? 0) + 1; }
+        return {
+          rows: Object.values(rows),
+          edges: all.map((b) => __ratio(__rgb(getComputedStyle(b).borderTopColor), __behind(b.parentElement))),
+          signs: all.every((b) => b.querySelector('span[aria-hidden="true"]')?.textContent === '▶'),
+        };
+      });
+      assert.equal(new Set(r.rows).size, 1, `${width}: ${r.rows}`);
+      for (const e of r.edges) assert.ok(e >= 3, `${theme}: edge ${e.toFixed(2)}:1`);
+      assert.ok(r.signs);
+    }
+    assert.deepEqual(problems, []);
+    await page.close();
+  }
+});

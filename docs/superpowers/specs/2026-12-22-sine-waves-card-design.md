@@ -69,6 +69,8 @@ fifths of 3:2; the card says other pure tunings exist.
 - Sine tones become an instrument the engine knows, not a drone choice, so
   Stop, Esc, hiding the tab and starting another sound all stop them.
 - The tuning choice isn't saved.
+- Added while building: a link from This tone down to the card and one back,
+  for the easy-navigation rule. They move focus and leave the address alone.
 
 ## Accessibility (WCAG 2.2 AA)
 
