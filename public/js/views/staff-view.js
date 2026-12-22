@@ -8,6 +8,7 @@ import { layoutChord, layoutLine, STAFF_LINES } from '../theory/staff.js';
 import { spokenName, pc, degreeLabel } from '../theory/notes.js';
 import { spellMidi } from '../theory/spelling.js';
 import { rankFrom, INSIDE } from '../theory/reading.js';
+import { drawWeight } from './gravity-mark.js';
 import { chordName, spokenChord, chordToneLabel } from '../theory/chords.js';
 
 const NS = 'http://www.w3.org/2000/svg';
@@ -77,17 +78,7 @@ function drawNote(g, p, noteX) {
 }
 
 // Gravity is drawn, not numbered, so it is never taken for a scale degree or a
-// chord-tone number. Hollow means outside the Lydian scale on the centre note
-// (ranks past INSIDE). Both pictures show a note's place in the order, not a
-// measured amount of pull.
-const RING_R = 6.2;
-/** The one gravity mark, on a curve or beside a chord note: a ball in a ring, heaviest at home. */
-function drawWeight(g, rank, cx, cy) {
-  const out = rank > INSIDE ? ' is-out' : '';
-  g.append(el('circle', { class: `gravity-ring${out}`, cx, cy, r: RING_R }));
-  g.append(el('circle', { class: `gravity-dot${out}`, 'data-rank': rank, cx, cy, r: (5.4 - (rank - 1) * 0.36).toFixed(2) }));
-}
-
+// chord-tone number (the ball itself is in gravity-mark.js).
 /** Under a scale: home in the valley, the furthest notes on the hills. Returns the y it ends at. */
 function drawCurve(g, xs, ranks, top, step) {
   const at = (rank) => top + (12 - rank) * step;

@@ -1,11 +1,15 @@
 # Progress bookmark
 
-Last updated: 2026-12-22 (the Sine waves card is live; the small-phone overflow is fixed; Scale on the staff is live; the PDFs still open).
+Last updated: 2026-12-22 (the Gravity view draws four ways; the Sine waves card is live; the small-phone overflow is fixed; Scale on the staff is live; the PDFs still open).
 
 This file says where the work stands, so any future session (or person) can pick up from here.
 
 ## Resume here (2026-12-22)
 
+- **The Gravity view, four ways:** Circle, Spiral, Well and Hill, each with
+  the staff's weight balls and a key underneath. In the well, a played tone's
+  ball rolls home (off under reduced motion). Spec
+  `docs/superpowers/specs/2026-12-22-gravity-four-views-design.md`.
 - **Live (#63): "Scale on the staff"** on Practice, under the Keyboard. The chosen scale on a grand staff, both
   hands, redrawn when the chord, scale, "Start on" or drone changes. Staves
   everywhere now draw a natural sign after an accidental on the same line,

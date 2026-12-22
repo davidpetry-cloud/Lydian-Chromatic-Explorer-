@@ -460,6 +460,15 @@ and gravity"). What it adds is a way of drawing.
 | The spiral's two faint circles (♭6 and ♯1 from the tonic, A♭ and C♯ from C) are spellings the order never uses | Computed: the twelve ranks take every line-of-fifths step from −5 to 8 except −4 and 7 | No source needed: it follows from the order above. |
 | The order past rank 7 is inferred | As "Scales and gravity" | The spiral's hint says so in the app. |
 
+## Gravity well, hill and weight balls (2026-12-22)
+
+Three more ways of drawing the same order; they add no theory claim. Distance
+from home follows the rank and nothing else (`well-geometry.js`,
+`gravity-mark.js`), and the balls turn hollow past rank 7, where the Lydian
+scale ends. The well is an illustration of our own, not a figure from
+Russell's book. The app says the pictures show the order, not a measured pull,
+and that the order past rank 7 is inferred. Checked by `tests/well.test.mjs`.
+
 ## Sine waves (2026-12-22)
 
 For the card below the Gravity figure

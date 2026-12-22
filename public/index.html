@@ -248,8 +248,10 @@
           <div class="gravity-layout-switch" role="group" aria-label="Draw the order as">
             <button class="btn" id="gravity-layout-circle" type="button" aria-pressed="true">Circle</button>
             <button class="btn" id="gravity-layout-spiral" type="button" aria-pressed="false">Spiral</button>
+            <button class="btn" id="gravity-layout-well" type="button" aria-pressed="false">Well</button>
+            <button class="btn" id="gravity-layout-hill" type="button" aria-pressed="false">Hill</button>
           </div>
-          <svg id="gravity-circle" class="gravity-circle" data-layout="circle" viewBox="0 0 400 400" role="group" aria-labelledby="h-gravity" aria-describedby="gravity-hint"></svg>
+          <svg id="gravity-circle" class="gravity-circle" data-layout="circle" viewBox="0 -4 400 408" role="group" aria-labelledby="h-gravity" aria-describedby="gravity-hint"></svg>
           <div class="gravity-turn" id="gravity-turn" hidden>
             <button class="btn" id="gravity-turn-left" type="button"><span aria-hidden="true">↺</span> Turn left</button>
             <button class="btn" id="gravity-turn-right" type="button">Turn right <span aria-hidden="true">↻</span></button>
@@ -257,6 +259,10 @@
           <div class="gravity-steps">
             <button class="btn" id="gravity-prev" type="button"><span aria-hidden="true">◀</span> Previous tone</button>
             <button class="btn" id="gravity-next" type="button">Next tone <span aria-hidden="true">▶</span></button>
+          </div>
+          <div class="gravity-key">
+            <svg id="gravity-key" viewBox="0 0 400 40" aria-hidden="true"></svg>
+            <p class="hint">Heaviest is home. Hollow is outside the Lydian scale. The balls show the order, not a measured pull.</p>
           </div>
         </div>
         <div class="gravity-side">
@@ -293,7 +299,7 @@
           </section>
           <section class="card" aria-labelledby="h-gravity-note">
             <h2 id="h-gravity-note">This tone</h2>
-            <p class="gravity-note" id="gravity-note">Pick a tone on the circle to hear how far it sits from home.</p>
+            <p class="gravity-note" id="gravity-note">Pick a tone to hear how far it sits from home.</p>
             <a class="waves-jump" id="to-waves" href="#waves">See and hear it as sine waves <span aria-hidden="true">↓</span></a>
           </section>
         </div>
