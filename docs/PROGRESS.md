@@ -15,6 +15,8 @@ This file says where the work stands, so any future session (or person) can pick
   tone coming up. Any of the twelve tones can be chosen instead (a shown
   scale's tones come first); it plays once, on the press of Next tone, and
   the order carries on from there. Nothing is stored.
+  With a scale shown, both buttons walk that scale in its own rising order
+  ("In scale order"), up to the tonic above; gravity order stays in the menu.
 - **American spelling (David, 2026-12-22):** everything people read in the
   app says practicing, center, color. `tests/spelling.test.mjs` guards it.
   Source titles keep their published spelling.

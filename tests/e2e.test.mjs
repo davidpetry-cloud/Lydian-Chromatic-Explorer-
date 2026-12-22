@@ -2912,10 +2912,84 @@ test('Gravity: with a scale shown, the menu lists its tones first; a redraw keep
   assert.equal((await nextMenu(page)).value, '10');
   await page.selectOption('#gravity-tonic', 'D');
   m = await nextMenu(page);
+  assert.equal(m.value, 'scale');
+  assert.equal(m.shown, 'In scale order: E');
+  assert.equal(m.all.length, 14);
+  assert.deepEqual(problems, []);
+  await page.close();
+});
+
+// Next tone and Previous tone walk the shown scale (David, 2026-12-22).
+const tonesHeard = async (page, button, times) => {
+  const heard = [];
+  for (let i = 0; i < times; i++) {
+    await page.click(button);
+    heard.push((await page.textContent('#gravity-note')).split(':')[0]);
+  }
+  return heard;
+};
+
+test('Gravity: with a scale shown, Next tone and Previous tone play it in scale order', async () => {
+  const { page, problems } = await open('/#gravity');
+  await page.selectOption('#gravity-overlay', 'lydian');
+  let m = await nextMenu(page);
+  assert.equal(m.value, 'scale');
+  assert.equal(m.shown, 'In scale order: D');
+  assert.deepEqual(await tonesHeard(page, '#gravity-next', 8), ['D', 'E', 'F♯', 'G', 'A', 'B', 'C', 'D']);
+  assert.match(await page.textContent('#gravity-note'), /rank 3 of 12.*Tone 2 of 7 in Lydian\.$/);
+  assert.deepEqual(await tonesHeard(page, '#gravity-prev', 3), ['C', 'B', 'A']);
+  // From a tone outside the scale, the walk joins at the nearest scale tone that way.
+  await page.locator('.gnode[data-rank="11"]').click(); // F
+  assert.deepEqual(await tonesHeard(page, '#gravity-next', 1), ['F♯']);
+  await page.locator('.gnode[data-rank="11"]').click();
+  assert.deepEqual(await tonesHeard(page, '#gravity-prev', 1), ['E']);
+  // A single chosen tone plays once, then scale order carries on.
+  await page.selectOption('#gravity-next-choice', '4'); // A
+  assert.deepEqual(await tonesHeard(page, '#gravity-next', 2), ['A', 'B']);
+  // Another scale: its own tones, all eight of them.
+  await page.selectOption('#gravity-overlay', 'auxiliary-diminished-blues');
+  await page.locator('.gnode[data-rank="1"]').click();
+  assert.deepEqual(await tonesHeard(page, '#gravity-next', 8), ['D♭', 'E♭', 'E', 'F♯', 'G', 'A', 'B♭', 'C']);
+  assert.deepEqual(problems, []);
+  await page.close();
+});
+
+test('Gravity: gravity order stays available with a scale shown, and returns when the scale is hidden', async () => {
+  const { page, problems } = await open('/#gravity');
+  await page.selectOption('#gravity-overlay', 'lydian-augmented');
+  await page.selectOption('#gravity-next-choice', '');
+  assert.deepEqual(await tonesHeard(page, '#gravity-next', 2), ['G', 'D']);
+  assert.doesNotMatch(await page.textContent('#gravity-note'), /Tone \d/);
+  await page.click('#gravity-layout-hill'); // a redraw keeps the order chosen
+  assert.equal((await nextMenu(page)).shown, 'In gravity order: A');
+  await page.selectOption('#gravity-overlay', 'lydian');
+  assert.equal((await nextMenu(page)).value, 'scale');
+  await page.selectOption('#gravity-overlay', '');
+  const m = await nextMenu(page);
   assert.equal(m.value, '');
   assert.equal(m.shown, 'In gravity order: A');
   assert.equal(m.all.length, 13);
   assert.deepEqual(problems, []);
+  await page.close();
+});
+
+test('Gravity: scale order rises in pitch from the tonic, up to the tonic above', async () => {
+  const { page } = await open('/#gravity');
+  await page.selectOption('#gravity-tonic', 'A');
+  await page.selectOption('#gravity-overlay', 'lydian');
+  await page.locator('.gnode[data-rank="1"]').click();
+  await page.waitForFunction(() => /^Playing/.test(document.getElementById('gravity-status').textContent));
+  await page.evaluate(async () => {
+    window.__midis = [];
+    const { app: { engine } } = await import('/js/main.js');
+    const note = engine.note.bind(engine);
+    engine.note = (midi, ...rest) => { window.__midis.push(midi); return note(midi, ...rest); };
+  });
+  for (let n = 1; n <= 8; n++) {
+    await page.click('#gravity-next');
+    await page.waitForFunction((k) => window.__midis.length >= k, n);
+  }
+  assert.deepEqual(await page.evaluate(() => window.__midis), [71, 73, 75, 76, 78, 80, 81, 71]);
   await page.close();
 });
 

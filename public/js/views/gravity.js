@@ -3,7 +3,7 @@
 // on a spiral of fifths, in a well and up a hill. Every tone carries the
 // staff's weight ball. Clicking or pressing Enter on a tone plays it over a
 // tonic drone and explains where it sits.
-import { noteName, spokenName, pc, parseNote, degreeLabel, asciiName } from '../theory/notes.js';
+import { noteName, spokenName, pc, parseNote, degreeLabel, asciiName, DEGREE_SEMITONES } from '../theory/notes.js';
 import { GRAVITY_DEGREES, gravityOrder, gravitySpiral } from '../theory/gravity.js';
 import { spiralPoint, dotRadius, routePath, spiralFrame } from './spiral-geometry.js';
 import { PRINCIPAL_SCALES, scaleById, scalePcs } from '../theory/scales.js';
@@ -64,6 +64,7 @@ export function mountGravity({ app, announce }) {
   let nodes = [];
   let layout = gravityLayoutPref();
   let turn = 0;
+  let walk = ''; // what the step buttons follow: '' is the gravity order, 'scale' the shown scale
   const waves = mountWaves({ app, announce });
   const hint = document.getElementById('gravity-hint');
   const turnRow = document.getElementById('gravity-turn');
@@ -85,18 +86,32 @@ export function mountGravity({ app, announce }) {
 
   function setFocus(rank, move = true) {
     focusRank = ((rank - 1 + 12) % 12) + 1;
-    if (nextChoice.options.length) nextChoice.options[0].textContent = inOrder();
+    for (const o of nextChoice.options) if (o.value === '' || o.value === 'scale') o.textContent = orderWords(o.value);
     for (const n of nodes) n.g.setAttribute('tabindex', n.rank === focusRank ? '0' : '-1');
     if (move) nodes[focusRank - 1].g.focus();
   }
 
-  // What Next tone plays when nothing else is chosen: the next rank, and home again after 12.
-  const inOrder = () => `In gravity order: ${noteName(gravityOrder(tonic)[focusRank % 12])}`;
+  const semitones = (rank) => DEGREE_SEMITONES[GRAVITY_DEGREES[rank - 1]] % 12;
+  // The shown scale's tones as ranks, in the scale's own rising order.
+  const scaleRanks = () => (overlay.value ? scaleById(overlay.value).degrees.map((d) => GRAVITY_DEGREES.indexOf(d) + 1) : []);
 
-  // The "Next tone to play" menu: the default first, then all twelve tones,
+  // The tone one step on (by 1) or back (by -1). Gravity order goes round the
+  // twelve ranks. Scale order goes round the scale; from a tone outside it,
+  // the walk joins at the nearest scale tone in that direction.
+  function neighbor(by, mode) {
+    if (mode !== 'scale') return ((focusRank - 1 + by + 12) % 12) + 1;
+    const here = semitones(focusRank);
+    const ranks = scaleRanks();
+    if (by > 0) return ranks.find((r) => semitones(r) > here) ?? ranks[0];
+    return ranks.findLast((r) => semitones(r) < here) ?? ranks.at(-1);
+  }
+  const orderWords = (mode) => `In ${mode === 'scale' ? 'scale' : 'gravity'} order: ${noteName(gravityOrder(tonic)[neighbor(1, mode) - 1])}`;
+
+  // The "Next tone to play" menu: the orders first, then all twelve tones,
   // with the shown scale's own tones ahead of the rest.
   function fillNextChoice(order) {
     const kept = nextChoice.value;
+    const orderOption = (mode) => new Option(orderWords(mode), mode);
     const option = (rank) => new Option(`${noteName(order[rank - 1])} (degree ${degreeLabel(GRAVITY_DEGREES[rank - 1])}, rank ${rank})`, String(rank));
     const group = (label, ranks) => {
       const g = document.createElement('optgroup');
@@ -106,11 +121,12 @@ export function mountGravity({ app, announce }) {
     };
     const ranks = order.map((_, i) => i + 1);
     const scale = overlay.value ? scaleById(overlay.value) : null;
-    const inside = scale ? scale.degrees.map((d) => GRAVITY_DEGREES.indexOf(d) + 1) : [];
-    nextChoice.replaceChildren(new Option(inOrder(), ''), ...(scale
-      ? [group(`In ${scale.name}`, inside), group('Outside it', ranks.filter((r) => !inside.includes(r)))]
-      : ranks.map(option)));
-    nextChoice.value = kept;
+    const inside = scaleRanks();
+    nextChoice.replaceChildren(...(scale
+      ? [orderOption('scale'), orderOption(''), group(`In ${scale.name}`, inside), group('Outside it', ranks.filter((r) => !inside.includes(r)))]
+      : [orderOption(''), ...ranks.map(option)]));
+    // A single tone still waiting survives a redraw; otherwise the menu shows the order in use.
+    nextChoice.value = Number(kept) ? kept : walk;
   }
 
   // A tone the player chose, by tap, arrow key or button: the waves below follow it.
@@ -119,9 +135,11 @@ export function mountGravity({ app, announce }) {
     waves.show(tonic, focusRank);
   }
 
-  async function sound(rank) {
+  // `up` is how far above the tonic to play it, for a scale walk that rises like a scale.
+  async function sound(rank, up = null) {
     const n = nodes[rank - 1];
-    const text = `${noteName(n.note)}: rank ${rank} of 12, ${MEANING[rank - 1]}.`;
+    const place = up === null ? 0 : scaleRanks().indexOf(rank) + 1;
+    const text = `${noteName(n.note)}: rank ${rank} of 12, ${MEANING[rank - 1]}.${place ? ` Tone ${place} of ${scaleRanks().length} in ${scaleById(overlay.value).name}.` : ''}`;
     note.textContent = text;
     // Wait for the piano first, so "Loading the piano" can't drown out the tone's description.
     let outcome = 'ready';
@@ -138,7 +156,7 @@ export function mountGravity({ app, announce }) {
     }
     app.transport.poke();
     app.transport.renew(); // exploring keeps the drone going; it fades only once you stop
-    const midi = 60 + pc(n.note);
+    const midi = up === null ? 60 + pc(n.note) : 60 + pc(tonic) + up;
     app.engine.note(midi, app.engine.now() + 0.02, 1.2, { gain: 0.25 });
     if (layout === 'well') roll(rank);
     n.g.classList.add('is-sounding');
@@ -314,7 +332,7 @@ export function mountGravity({ app, announce }) {
   let spelled = null;
   function setTonic(next) {
     tonic = next;
-    nextChoice.value = ''; // a tone chosen in the old key doesn't carry over
+    nextChoice.value = walk; // a tone chosen in the old key doesn't carry over
     spelled?.remove();
     spelled = null;
     const match = ROOTS.find((r) => r === asciiName(next));
@@ -333,17 +351,27 @@ export function mountGravity({ app, announce }) {
     if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(focusRank, false); sound(focusRank); }
   });
   // Big step buttons, so the ladder can be climbed on a phone without aiming at a dot.
-  const step = (by) => { pick(focusRank + by, false); sound(focusRank); };
+  // They follow the gravity order, or the shown scale from its tonic up to the tonic above.
+  function step(by) {
+    const from = semitones(focusRank);
+    pick(neighbor(by, walk), false);
+    if (walk !== 'scale') { sound(focusRank); return; }
+    const to = semitones(focusRank);
+    sound(focusRank, by > 0 && to === 0 && from > 0 ? 12 : to);
+  }
   document.getElementById('gravity-prev').addEventListener('click', () => step(-1));
-  // A chosen next tone plays once; then the menu goes back to the gravity order.
+  // A chosen next tone plays once; then the menu goes back to the order in use.
   document.getElementById('gravity-next').addEventListener('click', () => {
-    const rank = Number(nextChoice.value) || focusRank + 1;
-    nextChoice.value = '';
-    pick(rank, false);
-    sound(focusRank);
+    const chosen = Number(nextChoice.value);
+    if (!chosen) { step(1); return; }
+    nextChoice.value = walk;
+    pick(chosen, false);
+    sound(focusRank, walk === 'scale' ? semitones(chosen) : null);
   });
-  tonicSelect.addEventListener('change', () => { tonic = parseNote(tonicSelect.value); nextChoice.value = ''; render(); });
-  overlay.addEventListener('change', render);
+  nextChoice.addEventListener('change', () => { if (!Number(nextChoice.value)) walk = nextChoice.value; });
+  tonicSelect.addEventListener('change', () => { tonic = parseNote(tonicSelect.value); nextChoice.value = walk; render(); });
+  // Showing a scale means the buttons walk it; hiding it goes back to the gravity order.
+  overlay.addEventListener('change', () => { walk = overlay.value ? 'scale' : ''; render(); });
   document.getElementById('gravity-stop').addEventListener('click', () => app.transport.stop('user'));
   app.events.addEventListener('tonic', (e) => setTonic(e.detail));
   const status = document.getElementById('gravity-status');
