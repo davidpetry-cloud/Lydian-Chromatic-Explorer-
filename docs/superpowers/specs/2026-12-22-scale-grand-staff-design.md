@@ -1,0 +1,41 @@
+# Scale on the staff: design
+
+Approved by David, 2026-12-22 ("Build grand staff").
+
+**Why:** "use notation using a grand staff showing the scales, when the user
+changes keys or chords, the notation should be able to transpose the notation."
+
+**What:** a card on Practice, under the Keyboard, always visible.
+
+- The chosen scale, one octave closing on its first note, for both hands:
+  right hand on the treble staff, left hand on the bass staff an octave or
+  more lower, in the octave that needs the fewest ledger lines.
+- It redraws when the chord (picked, typed or played by MIDI), the chosen
+  scale, "Start on" or the drone note changes.
+- It starts on the chord root or the Lydian tonic ("Start on"). When the
+  root isn't in the scale it starts on the tonic and says so.
+- Accidentals beside the notes, no key signature: several of the seven
+  scales match no standard one. A natural sign cancels an accidental on the
+  same line or space (E♭ then E), on the scale cards' staves too.
+- Gravity rank under each note, counted from the drone note; chord tones
+  ringed, as on the keyboard.
+- Every note in the picture's text name. The columns narrow to fit; below
+  that, the staff scrolls inside its own box (WCAG 1.4.10).
+
+**Approaches:** (1) one card for the chosen scale: chosen, David approved;
+(2) a grand staff in all seven scale cards: far too long a page; (3) turning
+"Show notation" on by default: still one staff per card, treble only.
+
+**Not included:** the Gravity view, key signatures, printing.
+
+**Security layers:** no request, storage, permission or third-party code; SVG
+built with createElementNS and text nodes only; the strict policy unchanged.
+
+## Plan
+
+1. `theory/staff.js`: `scaleHands(notes) -> { right, left }` and natural
+   signs in `layoutLine`. Tests in `tests/staff.test.mjs`.
+2. `views/staff-view.js`: `drawScale(...)`; `views/scale-staff.js`:
+   `mountScaleStaff() -> { show(...) }`; wired in `views/practice.js`.
+   Tests in `tests/e2e.test.mjs`.
+3. Accessibility and security reviews, full suite, draft pull request.

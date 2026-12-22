@@ -4,6 +4,9 @@
 // by pitch: middle C (MIDI 60) and above go on the treble staff, below it on
 // the bass staff; each sits on its own letter's line or space.
 
+import { ascendingMidis } from './notes.js';
+import { spellMidi } from './spelling.js';
+
 const LETTERS = 'CDEFGAB';
 
 /** Letters above middle C (C4 = 0); the octave is the note's own. */
@@ -24,8 +27,7 @@ function ledgers(staff, step) {
   return out;
 }
 
-const place = (note) => {
-  const staff = note.midi >= 60 ? 'treble' : 'bass';
+const place = (note, staff = note.midi >= 60 ? 'treble' : 'bass') => {
   const step = staffStep(note);
   return { note, staff, step, side: 0, accColumn: null, ledgers: ledgers(staff, step) };
 };
@@ -45,7 +47,7 @@ function accidentalColumns(placed) {
 
 /** One stacked chord: each staff's notes, low to high. */
 export function layoutChord(notes) {
-  const placed = [...notes].sort((a, b) => a.midi - b.midi || staffStep(a) - staffStep(b)).map(place);
+  const placed = [...notes].sort((a, b) => a.midi - b.midi || staffStep(a) - staffStep(b)).map((n) => place(n));
   const out = { treble: placed.filter((p) => p.staff === 'treble'), bass: placed.filter((p) => p.staff === 'bass') };
   for (const staff of [out.treble, out.bass]) {
     // A second: the upper note moves to the other side of the stem line.
@@ -55,5 +57,26 @@ export function layoutChord(notes) {
   return out;
 }
 
+// Notes in order, one column each. An accidental lasts along its line or
+// space, so a plain note after one there (E♭ then E) takes a natural sign.
+const inOrder = (placed) => placed.map((p, column) => {
+  const before = placed.slice(0, column).findLast((q) => q.staff === p.staff && q.step === p.step);
+  const natural = !p.note.acc && Boolean(before?.note.acc);
+  return { ...p, column, natural, accColumn: p.note.acc || natural ? 0 : null };
+});
+
 /** A melodic line: the notes in order, one column each. */
-export const layoutLine = (notes) => notes.map((n, column) => ({ ...place(n), column, accColumn: n.acc ? 0 : null }));
+export const layoutLine = (notes) => inOrder(notes.map((n) => place(n)));
+
+/**
+ * A scale for two hands, closing on its first note: the right hand on the
+ * treble staff, the left on the bass staff an octave or more lower. Each takes
+ * the octave with the fewest ledger lines, the higher one on a tie.
+ */
+export function scaleHands(notes) {
+  const hand = (staff, octaves) => octaves
+    .map((o) => ascendingMidis(notes, o).map((midi) => place(spellMidi(midi, notes), staff)))
+    .map((line) => ({ line, ledgers: line.reduce((n, p) => n + p.ledgers.length, 0) }))
+    .reduce((best, x) => (x.ledgers < best.ledgers ? x : best)).line;
+  return { right: inOrder(hand('treble', [4, 3])), left: inOrder(hand('bass', [3, 2])) };
+}

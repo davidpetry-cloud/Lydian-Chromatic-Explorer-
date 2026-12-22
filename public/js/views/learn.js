@@ -14,7 +14,7 @@ import { gravityReading } from '../theory/reading.js';
 import { scaleById } from '../theory/scales.js';
 import { voiceProgression } from '../theory/voicing.js';
 import { spellerFor } from '../theory/spelling.js';
-import { drawStaff, staffChord } from './staff-view.js';
+import { drawStaff, staffChord, syncScrollStop } from './staff-view.js';
 import { learnNotationOn, setLearnNotation, onLearnNotationChange } from './notation-state.js';
 
 const TRADITION = { russell: 'Russell’s idea', classical: 'Classical voice leading', both: 'Both views' };
@@ -33,10 +33,6 @@ const smoothScroll = () => (matchMedia('(prefers-reduced-motion: reduce)').match
 
 // A staff box is a Tab stop (so keyboard users can scroll it) only while its
 // notation is wider than the box; otherwise Tab skips it.
-function syncScrollStop(box) {
-  if (box.scrollWidth > box.clientWidth + 1) box.setAttribute('tabindex', '0');
-  else box.removeAttribute('tabindex');
-}
 const scrollStops = new ResizeObserver((entries) => { for (const e of entries) syncScrollStop(e.target); });
 
 export function mountLearn({ app, announce }) {

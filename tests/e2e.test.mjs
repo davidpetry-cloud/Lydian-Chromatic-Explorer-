@@ -3441,3 +3441,114 @@ test('phones: the menu stays on one row in browsers that draw wider letters, bes
     }
   } finally { await own.close(); }
 });
+
+// Scale on the staff (David, 2026-12-22).
+const scaleStaff = (page) => page.evaluate(() => {
+  const svg = document.querySelector('#scale-staff svg');
+  return {
+    name: document.getElementById('scale-staff-name').textContent, hint: document.getElementById('scale-staff-hint').textContent,
+    label: svg?.getAttribute('aria-label') ?? '', clefs: svg?.querySelectorAll('.staff-clef').length ?? 0,
+    heads: svg?.querySelectorAll('.staff-head').length ?? 0, rings: svg?.querySelectorAll('.staff-ring').length ?? 0,
+    ranks: [...(svg?.querySelectorAll('.staff-rank') ?? [])].map((t) => t.textContent).join(' '),
+  };
+});
+
+test('Scale on the staff: a grand staff under the keyboard that transposes with the chord, scale, start note and drone', async () => {
+  const { page, problems } = await open('/#practice');
+  let s = await scaleStaff(page);
+  assert.equal(s.name, 'C Lydian');
+  assert.deepEqual([s.clefs, s.heads, s.rings], [2, 16, 10], 'both staves, 8 notes a hand, chord tones C E G B C ringed');
+  assert.equal(s.ranks, '1 3 5 7 2 4 6 1');
+  assert.match(s.label, /^Right hand, treble staff: C4 rank 1, chord tone; D4 rank 3; .*C5 rank 1, chord tone\. Left hand, bass staff: the same notes, C3 to C4\.$/);
+  assert.equal(await page.getAttribute('#show-notation', 'aria-pressed'), 'false', 'no switch needed');
+  assert.ok(await page.evaluate(() => document.getElementById('keyboard').compareDocumentPosition(document.getElementById('scale-staff')) & Node.DOCUMENT_POSITION_FOLLOWING), 'after the keyboard');
+
+  // "Start on" is the Lydian tonic at first, as Play scale is; the hint names the mode from the root.
+  await enterChord(page, 'Ebm7');
+  await page.waitForFunction(() => /^G♭/.test(document.getElementById('scale-staff-name').textContent));
+  s = await scaleStaff(page);
+  assert.equal(s.name, 'G♭ Lydian');
+  assert.match(s.hint, /^From the chord root these notes are E♭ Dorian: /);
+  assert.match(s.label, /treble staff: G flat 4 rank 9, chord tone; A flat 4 rank 11; .*the same notes, G flat 2 to G flat 3/);
+
+  await page.selectOption('#start-on', 'root');
+  s = await scaleStaff(page);
+  assert.equal(s.name, 'E♭ Dorian');
+  assert.doesNotMatch(s.hint, /From the chord root/);
+  assert.match(s.label, /treble staff: E flat 4 rank 1, chord tone; F4 rank 3; G flat 4/);
+
+  await page.selectOption('#chord-root', 'G');
+  await page.waitForFunction(() => /^G /.test(document.getElementById('scale-staff-name').textContent));
+  assert.match((await scaleStaff(page)).label, /G4 rank 1, chord tone; A4 rank 3; B flat 4/, 'transposed to G');
+
+  const before = (await scaleStaff(page)).label;
+  await page.locator('#ladder .ladder-card').nth(1).click();
+  assert.notEqual((await scaleStaff(page)).label, before, 'follows the chosen scale');
+
+  await page.locator('#ladder .ladder-card').nth(0).click();
+  const ranks = (await scaleStaff(page)).ranks;
+  await page.selectOption('#drone-on', 'tonic');
+  s = await scaleStaff(page);
+  assert.notEqual(s.ranks, ranks, 'ranks count from the drone note');
+  assert.match(s.hint, /from B♭/);
+  assert.deepEqual(problems, []);
+  await page.close();
+});
+
+test('Scale on the staff: a root outside the scale starts on the Lydian tonic and says so', async () => {
+  const { page } = await open('/#practice');
+  await page.selectOption('#start-on', 'root');
+  let found = false;
+  for (const chord of ['Cm7b5', 'C7', 'Caug', 'Cm7', 'C7b9']) {
+    await enterChord(page, chord);
+    await page.waitForTimeout(60);
+    for (const card of await page.locator('#ladder .ladder-card').all()) {
+      await card.click();
+      if (!/isn't in this scale/.test(await card.textContent())) continue;
+      found = true;
+      const s = await scaleStaff(page);
+      assert.equal(s.heads > 0, true);
+      assert.match(s.hint, /^C isn’t in this scale, so it starts on the Lydian tonic, /);
+    }
+  }
+  assert.ok(found, 'some scale leaves the root out');
+  await page.close();
+});
+
+test('Scale on the staff: fits a 390 px phone; at 320 px it scrolls in its own box, by keyboard too; ranks stay readable', async () => {
+  const { page, problems } = await open('/#practice');
+  const at = async (width) => {
+    await page.setViewportSize({ width, height: 800 });
+    await page.waitForTimeout(150);
+    return page.evaluate(() => {
+      const box = document.getElementById('scale-staff'), svg = box.querySelector('svg');
+      return { page: document.documentElement.scrollWidth, room: document.documentElement.clientWidth, over: box.scrollWidth - box.clientWidth, tab: box.getAttribute('tabindex'), svg: svg.getBoundingClientRect().width, box: box.clientWidth, rank: svg.querySelector('.staff-rank').getBoundingClientRect().height };
+    });
+  };
+  for (const w of [1280, 768, 390]) {
+    const r = await at(w);
+    assert.ok(r.page <= r.room && r.over <= 1 && r.tab === null, `${w}: ${JSON.stringify(r)}`);
+  }
+  const small = await at(320);
+  assert.ok(small.page <= small.room && small.over > 1 && small.tab === '0', JSON.stringify(small));
+  assert.ok(small.rank >= 14, `ranks draw ${small.rank} px tall`);
+  assert.deepEqual(problems, []);
+  await page.close();
+});
+
+test('Scale on the staff: in Windows high contrast the notes and lines take the reader’s own colours', async () => {
+  const { page } = await open('/#practice');
+  for (const colorScheme of ['dark', 'light']) {
+    await page.emulateMedia({ forcedColors: 'active', colorScheme });
+    const seen = await page.evaluate(() => {
+      const probe = Object.assign(document.createElement('p'), { className: 'hint', textContent: 'x' });
+      document.body.append(probe);
+      const text = getComputedStyle(probe).color;
+      probe.remove();
+      const of = (sel, prop) => getComputedStyle(document.querySelector(`#scale-staff ${sel}`))[prop];
+      return { text, drawn: [of('.staff-head', 'fill'), of('.staff-rank', 'fill'), of('.staff-ring', 'stroke'), of('.staff-lines line', 'stroke')] };
+    });
+    assert.deepEqual(seen.drawn, Array(4).fill(seen.text), `${colorScheme}: ${JSON.stringify(seen)}`);
+  }
+  await page.close();
+});
