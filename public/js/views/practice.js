@@ -173,7 +173,7 @@ export function mountPractice({ app, announce, initialText }) {
     if (!(await app.transport.whenReady(app.engine.resume(), 'key'))) return;
     app.transport.poke();
     app.engine.note(midi, app.engine.now() + 0.01, 0.6);
-    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) keyboard.flash(midi, 600);
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) { keyboard.flash(midi, 600); scaleStaff.lightNotes([midi], 600); }
   }
 
   // "From C: C D E♭ F G A B♭": the same notes, read from the chord root.
@@ -367,7 +367,11 @@ export function mountPractice({ app, announce, initialText }) {
     const delay = Math.max(0, (at - app.engine.now()) * 1000);
     const id = setTimeout(() => {
       pending.delete(id);
-      if (!midis.length || !gate()) return;
+      if (!midis.length) return;
+      const now = app.transport.current();
+      if (now?.kind === 'scale') scaleStaff.lightStep(midis[0], Math.min(...now.steps.flat()));
+      else scaleStaff.lightNotes(midis);
+      if (!gate()) return;
       midis.forEach((m) => keyboard.flash(m));
       const card = ladder.querySelector(`[data-scale="${state.scaleId}"]`);
       if (card && app.transport.current()?.kind === 'scale') {
@@ -383,6 +387,7 @@ export function mountPractice({ app, announce, initialText }) {
     pending.forEach(clearTimeout);
     pending.clear();
     keyboard.clearFlashes();
+    scaleStaff.clear();
     showPlaying(null);
     if (reason === 'limit') $('now-playing').textContent = `Faded out after ${describeLimit(app.transport.limit())}. Press play to go again.`;
   });

@@ -24,6 +24,11 @@ changes keys or chords, the notation should be able to transpose the notation."
   Degree and Gravity. Degrees compare each note with the major scale on the
   staff's first note (Lydian 1 2 3 ♯4 5 6 7 8). With notation on, the scale
   cards say their numbers are gravity ranks.
+- Notes light as they sound (David, 2026-12-22, "Light up played notes"): an
+  outlined band behind both hands and their two numbers. A scale run lights by
+  place in the scale; a chord or pressed key lights every place it appears.
+  The band moves rather than blinks, clears on Stop, and is off under reduced
+  motion. On a small phone the staff box, never the page, scrolls to it.
 - Every note in the picture's text name. The columns narrow to fit; below
   that, the staff scrolls inside its own box (WCAG 1.4.10).
 

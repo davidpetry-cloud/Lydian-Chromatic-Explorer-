@@ -3572,3 +3572,77 @@ test('scale cards: with notation on, a line says the numbers are gravity ranks, 
   assert.equal(await page.isVisible('#ladder-numbers'), false);
   await page.close();
 });
+
+// The staff follows the sound (David, 2026-12-22, "Light up played notes").
+const watchStaff = (page) => page.evaluate(() => {
+  window.__lit = [];
+  new MutationObserver(() => {
+    const now = [...document.querySelectorAll('#scale-staff .staff-now.is-now')].map((r) => r.dataset.column).join(',');
+    if (now !== window.__lit.at(-1)) window.__lit.push(now);
+  }).observe(document.getElementById('scale-staff'), { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] });
+});
+const litNow = (page) => page.evaluate(() => [...document.querySelectorAll('#scale-staff .staff-now.is-now')].map((r) => r.dataset.column).join(','));
+
+test('Scale on the staff: each note lights in order as the scale plays, stays until the next, and clears on Stop', async () => {
+  const { page, problems } = await open('/#practice');
+  await enterChord(page, 'Ebm7'); // plays from G♭3: the staff lights by place in the scale, not by octave
+  await page.fill('#bpm-number', '200');
+  await page.press('#bpm-number', 'Enter');
+  await watchStaff(page);
+  await page.click('#play-scale');
+  await page.waitForFunction(() => window.__lit.filter(Boolean).length >= 8, null, { timeout: 9000 });
+  assert.deepEqual((await page.evaluate(() => window.__lit)).filter(Boolean).slice(0, 8), ['0', '1', '2', '3', '4', '5', '6', '7'], 'one column at a time, 1 to 8, with no gaps');
+  await page.click('#stop');
+  await page.waitForTimeout(150);
+  assert.equal(await litNow(page), '', 'cleared');
+  await page.waitForTimeout(400);
+  assert.equal(await litNow(page), '', 'and stays clear');
+  assert.deepEqual(problems, []);
+  await page.close();
+});
+
+test('Scale on the staff: a pressed key and a chord light their notes; a key outside the scale lights nothing', async () => {
+  const { page } = await open('/#practice');
+  await watchStaff(page);
+  const press = async (midi) => { await page.evaluate(() => { window.__lit = []; }); const key = page.locator(`#keyboard .key[data-midi="${midi}"]`); await key.scrollIntoViewIfNeeded(); const b = await key.boundingBox(); await page.mouse.click(b.x + b.width / 2, b.y + b.height - 8); }; // the foot of a white key: black keys cover the top
+  await press(52);
+  await page.waitForFunction(() => window.__lit.includes('2'), null, { timeout: 5000 });
+  await page.waitForFunction(() => !document.querySelector('#scale-staff .staff-now.is-now'), null, { timeout: 3000 });
+  await press(60);
+  await page.waitForFunction(() => window.__lit.includes('0,7'), null, { timeout: 5000 });
+  await page.waitForFunction(() => !document.querySelector('#scale-staff .staff-now.is-now'), null, { timeout: 3000 });
+  await press(53); // F natural: C Lydian has F♯
+  await page.waitForTimeout(400);
+  assert.deepEqual((await page.evaluate(() => window.__lit)).filter(Boolean), []);
+  await page.click('#chord-loop');
+  await page.waitForFunction(() => window.__lit.includes('0,2,4,6,7'), null, { timeout: 5000 });
+  await page.click('#stop');
+  await page.close();
+});
+
+test('Scale on the staff: nothing lights when motion is reduced', async () => {
+  const { page } = await open('/#practice');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await watchStaff(page);
+  await page.click('#play-scale');
+  await playing(page);
+  await page.waitForTimeout(900);
+  assert.deepEqual((await page.evaluate(() => window.__lit)).filter(Boolean), []);
+  await page.close();
+});
+
+test('Scale on the staff: on a small phone the staff scrolls inside its box to keep the lit note in view', async () => {
+  const { page } = await open('/#practice');
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.fill('#bpm-number', '200');
+  await page.press('#bpm-number', 'Enter');
+  await watchStaff(page);
+  await page.click('#play-scale');
+  await page.waitForFunction(() => window.__lit.includes('7'), null, { timeout: 9000 });
+  const r = await page.evaluate(() => {
+    const box = document.getElementById('scale-staff').getBoundingClientRect(), last = document.querySelector('#scale-staff .staff-now[data-column="7"]').getBoundingClientRect();
+    return { scrolled: document.getElementById('scale-staff').scrollLeft, right: last.right, box: box.right, page: document.documentElement.scrollLeft };
+  });
+  assert.ok(r.scrolled > 0 && r.right <= r.box + 1 && r.page === 0, JSON.stringify(r));
+  await page.close();
+});

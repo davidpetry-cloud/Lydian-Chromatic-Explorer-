@@ -199,6 +199,11 @@ export function drawScale({ right, left, degrees, ranks, chordTones, room }) {
   // No chord names here, so trim the room kept for them above the staff.
   svg.setAttribute('viewBox', `0 ${TRIM} ${width} ${rankY + 8 - TRIM}`);
   svg.setAttribute('height', (rankY + 8 - TRIM) * SCALE);
+  // Behind everything: one band per note, both hands, shown while it sounds.
+  const bands = el('g', { 'aria-hidden': 'true' });
+  const bandW = Math.min(col, 30);
+  right.forEach((_, i) => bands.append(el('rect', { class: 'staff-now', 'data-column': i, x: START + i * col + ACC_W + NOTE_W / 2 - 3 - bandW / 2, y: TRIM + 2, width: bandW, height: rankY + 4 - TRIM, rx: 6 })));
+  svg.prepend(bands);
   const g = el('g', { 'aria-hidden': 'true' });
   for (const hand of [right, left]) {
     hand.forEach((p, i) => {
