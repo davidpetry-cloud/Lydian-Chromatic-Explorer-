@@ -3646,3 +3646,58 @@ test('Scale on the staff: on a small phone the staff scrolls inside its box to k
   assert.ok(r.scrolled > 0 && r.right <= r.box + 1 && r.page === 0, JSON.stringify(r));
   await page.close();
 });
+
+// A badge means gravity (David, 2026-12-22, "Add gravity badges"): shape as
+// well as colour, so a rank is never taken for a degree or a chord tone.
+test('gravity badges: every gravity rank on a staff sits in one; degrees and chord-tone numbers never do', async () => {
+  const { page, problems } = await open('/#practice');
+  await enterChord(page, 'Ebm7');
+  await notationOn(page);
+  const read = (sel) => page.$$eval(sel, (svgs) => svgs.map((svg) => {
+    const box = (e) => e.getBoundingClientRect();
+    const ranks = [...svg.querySelectorAll('.staff-rank')].map(box);
+    const badges = [...svg.querySelectorAll('.staff-badge')].map(box);
+    const others = [...svg.querySelectorAll('.staff-degree, .staff-row-name, .staff-ring')].map(box);
+    const hit = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 0.5 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 0.5;
+    return {
+      gravity: / rank \d/.test(svg.getAttribute('aria-label')), ranks: ranks.length, badges: badges.length,
+      held: ranks.every((r, i) => badges[i] && r.left >= badges[i].left && r.right <= badges[i].right && Math.abs((r.top + r.bottom) / 2 - (badges[i].top + badges[i].bottom) / 2) < 3),
+      apart: badges.every((a, i) => badges.slice(i + 1).every((b) => !hit(a, b)) && others.every((o) => !hit(a, { left: o.left, right: o.right, top: o.top + 3, bottom: o.bottom - 3 }))),
+    };
+  }));
+  const check = (list, where) => list.forEach((s, i) => assert.ok(s.gravity ? s.badges === s.ranks && s.badges > 0 && s.held && s.apart : s.badges === 0, `${where} ${i}: ${JSON.stringify(s)}`));
+  const practice = await read('#view-practice svg.staff, #view-practice svg.staff-line-view');
+  assert.ok(practice.length > 8 && practice.every((s) => s.gravity));
+  check(practice, 'practice');
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.waitForTimeout(150);
+  check(await read('#scale-staff svg'), 'phone');
+  await page.goto(`${page.url().split('#')[0]}#learn`);
+  await page.waitForSelector('#view-learn .learn-staff svg');
+  const learn = await read('#view-learn .learn-staff svg');
+  assert.ok(learn.some((s) => s.gravity) && learn.some((s) => !s.gravity), 'Learn has both kinds of number');
+  check(learn, 'learn');
+  assert.match(await page.locator('#ladder-numbers').textContent(), /Numbers in a badge are gravity ranks, not scale degrees/);
+  assert.deepEqual(problems, []);
+  await page.close();
+});
+
+test('gravity badges: at least 5:1 for the number and 3:1 for the edge in both themes, lit or not', async () => {
+  const { page } = await open('/#practice');
+  for (let i = 0; i < 2; i += 1) {
+    const r = await page.evaluate(() => {
+      const ctx = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d', { willReadFrequently: true });
+      const rgb = (c, under) => { ctx.clearRect(0, 0, 1, 1); for (const f of [under, c].filter(Boolean)) { ctx.fillStyle = f; ctx.fillRect(0, 0, 1, 1); } return [...ctx.getImageData(0, 0, 1, 1).data]; };
+      const lum = (p) => { const [r, g, b] = p.slice(0, 3).map((v) => { const x = v / 255; return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+      const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05); };
+      const css = (s) => getComputedStyle(document.querySelector(s));
+      const badge = css('#scale-staff .staff-badge');
+      const card = css('.scale-staff-card').backgroundColor;
+      return { solid: rgb(badge.fill)[3], number: ratio(rgb(css('#scale-staff .staff-rank').fill), rgb(badge.fill)), edge: ratio(rgb(badge.stroke), rgb(card)) };
+    });
+    assert.equal(r.solid, 255, 'solid, so the lit band never dulls the number');
+    assert.ok(r.number >= 5 && r.edge >= 3, JSON.stringify(r));
+    await page.click('#themeToggle');
+  }
+  await page.close();
+});

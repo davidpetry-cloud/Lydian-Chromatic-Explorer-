@@ -463,6 +463,8 @@ input[type="number"] {
 .staff-degree, .staff-row-name { font-family: var(--sans); font-variant-numeric: tabular-nums; font-size: var(--fs-xs); fill: var(--text); }
 .staff-row-name { font-weight: 600; }
 .staff-rank { font-family: var(--sans); font-variant-numeric: tabular-nums; font-size: var(--fs-xs); fill: var(--amber); }
+/* Gravity ranks only: solid, so the lit band behind never dulls the number. */
+.staff-badge { fill: color-mix(in oklab, var(--amber) 10%, var(--surface)); stroke: var(--amber); stroke-width: 1; }
 /* 14.4 drawing units × the staff's 1.25 scale = 18 px (staff-view.js). */
 .staff-symbol { font-family: var(--sans); font-size: 14.4px; font-weight: 600; fill: var(--white); }
 .staff-ring { fill: none; stroke: var(--teal); stroke-width: 1.5; }
@@ -473,6 +475,7 @@ input[type="number"] {
 @media (forced-colors: active) {
   .staff-glyph, .staff-rank, .staff-degree, .staff-row-name, .staff-symbol { fill: CanvasText; }
   .staff-lines line, .staff-ledger, .staff-brace, .staff-ring { stroke: CanvasText; }
+  .staff-badge { fill: Canvas; stroke: CanvasText; }
   .staff-now.is-now { fill: none; stroke: Highlight; stroke-width: 3; }
 }
 

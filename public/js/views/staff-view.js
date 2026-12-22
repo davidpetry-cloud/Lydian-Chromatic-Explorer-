@@ -76,6 +76,15 @@ function drawNote(g, p, noteX) {
   return { cx: x + NOTE_W / 2, cy: ny };
 }
 
+// A gravity rank sits in a badge, so its shape as well as its colour sets it
+// apart from a scale degree or a chord-tone number. (cx: the badge's centre.)
+const BADGE_W = 17;
+const BADGE_H = 13;
+function drawRank(g, rank, cx, baseline) {
+  g.append(el('rect', { class: 'staff-badge', x: cx - BADGE_W / 2, y: baseline - 4.3 - BADGE_H / 2, width: BADGE_W, height: BADGE_H, rx: 4 }));
+  g.append(el('text', { class: 'staff-rank', x: cx, y: baseline, 'text-anchor': 'middle' }, String(rank)));
+}
+
 /**
  * A chord ready for the staff: the octave-2 bass (spelled as the chord names
  * it) then the voicing (spelled by `speller`, a MIDI → SpelledNote function),
@@ -143,7 +152,10 @@ export function drawStaff({ chords }) {
     const rankX = noteX + (b.placed.some((p) => p.side) ? 2 : 1) * NOTE_W + 4;
     b.placed.forEach((p, i) => {
       const { cy } = drawNote(chordG, p, noteX);
-      chordG.append(el('text', { class: 'staff-rank', x: rankX + b.rankCols[i] * RANK_W, y: cy + 4 }, String(rankOf(b.c)(p.note))));
+      const at = rankX + b.rankCols[i] * RANK_W;
+      const number = rankOf(b.c)(p.note);
+      if (b.c.count === 'member') chordG.append(el('text', { class: 'staff-rank', x: at, y: cy + 4 }, String(number)));
+      else drawRank(chordG, number, at + BADGE_W / 2, cy + 4);
     });
     x += b.width + 12;
   }
@@ -163,7 +175,7 @@ export function drawLine({ notes, ranks, chordTones }) {
   // octave 4) drops the empty bass staff, so the ranks sit just under it.
   const trebleOnly = placed.every((p) => p.staff === 'treble');
   const lowest = trebleOnly ? Math.max(y('treble', 2), ...placed.map((p) => y('treble', p.step))) : y('bass', -16);
-  const rankY = lowest + (trebleOnly ? 20 : 4);
+  const rankY = lowest + (trebleOnly ? 23 : 4);
   const isTone = (n) => chordTones.has(((n.midi % 12) + 12) % 12);
   const label = placed.map((p, i) => `${spoken(p.note)} rank ${ranks[i]}${isTone(p.note) ? ', chord tone' : ''}`).join('; ');
   const svg = svgFor(width, rankY + 8, 'staff-line-view', label, trebleOnly ? ['treble'] : ['treble', 'bass']);
@@ -172,7 +184,7 @@ export function drawLine({ notes, ranks, chordTones }) {
     const noteX = CLEF_W + 8 + i * COL + ACC_W;
     const { cx, cy } = drawNote(g, p, noteX);
     if (isTone(p.note)) g.append(el('circle', { class: 'staff-ring', cx, cy, r: 9 }));
-    g.append(el('text', { class: 'staff-rank', x: cx, y: rankY, 'text-anchor': 'middle' }, String(ranks[i])));
+    drawRank(g, ranks[i], cx, rankY);
   });
   svg.append(g);
   return svg;
@@ -190,7 +202,7 @@ export function drawScale({ right, left, degrees, ranks, chordTones, room }) {
   const col = Math.max(28, Math.min(56, (room / SCALE - START - 8) / right.length));
   const isTone = (p) => chordTones.has(((p.note.midi % 12) + 12) % 12);
   const degreeY = Math.max(y('bass', -10), ...left.map((p) => y('bass', p.step))) + 26;
-  const rankY = degreeY + 20;
+  const rankY = degreeY + 21;
   const say = (d) => d.replace(/#/g, 'sharp ').replace(/b/g, 'flat ');
   const label = `Right hand, treble staff: ${right.map((p, i) => `${spoken(p.note)} degree ${say(degrees[i])}, rank ${ranks[i]}${isTone(p) ? ', chord tone' : ''}`).join('; ')}. `
     + `Left hand, bass staff: the same notes, ${spoken(left[0].note)} to ${spoken(left.at(-1).note)}.`;
@@ -211,10 +223,12 @@ export function drawScale({ right, left, degrees, ranks, chordTones, room }) {
       if (isTone(p)) g.append(el('circle', { class: 'staff-ring', cx, cy, r: 9 }));
     });
   }
-  for (const [name, cls, rowY, values] of [['Degree', 'staff-degree', degreeY, degrees.map(degreeLabel)], ['Gravity', 'staff-rank', rankY, ranks.map(String)]]) {
-    g.append(el('text', { class: 'staff-row-name', x: 4, y: rowY }, name));
-    values.forEach((v, i) => g.append(el('text', { class: cls, x: START + i * col + ACC_W + NOTE_W / 2, y: rowY, 'text-anchor': 'middle' }, v)));
-  }
+  for (const [name, rowY] of [['Degree', degreeY], ['Gravity', rankY]]) g.append(el('text', { class: 'staff-row-name', x: 4, y: rowY }, name));
+  right.forEach((_, i) => {
+    const cx = START + i * col + ACC_W + NOTE_W / 2;
+    g.append(el('text', { class: 'staff-degree', x: cx, y: degreeY, 'text-anchor': 'middle' }, degreeLabel(degrees[i])));
+    drawRank(g, ranks[i], cx, rankY);
+  });
   svg.append(g);
   return svg;
 }

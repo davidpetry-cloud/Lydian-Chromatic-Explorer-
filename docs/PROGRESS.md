@@ -12,7 +12,8 @@ This file says where the work stands, so any future session (or person) can pick
   and follow Windows high contrast. Spec
   `docs/superpowers/specs/2026-12-22-scale-grand-staff-design.md`. It shows
   each note's scale degree (against the major scale) and its gravity rank in
-  two named rows. The notes light up as they play.
+  two named rows. The notes light up as they play, and gravity ranks sit in badges on
+  every staff.
 - **Live (#61): a Sine waves card in the Gravity
   view**, below the Circle | Spiral figure. It draws and plays the picked
   tone against the tonic, in piano or pure tuning, with four pictures from

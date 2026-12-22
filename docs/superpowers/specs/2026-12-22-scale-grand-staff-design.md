@@ -29,6 +29,9 @@ changes keys or chords, the notation should be able to transpose the notation."
   place in the scale; a chord or pressed key lights every place it appears.
   The band moves rather than blinks, clears on Stop, and is off under reduced
   motion. On a small phone the staff box, never the page, scrolls to it.
+- Gravity badges (David, 2026-12-22): on every staff in the app a gravity rank
+  sits in a small tinted badge; degrees and chord-tone numbers stay plain. Shape
+  as well as colour, so it doesn't rely on colour alone (WCAG 1.4.1).
 - Every note in the picture's text name. The columns narrow to fit; below
   that, the staff scrolls inside its own box (WCAG 1.4.10).
 
