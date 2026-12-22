@@ -285,6 +285,7 @@
           <section class="card" aria-labelledby="h-gravity-note">
             <h2 id="h-gravity-note">This tone</h2>
             <p class="gravity-note" id="gravity-note">Pick a tone on the circle to hear how far it sits from home.</p>
+            <a class="waves-jump" id="to-waves" href="#waves">See and hear it as sine waves <span aria-hidden="true">↓</span></a>
           </section>
         </div>
         <div class="visually-hidden">
@@ -295,6 +296,54 @@
         </table>
         </div>
       </div>
+      <section class="card waves" id="waves" aria-labelledby="h-waves">
+        <h2 id="h-waves" tabindex="-1">Sine waves</h2>
+        <p>The tone you pick above, against the tonic, as two plain waves. This is a listening aid: the gravity order is built from fifths, and it doesn’t measure how smooth two tones sound.</p>
+        <div class="waves-controls" role="group" aria-label="Tuning">
+          <button class="btn" id="waves-piano" type="button" aria-pressed="true">Piano tuning</button>
+          <button class="btn" id="waves-pure" type="button" aria-pressed="false">Pure tuning</button>
+        </div>
+        <p class="hint">Pure tuning here stacks exact 3:2 fifths from the tonic. Other pure tunings choose other ratios.</p>
+        <figure>
+          <p class="waves-label" id="waves-tonic-label"></p>
+          <svg id="waves-pair" class="waves-pair" viewBox="0 0 1000 200" preserveAspectRatio="none" aria-hidden="true"><path class="wave-tonic"/><path class="wave-tone"/></svg>
+          <p class="waves-label" id="waves-tone-label"></p>
+          <figcaption><span class="hint">20 thousandths of a second.</span> <span id="waves-pair-caption"></span></figcaption>
+        </figure>
+        <figure>
+          <p class="waves-label">Both added together</p>
+          <svg id="waves-sum" class="waves-sum" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true"><path class="wave-sum"/></svg>
+          <figcaption><span class="hint">A tenth of a second.</span> <span id="waves-sum-caption"></span></figcaption>
+        </figure>
+        <div class="waves-controls">
+          <button class="btn btn-primary" id="waves-together" type="button"><span aria-hidden="true">▶</span> Play together</button>
+          <button class="btn" id="waves-one" type="button"><span aria-hidden="true">▶</span> One, then both</button>
+          <button class="btn" id="waves-stop" type="button" aria-keyshortcuts="Escape"><span aria-hidden="true">■</span> Stop</button>
+          <p class="now-playing" id="waves-status" aria-hidden="true">Silent.</p>
+        </div>
+        <h3>From beats to two tones</h3>
+        <p>Two plain tones close together swell and fade. These are beats, and there are as many each second as the tones are waves apart (Moebs et al., 2016; Wolfe, n.d.). A little further apart the pair sounds rough; far enough apart, the roughness goes (Plomp &amp; Levelt, 1965, read here as an abstract only; “Critical Band,” n.d.). Press a picture to hear it from the tonic. Each one shows the loudness over one second.</p>
+        <div class="waves-swells">
+            <button class="btn waves-swell" type="button" data-apart="2">
+              <svg viewBox="0 0 200 60" preserveAspectRatio="none" aria-hidden="true"><path class="wave-swell"/></svg>
+              <span class="waves-swell-name"><span aria-hidden="true">▶</span> Slow beats</span> <span class="hint">2 a second apart</span>
+            </button>
+            <button class="btn waves-swell" type="button" data-apart="8">
+              <svg viewBox="0 0 200 60" preserveAspectRatio="none" aria-hidden="true"><path class="wave-swell"/></svg>
+              <span class="waves-swell-name"><span aria-hidden="true">▶</span> Fast beats</span> <span class="hint">8 a second apart</span>
+            </button>
+            <button class="btn waves-swell" type="button" data-apart="30">
+              <svg viewBox="0 0 200 60" preserveAspectRatio="none" aria-hidden="true"><path class="wave-swell"/></svg>
+              <span class="waves-swell-name"><span aria-hidden="true">▶</span> Rough</span> <span class="hint">30 a second apart</span>
+            </button>
+            <button class="btn waves-swell" type="button" data-apart="130">
+              <svg viewBox="0 0 200 60" preserveAspectRatio="none" aria-hidden="true"><path class="wave-swell"/></svg>
+              <span class="waves-swell-name"><span aria-hidden="true">▶</span> Two tones</span> <span class="hint">130 a second apart</span>
+            </button>
+        </div>
+        <p class="hint">The full references are in <a href="#reference">Reference</a>.</p>
+        <a class="waves-jump" id="waves-back" href="#gravity-root"><span aria-hidden="true">↑</span> Back to the tones</a>
+      </section>
           <nav class="view-end" aria-label="End of page">
         <button class="btn to-top" type="button"><span aria-hidden="true">↑</span> Back to top</button>
         <p class="view-end-links"><span class="hint">Go to</span> <a href="#practice">Practice</a> <a href="#learn">Learn</a> <a href="#reference">Reference</a></p>

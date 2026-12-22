@@ -1,10 +1,24 @@
 # Progress bookmark
 
-Last updated: 2026-12-22 (the hip-voicings review's small items fixed; the PDFs and the sine waves mockup still open).
+Last updated: 2026-12-22 (the Sine waves card is built, waiting for David's yes; the PDFs still open).
 
 This file says where the work stands, so any future session (or person) can pick up from here.
 
-## Resume here (2026-12-21)
+## Resume here (2026-12-22)
+
+- **Built, waiting for David's yes (#61): a Sine waves card in the Gravity
+  view**, below the Circle | Spiral figure. It draws and plays the picked
+  tone against the tonic, in piano or pure tuning, with four pictures from
+  slow beats to two tones. Spec
+  `docs/superpowers/specs/2026-12-22-sine-waves-card-design.md`. Left out
+  until a full source is read (Plomp and Levelt, Roederer or Sethares): a
+  chart sorting the twelve tones into rough and smooth. This replaces the
+  older note about a sine wave section below.
+- **Found on the way, not fixed:** on a 320 px phone with widened text
+  spacing, the menu and the Explore card run about 25 px past the edge
+  (WCAG 1.4.12, and our reflow rule). It was there before this card.
+
+## Earlier (2026-12-21)
 
 - **Live (#57): Learn's "Hip voicings" chapter.** Six cards, ordered from
   inside to far out: fourths, So What, sus triad, rootless A/B, triads
@@ -38,8 +52,6 @@ This file says where the work stands, so any future session (or person) can pick
   "later beat" idea is credited to Siskind; the sus card says G13; the
   outward note in a reading is spelled by its degree (B♯, ♯5 from E); the
   reading's fallback has unit tests; the inline Try links are 44 px tall.
-- **Sine waves mockup:** in the private waves mockup artifact; not built
-  into the app; its sources are unread.
 
 ## Earlier (2026-12-19)
 
