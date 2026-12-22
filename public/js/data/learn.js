@@ -38,7 +38,7 @@ export const LEARN = Object.freeze([
     title: 'Home and away',
     tradition: 'russell',
     paragraphs: [
-      'Every tone feels some pull toward a centre, the way a room has a front door. George Russell called that pull tonal gravity. The nearest seven tones stack in perfect fifths up from home, each a little further out; the last five follow Russell’s own order, ending with the flat second. The Gravity view shows the whole ladder.',
+      'Every tone feels some pull toward a center, the way a room has a front door. George Russell called that pull tonal gravity. The nearest seven tones stack in perfect fifths up from home, each a little further out; the last five follow Russell’s own order, ending with the flat second. The Gravity view shows the whole ladder.',
       'Near tones blend into home. Far tones lean away and ask for an answer. You can hear the distance before you can name it, so start by listening.',
     ],
     example: {
@@ -56,7 +56,7 @@ export const LEARN = Object.freeze([
     title: 'Ingoing and outgoing tonal gravity',
     tradition: 'russell',
     paragraphs: [
-      'Ingoing means a sound that hugs its centre; outgoing means one that stretches away from it. In Russell’s system the seven principal scales on one Lydian tonic run from the most ingoing (Lydian) to the most outgoing (Auxiliary Diminished Blues), each one reaching a little further down the order of tonal gravity.',
+      'Ingoing means a sound that hugs its center; outgoing means one that stretches away from it. In Russell’s system the seven principal scales on one Lydian tonic run from the most ingoing (Lydian) to the most outgoing (Auxiliary Diminished Blues), each one reaching a little further down the order of tonal gravity.',
       'That turns tension into a dial rather than a list of right and wrong notes. Over the same chord you can choose how far from home to travel, and when to come back. The scale list in Practice is that dial: the top row is the most ingoing, and each row down reaches further out.',
     ],
     ideas: [
@@ -66,7 +66,7 @@ export const LEARN = Object.freeze([
       'Comp ingoing while a soloist goes outgoing: the contrast makes both sound more themselves.',
     ],
     example: {
-      label: 'The same centre, travelling out and back',
+      label: 'The same center, traveling out and back',
       description: 'C stays the Lydian tonic and the bass throughout. C major 7 (Lydian, ingoing), then C major 7 sharp 5 (Lydian Augmented, a step out), then C7 sharp 11 (Lydian Flat Seventh, further out), then home to C major 7.',
       bpm: 72,
       chords: [{ symbol: 'Cmaj7', beats: 4 }, { symbol: 'Cmaj7#5', beats: 4 }, { symbol: 'C7#11', beats: 4 }, { symbol: 'Cmaj7', beats: 4 }],
@@ -77,11 +77,11 @@ export const LEARN = Object.freeze([
   section({
     id: 'vertical',
     chapter: 'theory',
-    title: 'Vertical: one chord, one centre',
+    title: 'Vertical: one chord, one center',
     tradition: 'russell',
     paragraphs: [
       'Vertical means hearing the chord of the moment. Russell asks which Lydian scale the chord sits in most naturally; that scale’s tonic is where the chord leans. For a minor 7 chord, the answer is a minor third up: C minor 7 leans toward E♭.',
-      'Those are the same seven notes most players call C Dorian. Russell names them from E♭, the centre of gravity. In Practice each scale row leads with the name most players use, C Dorian, with Russell’s Lydian name for it written underneath.',
+      'Those are the same seven notes most players call C Dorian. Russell names them from E♭, the center of gravity. In Practice each scale row leads with the name most players use, C Dorian, with Russell’s Lydian name for it written underneath.',
     ],
     example: {
       label: 'C minor 7 and its Lydian home',
@@ -95,7 +95,7 @@ export const LEARN = Object.freeze([
   section({
     id: 'horizontal',
     chapter: 'theory',
-    title: 'Horizontal: a passage leaning toward one centre',
+    title: 'Horizontal: a passage leaning toward one center',
     tradition: 'russell',
     paragraphs: [
       'Horizontal means hearing a whole passage, not chord by chord, even though each chord has its own Lydian tonic. D minor 7 and G7 both live in F Lydian; in this phrase they lead on to C, where it lands.',
@@ -126,7 +126,7 @@ export const LEARN = Object.freeze([
     tradition: 'russell',
     paragraphs: [
       'A dial, not a rulebook. Over any chord, Russell’s scales run from ingoing, hugging home, to outgoing, reaching away from it. You choose how much tension you want, instead of sorting notes into right and wrong.',
-      'One home across several chords. Many jazz method books pair each chord with its own scale, so the scale changes every time the chord does. Some players do the opposite and keep one scale over a whole passage, and listeners often accept it. Russell’s concept gives one way to hear the second habit: several chords can sit in the same Lydian scale, so a passage can lean toward one centre while the chords move underneath.',
+      'One home across several chords. Many jazz method books pair each chord with its own scale, so the scale changes every time the chord does. Some players do the opposite and keep one scale over a whole passage, and listeners often accept it. Russell’s concept gives one way to hear the second habit: several chords can sit in the same Lydian scale, so a passage can lean toward one center while the chords move underneath.',
     ],
     ideas: [
       'Pick one chord and play its scales from the top of the list to the bottom. Listen for the row where it stops sounding like home.',
@@ -141,7 +141,7 @@ export const LEARN = Object.freeze([
     title: 'Two views, side by side',
     tradition: 'both',
     paragraphs: [
-      'Classical voice leading listens to lines: which note moves where, and how strongly it wants to. Russell listens to centres: which tonic a chord or a passage leans toward, and how far in or out a sound sits.',
+      'Classical voice leading listens to lines: which note moves where, and how strongly it wants to. Russell listens to centers: which tonic a chord or a passage leans toward, and how far in or out a sound sits.',
       'They agree that music is a pattern of pulls and resolutions. They differ in where they put home: the classical view hears G7 resolving into C, while Russell also hears G7 leaning toward F Lydian before the music moves on. Neither cancels the other; hearing both gives you more ways to choose your notes.',
     ],
     example: {
@@ -185,7 +185,7 @@ export const LEARN = Object.freeze([
       'So tension can be set note by note: hold a far tone, then step to a near one. In the example, C major 7 ♯5 puts G♯ (8th) against C, and it falls a half step to G (2nd) as the chord becomes plain C major 7. Both chords share C as their Lydian tonic, so the ranks on the staff stay the same.',
     ],
     ideas: [
-      'Save one far tone for the high point of a solo, then let it step to its nearest neighbour in the order.',
+      'Save one far tone for the high point of a solo, then let it step to its nearest neighbor in the order.',
       'Over a drone, play pairs: a far tone, then a near tone a half step away. Rate the pull of each pair from 1 to 5.',
     ],
     example: {
@@ -252,7 +252,7 @@ export const LEARN = Object.freeze([
     title: 'One line over moving chords',
     tradition: 'both',
     paragraphs: [
-      'Heard horizontally, a line follows one centre across several chords instead of switching scale on each. D minor 7 and G7 share F Lydian, so one line can run across both while the pull it gathers leans toward C.',
+      'Heard horizontally, a line follows one center across several chords instead of switching scale on each. D minor 7 and G7 share F Lydian, so one line can run across both while the pull it gathers leans toward C.',
       'The tension builds on the way and lets go at the landing. A neat landing: the 7th of G7, F, falls a step to E, the 3rd of C major 7. That is the same step classical voice leading asks of a chord’s seventh.',
     ],
     ideas: [

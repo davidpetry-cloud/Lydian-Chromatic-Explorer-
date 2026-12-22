@@ -205,7 +205,7 @@
               <button class="btn" id="voicings-all" type="button" aria-pressed="false"><span aria-hidden="true">▶︎</span> Play all</button>
             </div>
           </div>
-          <p class="hint">The same chord, its notes arranged different ways. Press Play to hear one (it repeats each bar), and press it again to stop. Ranks show how far each note sits from your centre in the order of tonal gravity (1 home, 12 furthest).</p>
+          <p class="hint">The same chord, its notes arranged different ways. Press Play to hear one (it repeats each bar), and press it again to stop. Ranks show how far each note sits from your center in the order of tonal gravity (1 home, 12 furthest).</p>
           <div class="help-row"><button class="btn whats-this" type="button" aria-expanded="false" aria-controls="wt-rank" data-term="rank">What’s this?<span class="visually-hidden"> ranks</span></button></div>
           <p class="whats-this-text" id="wt-rank" hidden></p>
           <p class="hint voicings-heard" id="voicings-heard"></p>
@@ -242,7 +242,7 @@
 
     <section class="view" id="view-gravity" aria-labelledby="h-gravity" hidden>
       <h1 id="h-gravity" tabindex="-1">Tonal gravity</h1>
-      <p class="lede">Twelve tones, one centre. Stack fifths up from the Lydian tonic and each new tone sits a little further from home.</p>
+      <p class="lede">Twelve tones, one center. Stack fifths up from the Lydian tonic and each new tone sits a little further from home.</p>
       <div class="gravity-layout" id="gravity-root">
         <div class="gravity-figure card">
           <div class="gravity-layout-switch" role="group" aria-label="Draw the order as">
@@ -255,6 +255,11 @@
           <div class="gravity-turn" id="gravity-turn" hidden>
             <button class="btn" id="gravity-turn-left" type="button"><span aria-hidden="true">↺</span> Turn left</button>
             <button class="btn" id="gravity-turn-right" type="button">Turn right <span aria-hidden="true">↻</span></button>
+          </div>
+          <div class="field gravity-choice">
+            <label for="gravity-next-choice">Next tone to play</label>
+            <select id="gravity-next-choice" aria-describedby="gravity-next-hint"></select>
+            <p class="hint" id="gravity-next-hint">The buttons follow this order: gravity, or the scale you show. Pick a single tone and Next tone plays it once, then the order carries on.</p>
           </div>
           <div class="gravity-steps">
             <button class="btn" id="gravity-prev" type="button"><span aria-hidden="true">◀</span> Previous tone</button>
@@ -430,7 +435,7 @@
   <footer class="app-footer">
     <p>Made by David Petry. Built on ideas from George Russell's <cite>Lydian Chromatic Concept of Tonal Organization</cite> (<a href="#reference">see sources</a>); all explanations here are original.</p>
     <p>Piano: <a href="https://github.com/sfzinstruments/SalamanderGrandPiano">Salamander Grand Piano V3</a> by Alexander Holm, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>, trimmed and made mono for the web. Upright bass: <a href="https://github.com/sgossner/VSCO-2-CE">VSCO 2 Community Edition</a> by Versilian Studios (CC0).</p>
-    <p><a href="accessibility.html">Accessibility statement</a> · <a href="https://github.com/davidpetry-cloud/Lydian-Chromatic-Explorer-/blob/main/LICENSE">Licence</a> · <a href="https://david-petry-site.davidpetry.workers.dev/">david-petry-site.davidpetry.workers.dev</a></p>
+    <p><a href="accessibility.html">Accessibility statement</a> · <a href="https://github.com/davidpetry-cloud/Lydian-Chromatic-Explorer-/blob/main/LICENSE">License</a> · <a href="https://david-petry-site.davidpetry.workers.dev/">david-petry-site.davidpetry.workers.dev</a></p>
     <p class="footer-collab">Want to help? <a id="collab-link" aria-labelledby="collab-link new-tab-note" href="https://github.com/davidpetry-cloud/Lydian-Chromatic-Explorer-" target="_blank" rel="noopener">Collaborate on GitHub</a><span id="new-tab-note" hidden>opens in a new tab</span></p>
   </footer>
 </body>

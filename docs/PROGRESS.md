@@ -10,6 +10,19 @@ This file says where the work stands, so any future session (or person) can pick
   the staff's weight balls and a key underneath. In the well, a played tone's
   ball rolls home (off under reduced motion). Spec
   `docs/superpowers/specs/2026-12-22-gravity-four-views-design.md`.
+- **Next tone to play (David, 2026-12-22):** a menu above Previous tone and
+  Next tone in the Gravity view. The default, "In gravity order", names the
+  tone coming up. Any of the twelve tones can be chosen instead (a shown
+  scale's tones come first); it plays once, on the press of Next tone, and
+  the order carries on from there. Nothing is stored.
+  With a scale shown, both buttons walk that scale in its own rising order
+  ("In scale order"), up to the tonic above; gravity order stays in the menu.
+- **American spelling (David, 2026-12-22):** everything people read in the
+  app says practicing, center, color. `tests/spelling.test.mjs` guards it.
+  Source titles keep their published spelling.
+- **Open, David's call:** button and menu edges across the app measure
+  about 1.4:1 (dark) and 1.9:1 (light), under the 3:1 rule. The new menu
+  meets it; the rest would change the look of every button.
 - **Live (#63): "Scale on the staff"** on Practice, under the Keyboard. The chosen scale on a grand staff, both
   hands, redrawn when the chord, scale, "Start on" or drone changes. Staves
   everywhere now draw a natural sign after an accidental on the same line,

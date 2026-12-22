@@ -118,8 +118,8 @@ const SUMMARY = [
   ['toward', 'moves toward home', 'move toward home'],
   ['away', 'moves outward', 'move outward'],
   ['same', 'keeps its distance from home', 'keep their distance from home'],
-  ['held-nearer', 'is held, nearer home under the new centre', 'are held, nearer home under the new centre'],
-  ['held-further', 'is held, further out under the new centre', 'are held, further out under the new centre'],
+  ['held-nearer', 'is held, nearer home under the new center', 'are held, nearer home under the new center'],
+  ['held-further', 'is held, further out under the new center', 'are held, further out under the new center'],
   ['held', 'is held', 'are held'],
 ];
 
@@ -129,7 +129,7 @@ export function describeMoves(moves, spell) {
     const motion = m.step === 0 ? 'held' : `${m.step > 0 ? '↑' : '↓'}${Math.abs(m.step)}`;
     return `${spell(m.from, 'from')}→${spell(m.to, 'to')} ${motion} (rank ${m.rankFrom} → ${m.rankTo})`;
   }).join(' · ');
-  // Held notes are grouped by how their rank changes under the new centre (David).
+  // Held notes are grouped by how their rank changes under the new center (David).
   const group = (m) => (m.kind !== 'held' ? m.kind : m.rankTo < m.rankFrom ? 'held-nearer' : m.rankTo > m.rankFrom ? 'held-further' : 'held');
   const parts = [];
   for (const [k, one, many] of SUMMARY) {

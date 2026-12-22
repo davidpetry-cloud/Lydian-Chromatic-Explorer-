@@ -257,7 +257,7 @@ export function mountLearn({ app, announce }) {
   // Exercises: drills to do in the app. Each Try loads its chord into
   // Practice, or opens the view the drill happens in.
   if (wraps.has('exercises')) {
-    const intro = make('p', { cls: 'learn-intro', text: 'Drills to do in the app, a few minutes each. They are practice ideas, not rules; the sources back the theory each one practises.' });
+    const intro = make('p', { cls: 'learn-intro', text: 'Drills to do in the app, a few minutes each. They are practice ideas, not rules; the sources back the theory each one practices.' });
     wraps.get('exercises').append(intro);
     for (const x of EXERCISES) {
       const card = make('article', { cls: 'card exercise', attrs: { id: `ex-${x.id}`, 'aria-labelledby': `ex-h-${x.id}` } });

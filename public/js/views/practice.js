@@ -344,7 +344,7 @@ export function mountPractice({ app, announce, initialText }) {
     // the app doesn't guess a different analysis for it.
     const inParent = state.analysis.parentNotes.some((n) => pc(n) === pc(chord.bass));
     $('bass-note').textContent = inParent ? ''
-      : `The bass ${noteName(chord.bass)} isn't in ${$('parent-name').textContent}: it sounds as a pedal under this chord. Sources don't settle how Russell analyses that, so the parent shown is the chord's own.`;
+      : `The bass ${noteName(chord.bass)} isn't in ${$('parent-name').textContent}: it sounds as a pedal under this chord. Sources don't settle how Russell analyzes that, so the parent shown is the chord's own.`;
     renderSus(chord, tones);
     markLoopVoicings();
     renderGravity();

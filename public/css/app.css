@@ -283,6 +283,9 @@ input[type="number"] {
 .gravity-circle { display: block; width: 100%; max-width: 520px; height: auto; margin: 0 auto; }
 .gravity-steps { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 12px; }
 .gravity-steps .btn { min-height: 44px; }
+.gravity-choice { width: min(100%, 22rem); margin: 12px auto 0; }
+.gravity-choice .hint { margin: 0; }
+.gravity-choice select { border-color: var(--muted2); }
 .gravity-layout-switch, .gravity-turn { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
 .gravity-layout-switch { margin-bottom: 8px; }
 .gravity-turn { margin-top: 8px; }
@@ -302,6 +305,8 @@ input[type="number"] {
 .gnode.is-tonic .gname { fill: var(--on-accent); }
 .grank { font-family: var(--sans); font-variant-numeric: tabular-nums; font-size: 14px; fill: var(--muted2); pointer-events: none; }
 .gnode.is-sounding .gdot { fill: var(--teal); }
+.gnode.is-sounding .gname,
+.gravity-circle:not([data-layout="circle"]) .gnode.is-sounding .grank { fill: var(--on-accent); }
 .gnode:focus { outline: none; }
 .gnode:focus-visible .gdot { stroke: var(--teal); stroke-width: 5; }
 /* The spiral of fifths: the helix, and the two spellings the order never uses. */

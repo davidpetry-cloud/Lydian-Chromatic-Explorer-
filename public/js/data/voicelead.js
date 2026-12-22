@@ -106,7 +106,7 @@ export const VOICE_RULES = Object.freeze([
     id: 'planing',
     tradition: 'planing',
     rule: 'Slide the whole shape in parallel, on purpose.',
-    why: 'Impressionist composers such as Debussy moved chords as blocks, every voice keeping its interval, parallel fifths and all. It is heard as colour rather than as separate lines: the classical rule broken on purpose.',
+    why: 'Impressionist composers such as Debussy moved chords as blocks, every voice keeping its interval, parallel fifths and all. It is heard as color rather than as separate lines: the classical rule broken on purpose.',
     after: {
       label: 'F, G and A major 7, one shape',
       chords: [ch('Fmaj7', 57, 60, 64), ch('Gmaj7', 59, 62, 66), ch('Amaj7', 61, 64, 68)],
