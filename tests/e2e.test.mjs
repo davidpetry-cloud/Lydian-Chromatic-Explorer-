@@ -2975,6 +2975,126 @@ test('gravity spiral: fits a 320 px phone in both themes, with readable edges', 
   }
 });
 
+// Gravity drawn four ways, each with the staff's weight balls (David, 2026-12-22).
+test('gravity views: circle, spiral, well and hill each show twelve numbered tones with their weight balls, and the choice is remembered', async () => {
+  const { page, problems } = await open('/#gravity');
+  for (const id of ['spiral', 'well', 'hill', 'circle']) {
+    await page.click(`#gravity-layout-${id}`);
+    const r = await page.evaluate(() => {
+      const svg = document.getElementById('gravity-circle');
+      return {
+        layout: svg.dataset.layout,
+        pressed: [...document.querySelectorAll('.gravity-layout-switch .btn')].filter((b) => b.getAttribute('aria-pressed') === 'true').map((b) => b.id),
+        ranks: [...svg.querySelectorAll('.gnode')].map((g) => [g.dataset.rank, g.querySelector('.grank').textContent, g.querySelector('.gravity-dot').dataset.rank]),
+        radii: [...svg.querySelectorAll('.gnode .gravity-dot')].map((c) => +c.getAttribute('r')),
+        out: [...svg.querySelectorAll('.gnode')].filter((g) => g.querySelector('.gravity-dot.is-out')).map((g) => +g.dataset.rank),
+        hint: document.getElementById('gravity-hint').textContent,
+        turn: !document.getElementById('gravity-turn').hidden,
+      };
+    });
+    assert.equal(r.layout, id);
+    assert.deepEqual(r.pressed, [`gravity-layout-${id}`]);
+    assert.deepEqual(r.ranks, Array.from({ length: 12 }, (_, i) => Array(3).fill(String(i + 1))));
+    assert.ok(r.radii.every((v, i) => !i || v < r.radii[i - 1]), `${id}: lighter further from home`);
+    assert.deepEqual(r.out, [8, 9, 10, 11, 12]);
+    assert.match(r.hint, new RegExp(`Tab to the ${id}`));
+    if (id === 'well' || id === 'hill') { assert.match(r.hint, /not a measured pull/); assert.match(r.hint, /inferred/); }
+    assert.equal(r.turn, id === 'spiral');
+  }
+  assert.equal(await page.locator('#gravity-key .gravity-dot').count(), 12);
+  assert.equal(await page.getAttribute('#gravity-key', 'aria-hidden'), 'true');
+  assert.match(await page.textContent('.gravity-key'), /Heaviest is home\. Hollow is outside the Lydian scale\./);
+  await page.click('#gravity-layout-hill');
+  await page.reload();
+  await page.waitForFunction(() => document.getElementById('gravity-circle')?.dataset.layout === 'hill' && document.querySelectorAll('.gnode').length === 12);
+  assert.deepEqual(problems, []);
+  await page.close();
+});
+
+test('gravity views: at 320 px nothing overlaps or spills, tones are easy to press, and edges and text read in both themes', async () => {
+  for (const theme of ['dark', 'light']) {
+    const { page, problems } = await open('/#gravity');
+    await page.setViewportSize({ width: 320, height: 800 });
+    await setTheme(page, theme);
+    await page.evaluate(COLOUR_KIT);
+    for (const [id, least] of [['circle', 44], ['spiral', 24], ['well', 44], ['hill', 24]]) {
+      await page.click(`#gravity-layout-${id}`);
+      const r = await page.evaluate(() => {
+        const svg = document.getElementById('gravity-circle'), bg = __behind(svg), box = svg.getBoundingClientRect();
+        const c = (e) => { const b = e.getBoundingClientRect(); return { x: b.x + b.width / 2, y: b.y + b.height / 2, r: b.width / 2, right: b.right, left: b.left, top: b.top, bottom: b.bottom }; };
+        const nodes = [...svg.querySelectorAll('.gnode')].map((g) => ({ rank: g.dataset.rank, dot: c(g.querySelector('.gdot')), hit: c(g.querySelector('.ghit') ?? g.querySelector('.gdot')), ball: c(g.querySelector('.gravity-ring')), num: c(g.querySelector('.grank')), g }));
+        const gap = (a, b) => Math.hypot(a.x - b.x, a.y - b.y) - a.r - b.r;
+        const hits = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+        const bad = [];
+        for (const a of nodes) {
+          if (hits(a.ball, a.num)) bad.push(`ball on number ${a.rank}`);
+          for (const e of [a.dot, a.ball, a.num]) if (e.left < box.left - 0.5 || e.right > box.right + 0.5 || e.top < box.top - 0.5 || e.bottom > box.bottom + 0.5) bad.push(`outside the figure ${a.rank}`);
+          for (const b of nodes) if (a !== b) {
+            if (gap(a.hit, b.hit) < 0) bad.push(`targets ${a.rank} and ${b.rank}`);
+            if (gap(a.ball, b.dot) < 0 || gap(a.ball, b.ball) < 0) bad.push(`ball ${a.rank} on ${b.rank}`);
+          }
+        }
+        const ink = (e, on) => __ratio(__rgb(getComputedStyle(e).fill), on);
+        const k = box.width / svg.viewBox.baseVal.width, inDot = svg.dataset.layout !== 'circle';
+        return {
+          bad, wide: document.documentElement.scrollWidth,
+          size: Math.min(...nodes.map((n) => n.hit.r * 2)),
+          edges: Math.min(...[...svg.querySelectorAll('.gnode .gdot, .gnode .gravity-ring, .gedge')].map((e) => __ratio(__rgb(getComputedStyle(e).stroke), bg))),
+          text: Math.min(...nodes.flatMap(({ g }) => { const f = __rgb(getComputedStyle(g.querySelector('.gdot')).fill); return [ink(g.querySelector('.gname'), f), ink(g.querySelector('.grank'), inDot ? f : bg)]; }), ...[...svg.querySelectorAll('.gside')].map((e) => ink(e, bg))),
+          name: parseFloat(getComputedStyle(svg.querySelector('.gname')).fontSize) * k, num: parseFloat(getComputedStyle(svg.querySelector('.grank')).fontSize) * k,
+          switches: Math.min(...[...document.querySelectorAll('.gravity-layout-switch .btn')].flatMap((b) => [b.offsetWidth, b.offsetHeight])),
+        };
+      });
+      const at = `${theme} ${id}: ${JSON.stringify(r)}`;
+      assert.deepEqual(r.bad, [], at);
+      assert.ok(r.wide <= 320 && r.size >= least && r.switches >= 44, at);
+      assert.ok(r.edges >= 3 && r.text >= 5, at);
+      assert.ok(r.name >= 11 && r.num >= 9, at);
+    }
+    assert.deepEqual(problems, []);
+    await page.close();
+  }
+});
+
+test('gravity views: arrow keys, Enter and the scale overlay work in the well and on the hill', async () => {
+  const { page, problems } = await open('/#gravity');
+  for (const id of ['well', 'hill']) {
+    await page.click(`#gravity-layout-${id}`);
+    await page.locator('.gnode[tabindex="0"]').focus();
+    await page.keyboard.press('Home');
+    await page.keyboard.press('ArrowRight');
+    await page.keyboard.press('Enter');
+    assert.match(await page.textContent('#gravity-note'), /rank 2 of 12/);
+    await playing(page, '#gravity-status');
+    await page.selectOption('#gravity-overlay', 'lydian');
+    assert.equal(await page.locator('#gravity-circle .gmark').count(), 7);
+    await page.selectOption('#gravity-overlay', '');
+    await page.click('#gravity-stop');
+  }
+  assert.deepEqual(problems, []);
+  await page.close();
+});
+
+test('gravity views: in the well, a played tone’s ball rolls home and is gone; never with reduced motion', async () => {
+  for (const reducedMotion of ['no-preference', 'reduce']) {
+    const { page, problems } = await open('/#gravity');
+    await page.emulateMedia({ reducedMotion });
+    await page.click('#gravity-layout-well');
+    await page.evaluate(() => {
+      window.__rolled = 0;
+      new MutationObserver((l) => { for (const m of l) for (const n of m.addedNodes) if (n.classList?.contains('groll')) window.__rolled++; }).observe(document.getElementById('gravity-circle'), { childList: true });
+    });
+    await page.click('.gnode[data-rank="5"]');
+    await playing(page, '#gravity-status');
+    if (reducedMotion === 'reduce') await page.waitForTimeout(300);
+    else await page.waitForFunction(() => window.__rolled === 1 && !document.querySelector('.groll'));
+    assert.equal(await page.evaluate(() => window.__rolled), reducedMotion === 'reduce' ? 0 : 1);
+    await page.click('#gravity-stop');
+    assert.deepEqual(problems, []);
+    await page.close();
+  }
+});
+
 test('gravity spiral: a spelled tonic (F♭, from G♭7) draws without error', async () => {
   const { page, problems } = await open();
   await enterChord(page, 'Gb7');

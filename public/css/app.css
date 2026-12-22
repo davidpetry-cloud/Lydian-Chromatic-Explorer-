@@ -314,6 +314,24 @@ input[type="number"] {
 .gravity-circle[data-layout="spiral"] .grank { font-size: 20px; fill: var(--muted2); }
 .gravity-circle[data-layout="spiral"] .gghost text { font-size: 21px; }
 .gravity-circle[data-layout="spiral"] .gnode.is-tonic .grank { fill: var(--on-accent); }
+.gravity-circle[data-layout="well"] .grank, .gravity-circle[data-layout="hill"] .grank { fill: var(--white); }
+.gravity-circle .gnode.is-tonic .grank { fill: var(--on-accent); }
+.gravity-circle[data-layout="circle"] .gnode .grank { fill: var(--white); }
+.gravity-circle[data-layout="hill"] { max-width: 420px; }
+/* The well and the hill: the net is decoration; the dashed edge is where the Lydian scale ends. */
+.gnet { fill: none; stroke: var(--muted); stroke-width: 1; stroke-opacity: 0.4; }
+.gedge { fill: none; stroke: var(--muted2); stroke-width: 1.8; stroke-dasharray: 6 5; }
+.gside { font-family: var(--sans); font-size: 17px; fill: var(--white); }
+.ghit { fill: transparent; }
+.groll { fill: var(--amber); stroke: var(--surface); stroke-width: 2; pointer-events: none; }
+.gnode .gravity-ring, .gnode .gravity-dot { pointer-events: none; }
+@media (max-width: 420px) { /* all four drawings on one row */
+  .gravity-layout-switch { gap: 6px; }
+  .gravity-layout-switch .btn { padding-inline: 11px; }
+}
+.gravity-key { margin-top: 14px; text-align: center; }
+.gravity-key svg { display: block; width: 100%; max-width: 420px; height: auto; margin: 0 auto; }
+.gravity-key .grank { fill: var(--white); }
 .gravity-note { font-size: var(--fs-lg); color: var(--white); margin: 0; }
 @media (max-width: 860px) { .gravity-layout { grid-template-columns: minmax(0, 1fr); } }
 
@@ -486,6 +504,8 @@ input[type="number"] {
   .gravity-ring, .gravity-dot.is-out { fill: Canvas; }
   .gravity-dot { fill: CanvasText; }
   .gravity-dot.is-out { stroke: CanvasText; }
+  .gedge { stroke: CanvasText; }
+  .gside, .gravity-key .grank, .gravity-circle[data-layout="circle"] .gnode .grank { fill: CanvasText; }
   .staff-now.is-now { fill: none; stroke: Highlight; stroke-width: 3; }
 }
 

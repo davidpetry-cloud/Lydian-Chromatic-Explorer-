@@ -24,8 +24,11 @@ export const showNotationPref = () => readPref('lce.showNotation', false) === tr
 /** Whether Learn shows notation: on unless the player turned it off, since the staves are part of the lesson (David, 2026-12-14). */
 export const learnNotationPref = () => readPref('lce.learnNotation', true) !== false;
 
-/** How the Gravity view draws the order: 'circle' unless the player chose 'spiral' (David, 2026-12-19). */
-export const gravityLayoutPref = () => (readPref('lce.gravityLayout', 'circle') === 'spiral' ? 'spiral' : 'circle');
+/** How the Gravity view draws the order: 'circle' unless the player chose another drawing (David, 2026-12-22). */
+export const gravityLayoutPref = () => {
+  const v = readPref('lce.gravityLayout', 'circle');
+  return ['spiral', 'well', 'hill'].includes(v) ? v : 'circle';
+};
 
 /** The saved Chord loop voicing: one of the given voicing ids, else 'close' (the default). */
 export function loopVoicingPref(ids) {

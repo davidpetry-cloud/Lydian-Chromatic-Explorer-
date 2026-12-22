@@ -1,7 +1,8 @@
-// The Gravity view: the twelve tones placed round the circle of fifths from
-// the Lydian tonic, numbered 1–12 by the order of tonal gravity, with a
-// path from the tonic outward. Clicking or pressing Enter on a tone plays it
-// over a tonic drone and explains where it sits.
+// The Gravity view: the twelve tones from the Lydian tonic, numbered 1–12 by
+// the order of tonal gravity and drawn four ways: round the circle of fifths,
+// on a spiral of fifths, in a well and up a hill. Every tone carries the
+// staff's weight ball. Clicking or pressing Enter on a tone plays it over a
+// tonic drone and explains where it sits.
 import { noteName, spokenName, pc, parseNote, degreeLabel, asciiName } from '../theory/notes.js';
 import { GRAVITY_DEGREES, gravityOrder, gravitySpiral } from '../theory/gravity.js';
 import { spiralPoint, dotRadius, routePath, spiralFrame } from './spiral-geometry.js';
@@ -9,18 +10,24 @@ import { PRINCIPAL_SCALES, scalePcs } from '../theory/scales.js';
 import { describeLimit, gravityLayoutPref, writePref } from '../prefs.js';
 import { INSTRUMENTS, BASS_FALLBACK_WORDS, droneMidis } from '../audio/instruments.js';
 import { mountWaves } from './waves.js';
+import { INSIDE } from '../theory/reading.js';
+import { drawWeight, ballRadius } from './gravity-mark.js';
+import { wellPoint, wellRoll, wellNet, wellEdge, WELL_BOX, WELL_R, HIT_R, hillPoint, HILL_BOX, HILL_R } from './well-geometry.js';
 
 const SVG = 'http://www.w3.org/2000/svg';
 const ROOTS = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'];
 const CENTER = 200;
 const RADIUS = 146;
-const LABEL_RADIUS = 194;
+const LABEL_RADIUS = 191;
+const LABEL_APART = 11; // each ball and its number sit side by side along the circle, this far either way
 const NODE_R = 34; // 44 px across even on a 320 px phone
 const MARK = NODE_R + 3; // a dashed ring just outside the dot; neighbours' rings never touch
 
 const HINTS = {
   circle: 'Each tone is placed round the circle of fifths and numbered by its distance from the tonic, 1 to 12. Tab to the circle, use the arrow keys to walk the order, and press Enter to hear a tone against the tonic.',
   spiral: 'The same twelve tones on a spiral of fifths: each fifth up turns a quarter turn and climbs a step, so tones a major third apart sit one above another. Ranks 1 to 7 climb without a gap; rank 8 skips a step. The two faint dashed circles are spellings the order never uses. The order past rank 7 is inferred, not quoted from Russell. Turn the spiral with the buttons. Tab to the spiral, use the arrow keys to walk the order, and press Enter to hear a tone against the tonic.',
+  well: 'The same order as a well, with home at the bottom: the further out and higher up a tone sits, the further it is from home. Tones past the dashed ring are outside the Lydian scale. Left and right only keep the tones apart. This shows the order, not a measured pull, and the order past rank 7 is inferred, not quoted from Russell. Tab to the well, use the arrow keys to walk the order, and press Enter to hear a tone against the tonic.',
+  hill: 'The same order as one climb from home, at the foot, to the furthest tone at the top. Tones above the dashed line are outside the Lydian scale. This shows the order, not a measured pull, and the order past rank 7 is inferred, not quoted from Russell. Tab to the hill, use the arrow keys to walk the order, and press Enter to hear a tone against the tonic.',
 };
 
 // Original wording: where each rank sits relative to the tonic.
@@ -59,7 +66,17 @@ export function mountGravity({ app, announce }) {
   const waves = mountWaves({ app, announce });
   const hint = document.getElementById('gravity-hint');
   const turnRow = document.getElementById('gravity-turn');
-  const layoutButtons = { circle: document.getElementById('gravity-layout-circle'), spiral: document.getElementById('gravity-layout-spiral') };
+  const layoutButtons = { circle: document.getElementById('gravity-layout-circle'), spiral: document.getElementById('gravity-layout-spiral'), well: document.getElementById('gravity-layout-well'), hill: document.getElementById('gravity-layout-hill') };
+
+  // The key: the ball for each of the twelve ranks.
+  const key = document.getElementById('gravity-key');
+  for (let rank = 1; rank <= 12; rank++) {
+    const x = 17 + (rank - 1) * 33.3;
+    drawWeight(key, rank, x, 11, 1.5);
+    const n = el('text', { class: 'grank', x, y: 36, 'text-anchor': 'middle' });
+    n.textContent = String(rank);
+    key.append(n);
+  }
 
   for (const r of ROOTS) tonicSelect.add(new Option(noteName(parseNote(r)), r));
   overlay.add(new Option('None', ''));
@@ -98,20 +115,38 @@ export function mountGravity({ app, announce }) {
     app.transport.renew(); // exploring keeps the drone going; it fades only once you stop
     const midi = 60 + pc(n.note);
     app.engine.note(midi, app.engine.now() + 0.02, 1.2, { gain: 0.25 });
+    if (layout === 'well') roll(rank);
     n.g.classList.add('is-sounding');
     setTimeout(() => n.g.classList.remove('is-sounding'), 600);
   }
 
-  // The circle: each tone round the circle of fifths, ranks just outside it.
+  // In the well, a played tone's ball rolls home. Off under reduced motion.
+  function roll(rank) {
+    svg.querySelector('.groll')?.remove();
+    if (rank === 1 || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const ball = el('circle', { class: 'groll', r: ballRadius(rank) * 1.6, 'aria-hidden': 'true' });
+    svg.append(ball);
+    const frames = wellRoll(rank).map((p) => ({ transform: `translate(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px)` }));
+    ball.animate(frames, { duration: 900, easing: 'ease-in' }).onfinish = () => ball.remove();
+  }
+
+  // The circle: each tone round the circle of fifths, its ball and rank just outside it.
+  function labelAt(angle) {
+    const at = (by) => ({ x: CENTER + LABEL_RADIUS * Math.cos(angle) - by * Math.sin(angle), y: CENTER + LABEL_RADIUS * Math.sin(angle) + by * Math.cos(angle) });
+    // The ball always comes first: to the left of its number, or above it.
+    const [ball, number] = [at(-LABEL_APART), at(LABEL_APART)].sort((a, b) => (a.x + a.y * 0.9) - (b.x + b.y * 0.9));
+    return { lx: number.x, ly: number.y, bx: ball.x, by: ball.y, bk: 1.3 };
+  }
+
   function circleNodes(order) {
-    svg.setAttribute('viewBox', '0 0 400 400');
+    svg.setAttribute('viewBox', '0 -4 400 408');
     const placed = order.map((n, i) => {
       const fifths = (((pc(n) - pc(tonic)) * 7) % 12 + 12) % 12; // steps round the circle of fifths
       const angle = (fifths / 12) * 2 * Math.PI - Math.PI / 2;
       return {
         note: n, rank: i + 1, r: NODE_R,
         x: CENTER + RADIUS * Math.cos(angle), y: CENTER + RADIUS * Math.sin(angle),
-        lx: CENTER + LABEL_RADIUS * Math.cos(angle), ly: CENTER + LABEL_RADIUS * Math.sin(angle),
+        ...labelAt(angle),
       };
     });
     // Each step bows toward the centre, so a line never runs through a tone it skips.
@@ -127,13 +162,49 @@ export function mountGravity({ app, announce }) {
     return placed;
   }
 
+  // Where a ball sits on the edge of its tone: upper right, or upper left on the hill.
+  const ballOn = (p, r, side) => ({ bx: p.x + side * r * 0.85, by: p.y - r * 0.85 });
+  const box = (b) => svg.setAttribute('viewBox', [b.x, b.y, b.w, b.h].join(' '));
+
+  // The well: home at the bottom, each tone further out and higher by its rank.
+  function wellNodes(order) {
+    box(WELL_BOX);
+    for (const d of wellNet()) svg.append(el('path', { class: 'gnet', d, 'aria-hidden': 'true' }));
+    svg.append(el('path', { class: 'gedge', d: wellEdge(INSIDE), 'aria-hidden': 'true' }));
+    return order.map((n, i) => {
+      const p = wellPoint(i + 1);
+      return { note: n, rank: i + 1, x: p.x, y: p.y, r: WELL_R, hit: HIT_R, lx: p.x, ly: p.y + 12, ny: p.y - 6, ...ballOn(p, WELL_R, 1), bk: 1.25 };
+    });
+  }
+
+  // The hill: one straight climb, home at the foot.
+  function hillNodes(order) {
+    box(HILL_BOX);
+    const at = order.map((_, i) => hillPoint(i + 1));
+    const [foot, top] = [at[0], at.at(-1)];
+    const base = HILL_BOX.y + HILL_BOX.h - 4;
+    const y = (at[INSIDE - 1].y + at[INSIDE].y) / 2;
+    svg.append(
+      el('path', { class: 'gravity-area', d: `M${foot.x} ${foot.y}L${top.x} ${top.y}V${base}H${foot.x}Z`, 'aria-hidden': 'true' }),
+      el('path', { class: 'gravity-curve', d: `M${foot.x} ${foot.y}L${top.x} ${top.y}`, 'aria-hidden': 'true' }),
+      el('path', { class: 'gedge', d: `M0 ${y}H${HILL_BOX.w}`, 'aria-hidden': 'true' }),
+    );
+    for (const [words, dy] of [['Outside Lydian', -10], ['Inside Lydian', 24]]) {
+      const t = el('text', { class: 'gside', x: 2, y: y + dy, 'aria-hidden': 'true' });
+      t.textContent = words;
+      svg.append(t);
+    }
+    return order.map((n, i) => ({ note: n, rank: i + 1, ...at[i], r: HILL_R, lx: at[i].x, ly: at[i].y + 12, ny: at[i].y - 6, ...ballOn(at[i], HILL_R, -1), bk: 1.25 }));
+  }
+
   // The spiral: one fifth up is a quarter turn and a step higher (Chew's Spiral Array).
   function spiralNodes() {
     const { tones, ghosts } = gravitySpiral(tonic);
     const at = (fifths) => {
       const p = spiralPoint(fifths, turn);
       // The rank sits inside the dot, under the name, so labels never collide.
-      return { ...p, r: dotRadius(p.scale), lx: p.x, ly: p.y + 15, ny: p.y - 8 };
+      const r = dotRadius(p.scale);
+      return { ...p, r, lx: p.x, ly: p.y + 15, ny: p.y - 8, ...ballOn(p, r, 1), bk: 1.5 };
     };
     const placed = tones.map((t) => ({ note: t.note, rank: t.rank, ...at(t.fifths) }));
     const faint = ghosts.map((g) => ({ note: g.note, ...at(g.fifths) }));
@@ -177,7 +248,7 @@ export function mountGravity({ app, announce }) {
     svg.replaceChildren();
     svg.dataset.layout = layout;
     // The dots stay in rank order in the page, so a screen reader meets them 1 to 12 whatever the drawing.
-    nodes = layout === 'spiral' ? spiralNodes() : circleNodes(order);
+    nodes = { circle: circleNodes, spiral: spiralNodes, well: wellNodes, hill: hillNodes }[layout](order);
     for (const n of nodes) {
       const member = inScale?.has(pc(n.note));
       const g = el('g', {
@@ -194,6 +265,8 @@ export function mountGravity({ app, announce }) {
       const rank = el('text', { x: n.lx, y: n.ly, 'text-anchor': 'middle', 'dominant-baseline': 'middle', class: 'grank' });
       rank.textContent = String(n.rank);
       g.append(name, rank);
+      drawWeight(g, n.rank, n.bx, n.by, n.bk);
+      if (n.hit) g.append(el('circle', { class: 'ghit', cx: n.x, cy: n.y, r: n.hit }));
       g.addEventListener('click', () => { pick(n.rank, false); sound(n.rank); });
       svg.append(g);
       n.g = g;
