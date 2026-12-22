@@ -1,6 +1,6 @@
 # Progress bookmark
 
-Last updated: 2026-12-21 (Hip voicings live in #57; minor ii–V–i and "Maiden Voyage" live in #58; nothing open).
+Last updated: 2026-12-22 (the hip-voicings review's small items fixed; the PDFs and the sine waves mockup still open).
 
 This file says where the work stands, so any future session (or person) can pick up from here.
 
@@ -33,17 +33,11 @@ This file says where the work stands, so any future session (or person) can pick
     they are.
   - Arthurs (2011) or another study of Brad Mehldau's voicings, so he can
     be named. Any study of Keith Jarrett's voicings, for a Jarrett card.
-- **Small items from the hip-voicings review, not yet done** (Sonnet,
-  medium):
-  - The Tyner sentence overstates; merge its two citations into one
-    parenthesis.
-  - One rootless-card idea is cited to the Bill Evans article, but the
-    idea comes from Siskind.
-  - The sus card's text says "G7" where the chord list shows G13.
-  - The reading line for A♭/C7 names C "♯5 from E"; by role it is B♯.
-  - `notesReading` has no unit test for its fallback branch.
-  - The inline "Try … in Practice" links are 18 px tall, short of the
-    44 px aim.
+- **Small items from the hip-voicings review: done** (2026-12-22). The
+  Tyner sentence is softened, with one APA citation for both studies; the
+  "later beat" idea is credited to Siskind; the sus card says G13; the
+  outward note in a reading is spelled by its degree (B♯, ♯5 from E); the
+  reading's fallback has unit tests; the inline Try links are 44 px tall.
 - **Sine waves mockup:** in the private waves mockup artifact; not built
   into the app; its sources are unread.
 

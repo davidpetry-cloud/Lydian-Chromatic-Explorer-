@@ -3089,3 +3089,16 @@ test('Learn: the minor ii–V–i plays beside the major one, each chord read fr
   assert.deepEqual(problems, []);
   await page.close();
 });
+
+// Review item (2026-12-21): the inline Try links were 18 px tall; aim for 44 px (WCAG 2.5.5).
+test('Learn’s Try links are at least 44 px tall', async () => {
+  const { page } = await open('/#learn');
+  const links = page.locator('.learn-foot a');
+  assert.ok(await links.count() > 0);
+  for (const link of await links.all()) {
+    if (!(await link.isVisible())) continue;
+    const box = await link.boundingBox();
+    assert.ok(box.height >= 44, `${await link.textContent()}: ${box.height} px tall`);
+  }
+  await page.close();
+});

@@ -17,8 +17,13 @@ const mod12 = (x) => ((x % 12) + 12) % 12;
 export const rankFrom = (centre, p) => OFFSETS.indexOf(mod12(p - pc(centre))) + 1;
 
 // How to spell a pitch class: as the chord or parent scale spells it, else from the gravity order.
-function spell(p, centre, spellings) {
-  const known = spellings.find((n) => pc(n) === p);
+// Where both spell it, the one whose letter fits the degree from the centre wins
+// (a ♯5 from E is B♯, not C), so the note always matches the degree named beside it.
+const LETTERS = 'CDEFGAB';
+function spell(p, centre, spellings, degree) {
+  const n = Number(degree.replace(/[#b]/g, ''));
+  const letter = LETTERS[(LETTERS.indexOf(centre.letter) + n - 1) % 7];
+  const known = spellings.find((x) => pc(x) === p && x.letter === letter) ?? spellings.find((x) => pc(x) === p);
   if (known) return known;
   try { return gravityOrder(centre).find((n) => pc(n) === p); } catch { return null; }
 }
@@ -33,7 +38,7 @@ export function gravityReading(midis, centre, parentNotes, chordNotes) {
   let words = `inside: nothing past rank ${INSIDE}`;
   if (top > INSIDE) {
     const p = mod12(midis[ranks.indexOf(top)]);
-    const note = spell(p, centre, [...chordNotes, ...parentNotes]);
+    const note = spell(p, centre, [...chordNotes, ...parentNotes], GRAVITY_DEGREES[top - 1]);
     const degree = GRAVITY_DEGREES[top - 1].replace('#', '♯').replace('b', '♭');
     reach = { note, rank: top, degree };
     words = `reaches outward to ${note ? noteName(note) : '?'} (${degree} from ${noteName(centre)}), rank ${top}; it can stay there`;

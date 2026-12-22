@@ -95,7 +95,7 @@ test('each card’s reach is the largest computed rank, and its tie-in names it'
 test('every in-text citation matches a source the card lists', () => {
   for (const card of HIP) {
     const cites = new Set(card.sources.map((id) => SOURCES.find((x) => x.id === id)?.cite).filter(Boolean));
-    const found = [...textOf(card).matchAll(CITATION)].map((m) => m[1]);
+    const found = [...textOf(card).matchAll(CITATION)].flatMap((m) => m[1].split('; ')); // APA 7: several works in one parenthesis, by semicolons
     assert.ok(found.length >= 2, card.id);
     for (const key of found) assert.ok(cites.has(key), `${card.id}: ${key}`);
   }
@@ -189,4 +189,19 @@ test('the Hancock card plays the changes of “Maiden Voyage”, with original v
   assert.match(ex.description, /Owens/);
   assert.match(ex.description, /original/);
   assert.ok(card('sus-triad').examples.length <= 4);
+});
+
+// Review item (2026-12-21): the fallback, when the chord's own parent scale
+// doesn't hold the notes played, reads them from a plain Lydian tonic.
+test('notesReading falls back to the chord’s own tonic in plain Lydian when that holds the notes', () => {
+  const r = notesReading(parseChord('C7#11'), [52, 55, 59, 62]); // C E G B D: B is outside C Lydian ♭7
+  assert.equal(noteName(r.tonic), 'C');
+  assert.equal(r.parentScale, 'lydian');
+});
+
+test('notesReading falls back to another Lydian tonic when the chord’s own one does not hold the notes', () => {
+  const r = notesReading(parseChord('C7#11'), [52, 53, 57, 58]); // C E F A B♭
+  assert.equal(noteName(r.tonic), 'B♭');
+  assert.equal(r.parentScale, 'lydian');
+  assert.deepEqual(r.ranks, [3, 7, 2, 6, 1]); // C E F A B♭ counted from B♭
 });

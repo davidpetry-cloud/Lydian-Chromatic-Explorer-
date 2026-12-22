@@ -44,3 +44,12 @@ test('the reading describes and never prescribes', () => {
     }
   }
 });
+
+// Review item (2026-12-21): the outward note is spelled by its role from the
+// centre, so a ♯5 from E is B♯ even where the chord spells it C.
+test('the outward note matches the degree it is named by', async () => {
+  const { scaleNotes } = await import('../public/js/theory/scales.js');
+  const e = parseNote('E');
+  const r = gravityReading([36, 52, 58, 60, 63, 68], e, scaleNotes(e, 'lydian-augmented'), chordNotes(parseChord('C7alt')));
+  assert.match(r.words, /reaches outward to B♯ \(♯5 from E\), rank 8/);
+});

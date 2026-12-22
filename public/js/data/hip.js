@@ -20,7 +20,7 @@ export const HIP = Object.freeze([
     title: 'Fourths',
     paragraphs: [
       'Stack the notes a 4th apart instead of a 3rd and you have quartal harmony (Hutchinson, n.d.-c); jazz pianists call these fourth voicings (Colligan, n.d.). With no 3rd to name it, a stack of fourths is vague about its root, so one shape can sit over several basses (“So What Chord,” n.d.).',
-      'McCoy Tyner’s name is close to synonymous with the sound (Colligan, n.d.), though both studies of his playing say the label is too narrow: he was just as much a bebop and dominant-chord player (Satterthwaite, 2020, p. 1) (Linna, 2019). His fourths were an early influence on Chick Corea (“So What Chord,” n.d.).',
+      'McCoy Tyner’s name is close to synonymous with the sound (Colligan, n.d.), though two studies of his playing argue the label is too narrow, pointing to his bebop and dominant-chord playing as well (Linna, 2019; Satterthwaite, 2020, p. 1). His fourths were an early influence on Chick Corea (“So What Chord,” n.d.).',
     ],
     credit: 'In the manner of McCoy Tyner and Chick Corea. The examples are original, written for this app, not transcriptions of their playing.',
     pianists: [
@@ -103,7 +103,7 @@ export const HIP = Object.freeze([
       }),
       example({
         label: 'The sus, then the 3rd',
-        description: 'F over G, then G7 with its 3rd (B) in place of C, then CΔ9.',
+        description: 'F over G, then G13 with its 3rd (B) in place of C, then CΔ9.',
         chords: [ch('G7sus4', 4, [53, 57, 60], 'F/G'), ch('G7', 4, [53, 59, 64], 'G13'), ch('Cmaj9', 8, [52, 59, 62], 'CΔ9')],
       }),
       example({
@@ -131,7 +131,7 @@ export const HIP = Object.freeze([
     title: 'Rootless A and B voicings',
     paragraphs: [
       'Leave the root to the bass and the hand is free for colour: four notes in close position with the 3rd or the 7th at the bottom (Hutchinson, n.d.-a). The A form puts the 3rd at the bottom (3, 5, 7, 9); the B form puts the 7th there (7, 9, 3, 5). Through a ii–V, an A form into a B form moves only one finger (Keller, 2002).',
-      'Bill Evans often left the root out of his chords, to the bass or to another beat (“Bill Evans,” n.d.), and in solo playing he often sounded the chord’s essential tones first and added the bass note after (Siskind, 2022, p. XVII). The Voice leading chapter’s rootless rule shows the idea before and after.',
+      'Bill Evans often left the root out of his chords for the bass to play (“Bill Evans,” n.d.). In solo playing he often sounded the chord’s essential tones first and added the bass note on a later beat (Siskind, 2022, p. XVII). The Voice leading chapter’s rootless rule shows the idea before and after.',
     ],
     credit: 'In the manner of Bill Evans. The examples are original, written for this app, not transcriptions of his playing.',
     pianists: [{ name: 'Bill Evans', sources: ['wikipedia-bill-evans', 'siskind-2022'] }],
