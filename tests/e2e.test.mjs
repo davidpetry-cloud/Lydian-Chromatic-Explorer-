@@ -2993,6 +2993,30 @@ test('Gravity: scale order rises in pitch from the tonic, up to the tonic above'
   await page.close();
 });
 
+test('Gravity: a sounding tone keeps its letter readable, at least 5:1, in both themes', async () => {
+  const { page } = await open('/#gravity');
+  await page.evaluate(COLOUR_KIT);
+  for (const theme of ['dark', 'light']) {
+    await setTheme(page, theme);
+    for (const layout of ['circle', 'spiral', 'well', 'hill']) {
+      await page.click(`#gravity-layout-${layout}`);
+      for (const rank of [1, 3, 10]) {
+        const worst = await page.evaluate(([k, inside]) => {
+          const g = document.querySelector(`.gnode[data-rank="${k}"]`);
+          g.classList.add('is-sounding');
+          const fill = (q) => __rgb(getComputedStyle(g.querySelector(q)).fill);
+          // The number sits inside the dot in every drawing but the circle, where it is on the card.
+          const words = Math.min(__ratio(fill('.gdot'), fill('.gname')), __ratio(inside ? fill('.gdot') : __behind(g.closest('.card')), fill('.grank')));
+          g.classList.remove('is-sounding');
+          return words;
+        }, [rank, layout !== 'circle']);
+        assert.ok(worst >= 5, `${theme}, ${layout}, rank ${rank}: ${worst.toFixed(2)}:1`);
+      }
+    }
+  }
+  await page.close();
+});
+
 test('Gravity: the Next tone to play menu has an edge of at least 3:1 in both themes (WCAG 1.4.11)', async () => {
   const { page } = await open('/#gravity');
   await page.evaluate(COLOUR_KIT);
