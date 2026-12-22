@@ -5,7 +5,7 @@
 // Glyphs are SMuFL code points in the self-hosted "LCE Notation" font (a
 // Bravura subset); 1 em = 4 staff spaces, so a 32 px font suits 8 px spaces.
 import { layoutChord, layoutLine, STAFF_LINES } from '../theory/staff.js';
-import { spokenName, pc } from '../theory/notes.js';
+import { spokenName, pc, degreeLabel } from '../theory/notes.js';
 import { spellMidi } from '../theory/spelling.js';
 import { rankFrom } from '../theory/reading.js';
 import { chordName, spokenChord, chordToneLabel } from '../theory/chords.js';
@@ -179,17 +179,20 @@ export function drawLine({ notes, ranks, chordTones }) {
 }
 
 /**
- * A scale on the grand staff, both hands (theory/staff.js scaleHands), one
- * rank row under them, the chord's own tones ringed. The columns spread or
+ * A scale on the grand staff, both hands (theory/staff.js scaleHands), the
+ * chord's own tones ringed. Under them two named rows, so neither is taken for
+ * the other: each note's degree of the major scale, and its gravity rank. The columns spread or
  * narrow to fit `room` (CSS px), never closer than the notes can sit.
  */
-export function drawScale({ right, left, ranks, chordTones, room }) {
+export function drawScale({ right, left, degrees, ranks, chordTones, room }) {
   const START = CLEF_W + 8;
   const TRIM = 12;
   const col = Math.max(28, Math.min(56, (room / SCALE - START - 8) / right.length));
   const isTone = (p) => chordTones.has(((p.note.midi % 12) + 12) % 12);
-  const rankY = Math.max(y('bass', -10), ...left.map((p) => y('bass', p.step))) + 24;
-  const label = `Right hand, treble staff: ${right.map((p, i) => `${spoken(p.note)} rank ${ranks[i]}${isTone(p) ? ', chord tone' : ''}`).join('; ')}. `
+  const degreeY = Math.max(y('bass', -10), ...left.map((p) => y('bass', p.step))) + 26;
+  const rankY = degreeY + 20;
+  const say = (d) => d.replace(/#/g, 'sharp ').replace(/b/g, 'flat ');
+  const label = `Right hand, treble staff: ${right.map((p, i) => `${spoken(p.note)} degree ${say(degrees[i])}, rank ${ranks[i]}${isTone(p) ? ', chord tone' : ''}`).join('; ')}. `
     + `Left hand, bass staff: the same notes, ${spoken(left[0].note)} to ${spoken(left.at(-1).note)}.`;
   const width = START + right.length * col + 8;
   const svg = svgFor(width, rankY + 8, 'staff', label);
@@ -203,7 +206,10 @@ export function drawScale({ right, left, ranks, chordTones, room }) {
       if (isTone(p)) g.append(el('circle', { class: 'staff-ring', cx, cy, r: 9 }));
     });
   }
-  ranks.forEach((r, i) => g.append(el('text', { class: 'staff-rank', x: START + i * col + ACC_W + NOTE_W / 2, y: rankY, 'text-anchor': 'middle' }, String(r))));
+  for (const [name, cls, rowY, values] of [['Degree', 'staff-degree', degreeY, degrees.map(degreeLabel)], ['Gravity', 'staff-rank', rankY, ranks.map(String)]]) {
+    g.append(el('text', { class: 'staff-row-name', x: 4, y: rowY }, name));
+    values.forEach((v, i) => g.append(el('text', { class: cls, x: START + i * col + ACC_W + NOTE_W / 2, y: rowY, 'text-anchor': 'middle' }, v)));
+  }
   svg.append(g);
   return svg;
 }

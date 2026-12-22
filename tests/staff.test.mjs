@@ -109,3 +109,19 @@ test('a natural sign cancels an accidental on the same line or space, and only t
   const line = layoutLine([{ letter: 'E', acc: -1, octave: 4, midi: 63 }, { letter: 'E', acc: 0, octave: 4, midi: 64 }]);
   assert.deepEqual(line.map((p) => [Boolean(p.natural), p.accColumn]), [[false, 0], [true, 0]], 'the scale cards’ staves too');
 });
+
+// Degrees beside the gravity ranks (David, 2026-12-22).
+test('degreeFrom: every scale and mode reads against the major scale on its own first note', async () => {
+  const { degreeFrom, transpose, pc } = await import('../public/js/theory/notes.js');
+  const { PRINCIPAL_SCALES, scaleNotes } = await import('../public/js/theory/scales.js');
+  const { modeFrom } = await import('../public/js/theory/modes.js');
+  const degrees = (notes) => notes.map((n) => degreeFrom(notes[0], n)).join(' ');
+  for (const t of ['C', 'C#', 'Db', 'D', 'Eb', 'E', 'F', 'F#', 'Gb', 'G', 'Ab', 'A', 'Bb', 'B', 'Cb']) {
+    for (const s of PRINCIPAL_SCALES) {
+      const notes = scaleNotes(parseNote(t), s.id);
+      assert.equal(degrees(notes), s.degrees.join(' '), `${t} ${s.id}: the degrees it was built from`);
+      for (const n of notes) assert.match(degrees(modeFrom(notes, n).notes), /^1( (##?|bb?)?[1-7])+$/, `${t} ${s.id} from ${n.letter}`);
+    }
+    assert.equal(degrees(modeFrom(scaleNotes(parseNote(t), 'lydian'), scaleNotes(parseNote(t), 'lydian')[5]).notes), '1 2 b3 4 5 6 b7', 'Dorian');
+  }
+});

@@ -3450,6 +3450,8 @@ const scaleStaff = (page) => page.evaluate(() => {
     label: svg?.getAttribute('aria-label') ?? '', clefs: svg?.querySelectorAll('.staff-clef').length ?? 0,
     heads: svg?.querySelectorAll('.staff-head').length ?? 0, rings: svg?.querySelectorAll('.staff-ring').length ?? 0,
     ranks: [...(svg?.querySelectorAll('.staff-rank') ?? [])].map((t) => t.textContent).join(' '),
+    degrees: [...(svg?.querySelectorAll('.staff-degree') ?? [])].map((t) => t.textContent).join(' '),
+    rows: [...(svg?.querySelectorAll('.staff-row-name') ?? [])].map((t) => t.textContent).join(' '),
   };
 });
 
@@ -3459,7 +3461,12 @@ test('Scale on the staff: a grand staff under the keyboard that transposes with 
   assert.equal(s.name, 'C Lydian');
   assert.deepEqual([s.clefs, s.heads, s.rings], [2, 16, 10], 'both staves, 8 notes a hand, chord tones C E G B C ringed');
   assert.equal(s.ranks, '1 3 5 7 2 4 6 1');
-  assert.match(s.label, /^Right hand, treble staff: C4 rank 1, chord tone; D4 rank 3; .*C5 rank 1, chord tone\. Left hand, bass staff: the same notes, C3 to C4\.$/);
+  // Both kinds of number, each row named (David, 2026-12-22): degrees against the major scale.
+  assert.equal(s.degrees, '1 2 3 ♯4 5 6 7 8');
+  assert.equal(s.rows, 'Degree Gravity');
+  assert.match(s.hint, /Degree compares each note with the C major scale/);
+  assert.match(s.hint, /Gravity is its tonal-gravity rank, counted from C \(1 is home, 12 is furthest\)/);
+  assert.match(s.label, /^Right hand, treble staff: C4 degree 1, rank 1, chord tone; D4 degree 2, rank 3; .*F sharp 4 degree sharp 4, rank 7; .*C5 degree 8, rank 1, chord tone\. Left hand, bass staff: the same notes, C3 to C4\.$/);
   assert.equal(await page.getAttribute('#show-notation', 'aria-pressed'), 'false', 'no switch needed');
   assert.ok(await page.evaluate(() => document.getElementById('keyboard').compareDocumentPosition(document.getElementById('scale-staff')) & Node.DOCUMENT_POSITION_FOLLOWING), 'after the keyboard');
 
@@ -3469,17 +3476,19 @@ test('Scale on the staff: a grand staff under the keyboard that transposes with 
   s = await scaleStaff(page);
   assert.equal(s.name, 'G♭ Lydian');
   assert.match(s.hint, /^From the chord root these notes are E♭ Dorian: /);
-  assert.match(s.label, /treble staff: G flat 4 rank 9, chord tone; A flat 4 rank 11; .*the same notes, G flat 2 to G flat 3/);
+  assert.match(s.label, /treble staff: G flat 4 degree 1, rank 9, chord tone; A flat 4 degree 2, rank 11; .*the same notes, G flat 2 to G flat 3/);
 
   await page.selectOption('#start-on', 'root');
   s = await scaleStaff(page);
   assert.equal(s.name, 'E♭ Dorian');
   assert.doesNotMatch(s.hint, /From the chord root/);
-  assert.match(s.label, /treble staff: E flat 4 rank 1, chord tone; F4 rank 3; G flat 4/);
+  assert.match(s.label, /treble staff: E flat 4 degree 1, rank 1, chord tone; F4 degree 2, rank 3; G flat 4 degree flat 3/);
+  assert.equal(s.degrees, '1 2 ♭3 4 5 6 ♭7 8', 'Dorian, against E♭ major');
+  assert.match(s.hint, /with the E♭ major scale/);
 
   await page.selectOption('#chord-root', 'G');
   await page.waitForFunction(() => /^G /.test(document.getElementById('scale-staff-name').textContent));
-  assert.match((await scaleStaff(page)).label, /G4 rank 1, chord tone; A4 rank 3; B flat 4/, 'transposed to G');
+  assert.match((await scaleStaff(page)).label, /G4 degree 1, rank 1, chord tone; A4 degree 2, rank 3; B flat 4/, 'transposed to G');
 
   const before = (await scaleStaff(page)).label;
   await page.locator('#ladder .ladder-card').nth(1).click();
@@ -3550,5 +3559,16 @@ test('Scale on the staff: in Windows high contrast the notes and lines take the 
     });
     assert.deepEqual(seen.drawn, Array(4).fill(seen.text), `${colorScheme}: ${JSON.stringify(seen)}`);
   }
+  await page.close();
+});
+
+test('scale cards: with notation on, a line says the numbers are gravity ranks, not scale degrees', async () => {
+  const { page } = await open('/#practice');
+  assert.equal(await page.isVisible('#ladder-numbers'), false);
+  await notationOn(page);
+  assert.equal(await page.isVisible('#ladder-numbers'), true);
+  assert.match(await page.textContent('#ladder-numbers'), /gravity ranks, not scale degrees/);
+  await page.click('#show-notation');
+  assert.equal(await page.isVisible('#ladder-numbers'), false);
   await page.close();
 });

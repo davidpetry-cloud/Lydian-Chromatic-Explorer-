@@ -47,6 +47,7 @@ it. Where sources disagree, or only one source speaks to it, the row stays
 |---|---|---|---|---|
 | The perfect 5th may be left out of seventh-family chords | MIDI recognition accepts maj7, 6, 6/9, m7, 7, 9 and 13 without the 5th, only after exact matches fail | wikipedia-seventh-chord, tjps-shell | In jazz the fifth of a seventh chord is often omitted; shell voicings keep root, 3rd and 7th and drop the 5th. | Agree |
 | The seven modes of the major scale, and their names | Ionian, Dorian, Phrygian, Lydian, Mixolydian, Aeolian, Locrian, as rotations of the Lydian scale (computed in `modes.js`) | wikipedia-mode, berklee-modes | Each mode is the major scale started on a different degree; Dorian is natural minor with a raised 6th, Mixolydian lowers the 7th, and so on. | Agree. Only these seven get names; other scales show their notes from the root without a name. |
+| Degrees on the staff compare each note with the major scale on the same first note (Lydian 1 2 3 ♯4 5 6 7, Dorian 1 2 ♭3 4 5 6 ♭7), 2026-12-22 | computed by `degreeFrom` in `notes.js` | omt-scales, italianpiano | omt-scales (Moseley, n.d.) spells every mode from “do” beside the major scale: Lydian has fi (♯4), Dorian has me and te (♭3, ♭7). | Agree. A convention for reading, separate from Russell’s gravity ranks. |
 
 ## More chord types (2026-11-23)
 

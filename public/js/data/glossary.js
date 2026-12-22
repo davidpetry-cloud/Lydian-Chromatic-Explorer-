@@ -39,7 +39,7 @@ export const GLOSSARY = Object.freeze([
     null, ['tjps', 'french-2018']),
   g('lydian', 'Lydian', ['Lydian scale', 'Lydian mode'],
     'The home base: a major scale with a raised fourth (1 2 3 ♯4 5 6 7). Its seven tones are the first seven fifths stacked up from the tonic, so nothing in it fights the centre. Over a major chord it’s the most ingoing choice of all.',
-    'practice', ['italianpiano', 'french-2018']),
+    'practice', ['italianpiano', 'french-2018', 'omt-scales']),
   g('lydian-augmented', 'Lydian Augmented', ['Lydian ♯5'],
     'Lydian with a raised fifth (1 2 3 ♯4 ♯5 6 7). That one change brings in the eighth tone of the gravity order and gives you the augmented chord, which plain Lydian can’t make. It shimmers: bright, a little unstable, very modern.',
     'practice', ['italianpiano', 'wikipedia-lydian-chord']),

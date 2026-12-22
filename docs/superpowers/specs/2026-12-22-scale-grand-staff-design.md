@@ -19,6 +19,11 @@ changes keys or chords, the notation should be able to transpose the notation."
   same line or space (E♭ then E), on the scale cards' staves too.
 - Gravity rank under each note, counted from the drone note; chord tones
   ringed, as on the keyboard.
+- Added after launch (David, 2026-12-22: "clarify that the numbers are
+  gravity ranks not scale degrees, maybe we can show both"): two named rows,
+  Degree and Gravity. Degrees compare each note with the major scale on the
+  staff's first note (Lydian 1 2 3 ♯4 5 6 7 8). With notation on, the scale
+  cards say their numbers are gravity ranks.
 - Every note in the picture's text name. The columns narrow to fit; below
   that, the staff scrolls inside its own box (WCAG 1.4.10).
 
