@@ -18,7 +18,7 @@ const BASS_TOP = TOP + 4 * SPACE + 40; // y of the bass staff's top line (A3, st
 const CLEF_W = 40;
 const NOTE_W = 15;                   // a whole note is about 1.8 spaces wide
 const ACC_W = 10;
-const GLYPH = { gClef: '', fClef: '', whole: '', acc: { [-2]: '', [-1]: '', 1: '', 2: '' } };
+const GLYPH = { gClef: '', fClef: '', whole: '', natural: '\u{E261}', acc: { [-2]: '', [-1]: '', 1: '', 2: '' } };
 
 // Rank text is 12 px (--fs-xs); a rank column is one two-digit rank wide.
 const RANK_H = 14;
@@ -70,7 +70,8 @@ function drawNote(g, p, noteX) {
   const x = noteX + p.side * NOTE_W;
   const ny = y(p.staff, p.step);
   for (const l of p.ledgers) g.append(el('line', { class: 'staff-ledger', x1: x - 4, x2: x + NOTE_W + 4, y1: y(p.staff, l), y2: y(p.staff, l) }));
-  if (p.note.acc) g.append(el('text', { class: 'staff-glyph', x: noteX - ACC_W * (p.accColumn + 1), y: ny }, GLYPH.acc[p.note.acc]));
+  const sign = p.natural ? GLYPH.natural : GLYPH.acc[p.note.acc];
+  if (sign) g.append(el('text', { class: 'staff-glyph', x: noteX - ACC_W * (p.accColumn + 1), y: ny }, sign));
   g.append(el('text', { class: 'staff-glyph staff-head', x, y: ny }, GLYPH.whole));
   return { cx: x + NOTE_W / 2, cy: ny };
 }
@@ -175,4 +176,40 @@ export function drawLine({ notes, ranks, chordTones }) {
   });
   svg.append(g);
   return svg;
+}
+
+/**
+ * A scale on the grand staff, both hands (theory/staff.js scaleHands), one
+ * rank row under them, the chord's own tones ringed. The columns spread or
+ * narrow to fit `room` (CSS px), never closer than the notes can sit.
+ */
+export function drawScale({ right, left, ranks, chordTones, room }) {
+  const START = CLEF_W + 8;
+  const TRIM = 12;
+  const col = Math.max(28, Math.min(56, (room / SCALE - START - 8) / right.length));
+  const isTone = (p) => chordTones.has(((p.note.midi % 12) + 12) % 12);
+  const rankY = Math.max(y('bass', -10), ...left.map((p) => y('bass', p.step))) + 24;
+  const label = `Right hand, treble staff: ${right.map((p, i) => `${spoken(p.note)} rank ${ranks[i]}${isTone(p) ? ', chord tone' : ''}`).join('; ')}. `
+    + `Left hand, bass staff: the same notes, ${spoken(left[0].note)} to ${spoken(left.at(-1).note)}.`;
+  const width = START + right.length * col + 8;
+  const svg = svgFor(width, rankY + 8, 'staff', label);
+  // No chord names here, so trim the room kept for them above the staff.
+  svg.setAttribute('viewBox', `0 ${TRIM} ${width} ${rankY + 8 - TRIM}`);
+  svg.setAttribute('height', (rankY + 8 - TRIM) * SCALE);
+  const g = el('g', { 'aria-hidden': 'true' });
+  for (const hand of [right, left]) {
+    hand.forEach((p, i) => {
+      const { cx, cy } = drawNote(g, p, START + i * col + ACC_W);
+      if (isTone(p)) g.append(el('circle', { class: 'staff-ring', cx, cy, r: 9 }));
+    });
+  }
+  ranks.forEach((r, i) => g.append(el('text', { class: 'staff-rank', x: START + i * col + ACC_W + NOTE_W / 2, y: rankY, 'text-anchor': 'middle' }, String(r))));
+  svg.append(g);
+  return svg;
+}
+
+/** A staff box is a Tab stop only while it scrolls, so keyboard users can scroll it. */
+export function syncScrollStop(box) {
+  if (box.scrollWidth > box.clientWidth + 1) box.setAttribute('tabindex', '0');
+  else box.removeAttribute('tabindex');
 }

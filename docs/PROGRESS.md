@@ -1,11 +1,17 @@
 # Progress bookmark
 
-Last updated: 2026-12-22 (the Sine waves card is live; the small-phone overflow is fixed; the PDFs still open).
+Last updated: 2026-12-22 (the Sine waves card is live; the small-phone overflow is fixed; Scale on the staff is built; the PDFs still open).
 
 This file says where the work stands, so any future session (or person) can pick up from here.
 
 ## Resume here (2026-12-22)
 
+- **Built, waiting for David's yes to merge: "Scale on the staff"** on
+  Practice, under the Keyboard. The chosen scale on a grand staff, both
+  hands, redrawn when the chord, scale, "Start on" or drone changes. Staves
+  everywhere now draw a natural sign after an accidental on the same line,
+  and follow Windows high contrast. Spec
+  `docs/superpowers/specs/2026-12-22-scale-grand-staff-design.md`.
 - **Live (#61): a Sine waves card in the Gravity
   view**, below the Circle | Spiral figure. It draws and plays the picked
   tone against the tonic, in piano or pure tuning, with four pictures from

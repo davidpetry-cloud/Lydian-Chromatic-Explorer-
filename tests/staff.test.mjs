@@ -74,3 +74,38 @@ test('a voicing that already sounds the bass note draws it once', async () => {
   assert.deepEqual(s.notes.map((n) => n.midi), [44, 51, 54, 60]);
   assert.equal(s.ranks.length, 4);
 });
+
+// Scale on the staff (David, 2026-12-22).
+test('scaleHands: one octave per hand, the left lower, few ledger lines, in every key and scale', async () => {
+  const { scaleHands } = await import('../public/js/theory/staff.js');
+  const { PRINCIPAL_SCALES, scaleNotes } = await import('../public/js/theory/scales.js');
+  const { parseNote, noteName } = await import('../public/js/theory/notes.js');
+  for (const t of ['C', 'C#', 'Db', 'D', 'Eb', 'E', 'F', 'F#', 'Gb', 'G', 'Ab', 'A', 'Bb', 'B', 'Cb']) {
+    for (const s of PRINCIPAL_SCALES) {
+      const notes = scaleNotes(parseNote(t), s.id);
+      const { right, left } = scaleHands(notes);
+      const names = [...notes, notes[0]].map(noteName);
+      for (const [hand, staff] of [[right, 'treble'], [left, 'bass']]) {
+        assert.deepEqual(hand.map((p) => noteName(p.note)), names, `${t} ${s.id}`);
+        assert.ok(hand.every((p) => p.staff === staff && p.ledgers.length <= 2), `${t} ${s.id} ${staff}`);
+        assert.equal(hand.at(-1).note.midi - hand[0].note.midi, 12);
+        assert.ok(hand.every((p, i) => !i || p.note.midi > hand[i - 1].note.midi), 'climbs');
+      }
+      assert.ok(right[0].note.midi - left[0].note.midi >= 12, `${t} ${s.id}: the left hand is lower`);
+    }
+  }
+});
+
+test('a natural sign cancels an accidental on the same line or space, and only then', async () => {
+  const { scaleHands, layoutLine } = await import('../public/js/theory/staff.js');
+  const { scaleNotes } = await import('../public/js/theory/scales.js');
+  const { parseNote, noteName } = await import('../public/js/theory/notes.js');
+  const naturals = (t, id) => scaleHands(scaleNotes(parseNote(t), id)).right.filter((p) => p.natural).map((p) => noteName(p.note));
+  assert.deepEqual(naturals('C', 'auxiliary-diminished-blues'), ['E'], 'E♭ then E');
+  assert.deepEqual(naturals('F', 'auxiliary-diminished'), ['B'], 'B♭ then B');
+  assert.deepEqual(naturals('F', 'auxiliary-diminished-blues'), ['A'], 'A♭ then A');
+  assert.deepEqual(naturals('C', 'auxiliary-diminished'), [], 'F then F♯ needs no natural');
+  assert.deepEqual(naturals('C', 'lydian'), []);
+  const line = layoutLine([{ letter: 'E', acc: -1, octave: 4, midi: 63 }, { letter: 'E', acc: 0, octave: 4, midi: 64 }]);
+  assert.deepEqual(line.map((p) => [Boolean(p.natural), p.accColumn]), [[false, 0], [true, 0]], 'the scale cards’ staves too');
+});

@@ -11,6 +11,7 @@ import { mountChordInput } from '../input/chord-input.js';
 import { createKeyboard } from './keyboard.js';
 import { mountVoicings } from './voicings.js';
 import { drawLine } from './staff-view.js';
+import { mountScaleStaff } from './scale-staff.js';
 import { spellMidi } from '../theory/spelling.js';
 import { rankFrom } from '../theory/reading.js';
 import { createFlashGate } from './flash-gate.js';
@@ -40,6 +41,7 @@ function fitLine(row, chordTones) {
 export function mountPractice({ app, announce, initialText }) {
   const state = { chord: null, analysis: null, scaleId: null, bpm: 88 }; // 88 bpm by default (David, 2026-12-04)
   const keyboard = createKeyboard($('keyboard'), { onKey: playKey });
+  const scaleStaff = mountScaleStaff();
   const ladder = $('ladder');
 
   const DRONE_WORDS = { bass: 'the bass note', tonic: 'the Lydian tonic', root: 'the chord root', other: 'your chosen note' };
@@ -255,6 +257,18 @@ export function mountPractice({ app, announce, initialText }) {
     });
   }
 
+  // The chosen scale on the grand staff, starting where "Start on" says.
+  function showScaleStaff() {
+    const { tonic } = state.analysis;
+    const { root } = state.chord;
+    const notes = scaleNotes(tonic, state.scaleId);
+    const rooted = fromRoot();
+    const name = !rooted ? scaleLabel() : rooted.name ? `${noteName(root)} ${rooted.name}` : pc(root) === pc(tonic) ? scaleLabel() : `${scaleLabel()} from ${noteName(root)}`;
+    // Started on the tonic: name the familiar mode from the chord root too.
+    const fromChord = !rooted && pc(root) !== pc(tonic) ? modeFrom(notes, root) : null;
+    scaleStaff.show({ rootMode: fromChord?.name ? `${noteName(root)} ${fromChord.name}` : null, notes: rooted?.notes ?? notes, name, chordNotes: chordNotes(state.chord), centre: droneNote(), missing: $('start-on').value === 'root' && !rooted ? root : null, tonic });
+  }
+
   function selectScale(id) {
     state.scaleId = id;
     for (const b of ladder.querySelectorAll('.ladder-card')) b.setAttribute('aria-pressed', String(b.dataset.scale === id));
@@ -265,6 +279,7 @@ export function mountPractice({ app, announce, initialText }) {
       ringed: new Set(chordNotes(state.chord).map(pc)),
       names: new Map([...chordNotes(state.chord), ...notes].map((n) => [pc(n), n])),
     });
+    showScaleStaff();
   }
 
   function renderGravity() {
@@ -395,6 +410,7 @@ export function mountPractice({ app, announce, initialText }) {
     if (state.analysis.noSingleParent) { onChord({ chord: state.chord }); return; }
     // The scale cards' notation counts ranks from the drone note too.
     if (notationOn()) renderLadder(chordNotes(state.chord));
+    showScaleStaff();
     voicings.refresh();
     const kind = ours() ? app.transport.current().kind : null;
     if (kind === 'drone') playDrone();
@@ -415,7 +431,7 @@ export function mountPractice({ app, announce, initialText }) {
     else if ((kind === 'voicing' || kind === 'voicings' || kind === 'lead') && $('hold-tonic').checked) voicings.chordChanged();
   });
   $('drone-other').addEventListener('change', droneChanged);
-  $('start-on').addEventListener('change', () => { if (app.transport.current()?.kind === 'scale') playScale(); });
+  $('start-on').addEventListener('change', () => { showScaleStaff(); if (app.transport.current()?.kind === 'scale') playScale(); });
 
   // Tempo: slide it, or type it (David). Typing applies on Enter or leaving the
   // box, kept within 40–200; an empty or unreadable entry goes back to the tempo.

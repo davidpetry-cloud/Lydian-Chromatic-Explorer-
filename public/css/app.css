@@ -145,7 +145,7 @@ input[type="number"] {
 }
 /* The chord strip: the chord and its Lydian tonic share the row evenly. */
 @media (min-width: 700px) { .practice-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-.ladder-section, .keyboard-section, .transport-card, .halves { grid-column: 1 / -1; }
+.ladder-section, .keyboard-section, .transport-card, .scale-staff-card, .halves { grid-column: 1 / -1; }
 .halves { display: grid; gap: 20px; align-items: start; }
 .halves > .ladder-section, .halves > .voicings-card { grid-column: auto; min-width: 0; }
 .halves > .view-actions, .halves > .halves-tabs { grid-column: 1 / -1; }
@@ -369,9 +369,12 @@ input[type="number"] {
 .learn-tiein { margin: 12px 0 0; }
 /* APA references may hold a long URL: let it wrap rather than widen the page (WCAG 1.4.10). */
 #sources-list li { overflow-wrap: anywhere; }
-.learn-staff { overflow-x: auto; max-width: 100%; margin: 0 0 12px; border-radius: var(--r); }
-.learn-staff .staff { max-width: none; }
-.learn-staff:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+.learn-staff, .scale-staff { overflow-x: auto; max-width: 100%; margin: 0 0 12px; border-radius: var(--r); }
+.learn-staff .staff, .scale-staff .staff { max-width: none; }
+.scale-staff-name { font-size: var(--fs-lg); font-weight: 600; margin: 0; }
+/* On a phone the staff uses the card's full width, so most scales need no scrolling. */
+@media (max-width: 480px) { .scale-staff { max-width: none; margin-inline: -20px; } }
+.learn-staff:focus-visible, .scale-staff:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
 #view-learn .view-actions { margin: 0 0 12px; }
 
 /* ---------- Reference view ---------- */
@@ -461,6 +464,11 @@ input[type="number"] {
 /* 14.4 drawing units × the staff's 1.25 scale = 18 px (staff-view.js). */
 .staff-symbol { font-family: var(--sans); font-size: 14.4px; font-weight: 600; fill: var(--white); }
 .staff-ring { fill: none; stroke: var(--teal); stroke-width: 1.5; }
+/* Windows high contrast leaves SVG colours alone, so the staff takes the reader's own. */
+@media (forced-colors: active) {
+  .staff-glyph, .staff-rank, .staff-symbol { fill: CanvasText; }
+  .staff-lines line, .staff-ledger, .staff-brace, .staff-ring { stroke: CanvasText; }
+}
 
 /* Learn: How to use it */
 .howto-grid { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); }
