@@ -3347,3 +3347,97 @@ test('Sine waves card: the four pictures look like buttons: a 3:1 edge, a play s
     await page.close();
   }
 });
+
+// Reflow with the reader's own text spacing (WCAG 1.4.10 and 1.4.12), with and
+// without a visible scrollbar: a desktop browser at 400% zoom shows one.
+for (const bar of [false, true]) {
+  test(`no view scrolls sideways at 320 px with WCAG 1.4.12 text spacing${bar ? ', beside a visible scrollbar' : ''}`, async () => {
+    const own = await chromium.launch(bar ? { ignoreDefaultArgs: ['--hide-scrollbars'] } : {});
+    try {
+      const page = await own.newPage({ viewport: { width: 320, height: 800 } });
+      page.setDefaultTimeout(5000);
+      for (const path of ['/#practice', '/#gravity', '/#learn', '/#reference', '/accessibility.html']) {
+        await page.goto('about:blank');
+        const res = await page.goto(server.url + path);
+        assert.equal(res.status(), 200, path);
+        if (path !== '/accessibility.html') {
+          await page.waitForFunction(() => document.getElementById('tonic')?.textContent.length > 0);
+          await page.evaluate(() => document.fonts.ready);
+          const menu = await page.evaluate(() => {
+            const tabs = [...document.querySelectorAll('.tab')];
+            return { rows: new Set(tabs.map((t) => t.offsetTop)).size, need: tabs.reduce((n, t) => n + t.getBoundingClientRect().width, 0), room: document.querySelector('.tabs').clientWidth, fonts: [...new Set([...document.fonts].filter((f) => f.status === 'loaded').map((f) => f.family))], least: Math.min(...tabs.map((t) => t.getBoundingClientRect().width)) };
+          });
+          assert.equal(menu.rows, 1, `${path}: with ordinary spacing the menu stays on one row: ${JSON.stringify(menu)}`);
+          assert.ok(menu.least >= 44, JSON.stringify(menu));
+        }
+        await page.evaluate(() => {
+          document.querySelectorAll('details').forEach((d) => { d.open = true; });
+          const sheet = new CSSStyleSheet();
+          sheet.replaceSync('* { line-height: 1.5 !important; letter-spacing: .12em !important; word-spacing: .16em !important } p { margin-bottom: 2em !important }');
+          document.adoptedStyleSheets = [sheet];
+        });
+        const r = await page.evaluate(() => {
+          const room = document.documentElement.clientWidth;
+          return {
+            room, wide: document.documentElement.scrollWidth,
+            past: [...document.querySelectorAll('.tab, .card, .control-row, select, .btn')].filter((e) => e.offsetParent && e.getBoundingClientRect().right > room + 0.5).map((e) => e.id || e.className),
+          };
+        });
+        if (bar) assert.ok(r.room < 320, 'the scrollbar takes room');
+        assert.ok(r.wide <= r.room, `${path}: page is ${r.wide} px wide in ${r.room}`);
+        assert.deepEqual(r.past, [], path);
+      }
+    } finally { await own.close(); }
+  });
+}
+
+test('Sine waves card: its links land clear of the header however tall the reader’s text spacing makes it', async () => {
+  const { page, problems } = await open('/#gravity');
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.evaluate(() => {
+    const sheet = new CSSStyleSheet();
+    sheet.replaceSync('* { line-height: 1.5 !important; letter-spacing: .12em !important; word-spacing: .16em !important } p { margin-bottom: 2em !important }');
+    document.adoptedStyleSheets = [sheet];
+  });
+  const clear = (sel) => page.evaluate((q) => {
+    const top = document.querySelector(q).getBoundingClientRect().top;
+    const bar = document.querySelector('.app-header').getBoundingClientRect().bottom;
+    return { ok: top >= bar && top < innerHeight, top, bar };
+  }, sel);
+  for (const [link, target] of [['#to-waves', '#h-waves'], ['#waves-back', '#gravity-layout-circle']]) {
+    await page.click(link);
+    const r = await clear(target);
+    assert.ok(r.ok, `${target}: ${JSON.stringify(r)}`);
+  }
+  assert.deepEqual(problems, []);
+  await page.close();
+});
+
+// Some browsers round every letter up to a whole pixel, which makes the four
+// names 232 px wide instead of 213; a scrollbar takes 15 px more.
+test('phones: the menu stays on one row in browsers that draw wider letters, beside a scrollbar', async () => {
+  const own = await chromium.launch({ ignoreDefaultArgs: ['--hide-scrollbars'] });
+  try {
+    const page = await own.newPage({ viewport: { width: 320, height: 800 } });
+    await page.goto(`${server.url}/#practice`);
+    await page.waitForFunction(() => document.getElementById('tonic')?.textContent.length > 0);
+    await page.evaluate(() => document.fonts.ready);
+    for (const width of [320, 340, 341, 360, 361, 390, 400, 401, 430, 431]) {
+      await page.setViewportSize({ width, height: 800 });
+      const menu = await page.evaluate(() => {
+        const tabs = [...document.querySelectorAll('.tab')];
+        const text = (t) => { const r = document.createRange(); r.selectNodeContents(t); return r.getBoundingClientRect().width; };
+        tabs.forEach((t) => { t.style.letterSpacing = ''; });
+        const size = parseFloat(getComputedStyle(tabs[0]).fontSize);
+        const letters = tabs.reduce((n, t) => n + t.textContent.trim().length, 0);
+        const short = 232 * (size / 15) - tabs.reduce((n, t) => n + text(t), 0);
+        tabs.forEach((t) => { t.style.letterSpacing = `${Math.max(0, short / letters)}px`; });
+        const box = tabs.map((t) => t.getBoundingClientRect());
+        return { rows: new Set(tabs.map((t) => t.offsetTop)).size, widths: box.map((b) => Math.round(b.width)), heights: box.map((b) => Math.round(b.height)), room: document.querySelector('.tabs').clientWidth };
+      });
+      assert.equal(menu.rows, 1, `${width} px: ${JSON.stringify(menu)}`);
+      assert.ok(Math.min(...menu.widths, ...menu.heights) >= 44, `${width} px: ${JSON.stringify(menu)}`);
+    }
+  } finally { await own.close(); }
+});
