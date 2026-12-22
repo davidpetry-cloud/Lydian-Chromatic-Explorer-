@@ -655,3 +655,13 @@ test('gravityLayoutPref: the circle unless the player chose the spiral (David, 2
     assert.equal(gravityLayoutPref(), 'circle');
   });
 });
+
+test('a pattern can name the sound its steps play on; without one the engine’s own default plays', () => {
+  const f = fakes();
+  const t = createTransport(f.engine, f.opts);
+  t.play(pattern(60, { sound: 'sine' }));
+  assert.equal(f.engine.notes[0].instrument, 'sine');
+  f.engine.notes.length = 0;
+  t.play(pattern(60));
+  assert.equal('instrument' in f.engine.notes[0], false);
+});

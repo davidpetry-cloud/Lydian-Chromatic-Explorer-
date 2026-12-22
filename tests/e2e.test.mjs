@@ -3102,3 +3102,40 @@ test('Learn’s Try links are at least 44 px tall', async () => {
   }
   await page.close();
 });
+
+// The Gravity view's Sine waves card (docs/superpowers/specs/2026-12-22-sine-waves-card-design.md).
+test('a sine note is one plain wave at its pitch, and two of them swell as often as they are apart', async () => {
+  const { page } = await open();
+  const got = await page.evaluate(async () => {
+    const { createEngine } = await import('/js/audio/engine.js');
+    const { freqToMidi } = await import('/js/theory/waves.js');
+    async function render(freqs) {
+      class Offline extends OfflineAudioContext {
+        constructor() { super(1, 44100 * 2, 44100); }
+        get state() { return 'running'; }
+      }
+      const e = createEngine({ AudioContextCtor: Offline, volume: 0.7 });
+      await e.resume();
+      for (const f of freqs) e.note(freqToMidi(f), 0, 1.5, { instrument: 'sine' });
+      return (await e.context().startRendering()).getChannelData(0);
+    }
+    const one = await render([440]);
+    let ups = 0;
+    for (let i = 4410; i < 4410 + 44100; i++) if (one[i - 1] < 0 && one[i] >= 0) ups += 1;
+    const peak = (x, a, b) => x.subarray(a * 44100, b * 44100).reduce((m, v) => Math.max(m, Math.abs(v)), 0);
+    // Goertzel: the second harmonic against the fundamental, so an organ or piano can't pass for a sine.
+    const level = (x, f) => { let c = 0; let s = 0; for (let i = 4410; i < 48510; i++) { const a = (2 * Math.PI * f * i) / 44100; c += x[i] * Math.cos(a); s += x[i] * Math.sin(a); } return Math.hypot(c, s); };
+    const two = await render([262, 270]);
+    // Loudness in 5 ms slices over one second: count the quiet moments.
+    const slices = Array.from({ length: 200 }, (_, i) => peak(two, 0.1 + i * 0.005, 0.105 + i * 0.005));
+    const loudest = Math.max(...slices);
+    let dips = 0;
+    slices.forEach((v, i) => { if (v < loudest * 0.3 && !(slices[i - 1] < loudest * 0.3)) dips += 1; });
+    return { ups, second: level(one, 880) / level(one, 440), loud: peak(one, 0.2, 1.2), after: peak(one, 1.9, 2), dips };
+  });
+  assert.ok(Math.abs(got.ups - 440) <= 1, JSON.stringify(got));
+  assert.ok(got.second < 0.01, JSON.stringify(got));
+  assert.ok(got.loud > 0.05 && got.after < 0.001, JSON.stringify(got));
+  assert.equal(got.dips, 8, JSON.stringify(got));
+  await page.close();
+});

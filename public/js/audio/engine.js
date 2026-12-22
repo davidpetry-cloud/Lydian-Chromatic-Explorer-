@@ -8,10 +8,10 @@ import { midiToFreq } from '../theory/notes.js';
 import { loadPiano, PIANO_SAMPLES } from './piano.js';
 import { loadBass, BASS_SAMPLES } from './bass.js';
 import { pickNearest } from './samples.js';
-import { SYNTH_ATTACK, organVoice, padVoice, SYNTH_RELEASE } from './synths.js';
+import { SYNTH_ATTACK, organVoice, padVoice, sineVoice, SYNTH_RELEASE } from './synths.js';
 import { INSTRUMENTS } from './instruments.js';
 
-const SYNTHS = { organ: organVoice, pad: padVoice };
+const SYNTHS = { organ: organVoice, pad: padVoice, sine: sineVoice };
 
 const ATTACK = 0.005;
 const RELEASE = 0.15;
@@ -132,7 +132,7 @@ export function createEngine({
     return v;
   }
 
-  // One key of a made-in-the-browser instrument (organ or pad).
+  // One key of a made-in-the-browser instrument (organ, pad or sine).
   function synthVoice(instrument, midi, at, gain, maxAttack) {
     const v = SYNTHS[instrument](ctx, master, midi, at, gain, maxAttack);
     voices.add(v);

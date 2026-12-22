@@ -16,6 +16,7 @@ export const INSTRUMENTS = Object.freeze({
   piano: i('piano', 'Piano', 'recorded', false, 4, 'Salamander Grand Piano V3 by Alexander Holm (CC BY 3.0)', 1, 1.4),
   organ: i('organ', 'Organ', 'synth', true, null, null),
   pad: i('pad', 'Synth pad', 'synth', true, null, null),
+  sine: i('sine', 'Sine wave', 'synth', true, null, null),
   bass: i('bass', 'Upright bass', 'recorded', false, 2, 'VSCO 2 Community Edition by Versilian Studios (CC0 1.0)', 3.3),
 });
 

@@ -2,7 +2,7 @@
 
 David, 2026-12-22. Short design, from the clickable mockup he tried. He
 picked its place: its own card below the Circle | Spiral figure.
-Status: waiting for David's yes.
+Status: approved by David, 2026-12-22.
 
 ## Intent
 
@@ -45,7 +45,7 @@ or Previous / Next. Before any pick it shows rank 2, the fifth.
 
 | Claim | Sources |
 | --- | --- |
-| Beats a second = the difference between the two frequencies | Moebs et al. (2016), section 17.6; UNSW, "The musician's uncertainty principle" |
+| Beats a second = the difference between the two frequencies | Moebs et al. (2016), section 17.6; Wolfe (n.d.) |
 | Very close simple tones sound rough; far enough apart, they don't | Plomp & Levelt (1965), abstract only; "Critical Band" (n.d.), Wikipedia, as a secondary source |
 | Peaks meet after a whole number of tonic waves in pure tuning | Arithmetic from each ratio, computed and unit-tested |
 
@@ -54,7 +54,9 @@ or Previous / Next. Before any pick it shows rank 2, the fifth.
 - Plomp, R., & Levelt, W. J. M. (1965). Tonal consonance and critical
   bandwidth. *The Journal of the Acoustical Society of America, 38*(4),
   548–560. https://doi.org/10.1121/1.1909741
-- The UNSW page's author and date are confirmed when its reference is added.
+- Wolfe, J. (n.d.). *The musician’s uncertainty principle and Heisenberg’s
+  uncertainty principle*. University of New South Wales.
+  https://newt.phys.unsw.edu.au/jw/uncertainty.html
 
 The app says which source was read only as an abstract. "Pure" means stacked
 fifths of 3:2; the card says other pure tunings exist.
