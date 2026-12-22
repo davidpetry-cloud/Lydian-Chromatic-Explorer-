@@ -11,8 +11,9 @@ This file says where the work stands, so any future session (or person) can pick
   everywhere now draw a natural sign after an accidental on the same line,
   and follow Windows high contrast. Spec
   `docs/superpowers/specs/2026-12-22-scale-grand-staff-design.md`. It shows
-  each note's scale degree (against the major scale) and its gravity rank in
-  two named rows. Idea not started: light up the staff notes as they play.
+  each note's scale degree (against the major scale) and its gravity in
+  two named rows. The notes light up as they play, and gravity is
+  drawn: a curve under every scale, a weight ball beside every chord note.
 - **Live (#61): a Sine waves card in the Gravity
   view**, below the Circle | Spiral figure. It draws and plays the picked
   tone against the tonic, in piano or pure tuning, with four pictures from

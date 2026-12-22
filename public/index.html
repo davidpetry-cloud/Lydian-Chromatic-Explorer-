@@ -194,7 +194,7 @@
           <div class="title-help"><h2 id="h-ladder">Scales over this chord <span class="ladder-dir">ingoing → outgoing</span></h2><button class="btn whats-this" type="button" aria-expanded="false" aria-controls="wt-ingoing-outgoing" data-term="ingoing-outgoing">What’s this?<span class="visually-hidden"> ingoing and outgoing</span></button></div>
           <p class="whats-this-text" id="wt-ingoing-outgoing" hidden></p>
           <p class="hint">All seven principal scales on the Lydian tonic, from the snuggest fit to the furthest reach. Each row starts with the mode from your chord’s root; its <span aria-hidden="true">▶︎ </span>Play button plays it.</p>
-          <p class="hint staff-numbers" id="ladder-numbers" hidden>The numbers under each staff are gravity ranks, not scale degrees: 1 is home, and the higher the number, the further from home.</p>
+          <p class="hint staff-numbers" id="ladder-numbers" hidden>The curve under each staff is gravity, counted from your drone note: the valley is home, and the higher and lighter the ball, the further from home. Hollow balls, above the dashed line, are outside that note’s Lydian scale.</p>
           <ol class="ladder" id="ladder"></ol>
         </section>
 
@@ -209,6 +209,7 @@
           <div class="help-row"><button class="btn whats-this" type="button" aria-expanded="false" aria-controls="wt-rank" data-term="rank">What’s this?<span class="visually-hidden"> ranks</span></button></div>
           <p class="whats-this-text" id="wt-rank" hidden></p>
           <p class="hint voicings-heard" id="voicings-heard"></p>
+          <p class="hint" id="voicings-weights" hidden>On the staves, the heavier the ball, the closer to home. A hollow ball is outside your drone note’s Lydian scale.</p>
           <ol class="voicings" id="voicings"></ol>
           <p class="hint" id="voicings-now"></p>
           <p class="hint" id="voicings-pending"></p>
@@ -364,7 +365,7 @@
       <div class="view-actions">
         <button class="btn" id="learn-notation" type="button" aria-pressed="true">Show notation</button>
       </div>
-      <p class="hint" id="learn-numbers">On these staves, the number beside each note is its place in its own chord: 1 is the root, then 3, 5 and 7, and 9, 11 and 13 for the notes above. Where a staff shows gravity ranks instead, it says so.</p>
+      <p class="hint" id="learn-numbers">On these staves, the number beside each note is its place in its own chord: 1 is the root, then 3, 5 and 7, and 9, 11 and 13 for the notes above. Where a staff shows gravity instead, with a ball beside each note, it says so.</p>
       <div class="learn" id="learn-root"></div>
           <nav class="view-end" aria-label="End of page">
         <button class="btn to-top" type="button"><span aria-hidden="true">↑</span> Back to top</button>

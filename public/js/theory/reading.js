@@ -8,7 +8,7 @@ import { pc, noteName } from './notes.js';
 import { GRAVITY_DEGREES, gravityOrder } from './gravity.js';
 import { modeFrom } from './modes.js';
 
-const INSIDE = 7; // the first seven ranks are the Lydian scale itself
+export const INSIDE = 7; // the first seven ranks are the Lydian scale itself
 const SEMITONES = { 1: 0, 5: 7, 2: 2, 6: 9, 3: 4, 7: 11, '#4': 6, '#5': 8, b3: 3, b7: 10, 4: 5, b2: 1 };
 const OFFSETS = GRAVITY_DEGREES.map((d) => SEMITONES[d]);
 const mod12 = (x) => ((x % 12) + 12) % 12;
