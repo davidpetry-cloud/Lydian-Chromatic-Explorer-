@@ -35,6 +35,16 @@ export function transpose(root, degree) {
   return { letter, acc };
 }
 
+const MAJOR_SEMITONES = [0, 2, 4, 5, 7, 9, 11];
+
+/** A note as a degree of the major scale on `root`: F♯ from C is "#4", G♭ from E♭ is "b3". */
+export function degreeFrom(root, note) {
+  const steps = (LETTERS.indexOf(note.letter) - LETTERS.indexOf(root.letter) + 7) % 7;
+  let acc = mod12(pc(note) - pc(root) - MAJOR_SEMITONES[steps]);
+  if (acc > 5) acc -= 12;
+  return `${(acc < 0 ? 'b' : '#').repeat(Math.abs(acc))}${steps + 1}`;
+}
+
 /** MIDI numbers climbing from startOctave (C4 = 60), closing on the octave. */
 export function ascendingMidis(notes, startOctave = 4) {
   if (!notes.length) return [];

@@ -96,6 +96,7 @@ export const SOURCES = Object.freeze([
   s('plomp-levelt-1965', 'Plomp, R., & Levelt, W. J. M. (1965). Tonal consonance and critical bandwidth. The Journal of the Acoustical Society of America, 38(4), 548–560.', 'https://doi.org/10.1121/1.1909741', 'academic', 'Plomp & Levelt, 1965'),
   s('wikipedia-critical-band', 'Critical band. (n.d.). In Wikipedia. Retrieved December 22, 2026, from https://en.wikipedia.org/wiki/Critical_band', 'https://en.wikipedia.org/wiki/Critical_band', 'secondary', '“Critical Band,” n.d.'),
   s('kvr-forum', 'KVR Audio Music Theory Forum, “George Russell’s Lydian Chromatic Concept of Tonal…,” page 2.', 'https://www.kvraudio.com/forum/viewtopic.php?t=227223&start=15', 'secondary'),
+  s('omt-scales', 'Moseley, B. (n.d.). Collections and scales. In K. Shaffer & R. Wharton (Eds.), Open music theory. Hybrid Pedagogy Publishing.', 'https://openmusictheory.github.io/scales2.html', 'textbook', 'Moseley, n.d.'),
 ]);
 
 export const sourceById = (id) => SOURCES.find((x) => x.id === id);

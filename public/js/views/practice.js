@@ -494,7 +494,10 @@ export function mountPractice({ app, announce, initialText }) {
 
   // "Show notation" (off until turned on, remembered): staves in Voicings,
   // Into a next chord and the scale cards. It redraws; sound carries on.
-  const showNotation = () => $('show-notation').setAttribute('aria-pressed', String(notationOn()));
+  const showNotation = () => {
+    $('show-notation').setAttribute('aria-pressed', String(notationOn()));
+    $('ladder-numbers').hidden = !notationOn();
+  };
   showNotation();
   $('show-notation').addEventListener('click', () => setNotation(!notationOn()));
   onNotationChange(() => {

@@ -460,13 +460,15 @@ input[type="number"] {
 .staff-brace { stroke: var(--muted); stroke-width: 1.5; }
 .staff-glyph { font-family: 'LCE Notation'; font-size: 32px; fill: var(--text); }
 .staff-clef { fill: var(--muted2); }
+.staff-degree, .staff-row-name { font-family: var(--sans); font-variant-numeric: tabular-nums; font-size: var(--fs-xs); fill: var(--text); }
+.staff-row-name { font-weight: 600; }
 .staff-rank { font-family: var(--sans); font-variant-numeric: tabular-nums; font-size: var(--fs-xs); fill: var(--amber); }
 /* 14.4 drawing units × the staff's 1.25 scale = 18 px (staff-view.js). */
 .staff-symbol { font-family: var(--sans); font-size: 14.4px; font-weight: 600; fill: var(--white); }
 .staff-ring { fill: none; stroke: var(--teal); stroke-width: 1.5; }
 /* Windows high contrast leaves SVG colours alone, so the staff takes the reader's own. */
 @media (forced-colors: active) {
-  .staff-glyph, .staff-rank, .staff-symbol { fill: CanvasText; }
+  .staff-glyph, .staff-rank, .staff-degree, .staff-row-name, .staff-symbol { fill: CanvasText; }
   .staff-lines line, .staff-ledger, .staff-brace, .staff-ring { stroke: CanvasText; }
 }
 
