@@ -155,11 +155,11 @@ test('the summary reads naturally when every voice does the same', () => {
   assert.equal(describeMoves(compareVoices(same, same, n('C'), n('C')), spell).summary, 'All four voices are held.');
 });
 
-test('a held note says how its rank changes under the new centre', () => {
+test('a held note says how its rank changes under the new center', () => {
   const spell = (m) => ['C', 'D♭', 'D', 'E♭', 'E', 'F', 'G♭', 'G', 'A♭', 'A', 'B♭', 'B'][m % 12];
-  assert.equal(describeMoves(compareVoices([60], [60], n('G'), n('Ab')), spell).summary, 'The one voice is held, nearer home under the new centre (rank 11 → 5).');
+  assert.equal(describeMoves(compareVoices([60], [60], n('G'), n('Ab')), spell).summary, 'The one voice is held, nearer home under the new center (rank 11 → 5).');
   const two = describeMoves(compareVoices([60, 67], [60, 69], n('C'), n('F')), spell).summary;
-  assert.match(two, /one is held, further out under the new centre \(rank 1 → 2\)/);
+  assert.match(two, /one is held, further out under the new center \(rank 1 → 2\)/);
 });
 
 test('same shape onto the same chord reports a shift of 0', () => {

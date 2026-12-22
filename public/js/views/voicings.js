@@ -40,7 +40,7 @@ export function mountVoicings({ app, getChord, getCentre, start, droneFor, getBp
     list = voicingsFor(chord, { centre });
     $('h-voicings').textContent = `Voicings of ${chordName(chord)}`;
     const colour = gravityReading([pc(centre) + 60], centre, parentNotes, tones).colour;
-    $('voicings-heard').textContent = `Ranks are counted from your drone note, ${noteName(centre)}${colour ? `; heard from ${noteName(centre)}, the parent scale sounds as ${colour}` : ''}. Change “Drone on” to hear the chord from another centre.`;
+    $('voicings-heard').textContent = `Ranks are counted from your drone note, ${noteName(centre)}${colour ? `; heard from ${noteName(centre)}, the parent scale sounds as ${colour}` : ''}. Change “Drone on” to hear the chord from another center.`;
     $('voicings-weights').hidden = !notationOn();
     // Rows are rebuilt for the new chord: keep focus on the same voicing's button.
     const focused = document.activeElement?.closest?.('#voicings li')?.dataset.voicing;

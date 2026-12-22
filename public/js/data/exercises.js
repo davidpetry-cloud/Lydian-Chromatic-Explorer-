@@ -1,6 +1,6 @@
 // Learn's Exercises chapter: drills a player can do in the app. All wording is
 // original (David Petry, all rights reserved; see LICENSE). Every exercise is
-// a practice idea, not a rule; its sources back the theory it practises
+// a practice idea, not a rule; its sources back the theory it practices
 // (docs/theory-sources.md).
 const exercise = (x) => Object.freeze({ example: null, tryChord: null, tryView: null, ...x });
 

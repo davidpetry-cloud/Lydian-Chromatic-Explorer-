@@ -6,7 +6,7 @@
 import { noteName, spokenName, pc, parseNote, degreeLabel, asciiName } from '../theory/notes.js';
 import { GRAVITY_DEGREES, gravityOrder, gravitySpiral } from '../theory/gravity.js';
 import { spiralPoint, dotRadius, routePath, spiralFrame } from './spiral-geometry.js';
-import { PRINCIPAL_SCALES, scalePcs } from '../theory/scales.js';
+import { PRINCIPAL_SCALES, scaleById, scalePcs } from '../theory/scales.js';
 import { describeLimit, gravityLayoutPref, writePref } from '../prefs.js';
 import { INSTRUMENTS, BASS_FALLBACK_WORDS, droneMidis } from '../audio/instruments.js';
 import { mountWaves } from './waves.js';
@@ -57,6 +57,7 @@ export function mountGravity({ app, announce }) {
   const tonicSelect = document.getElementById('gravity-tonic');
   const overlay = document.getElementById('gravity-overlay');
   const note = document.getElementById('gravity-note');
+  const nextChoice = document.getElementById('gravity-next-choice');
   const tbody = document.querySelector('#gravity-table tbody');
   let tonic = parseNote('C');
   let focusRank = 1;
@@ -84,8 +85,32 @@ export function mountGravity({ app, announce }) {
 
   function setFocus(rank, move = true) {
     focusRank = ((rank - 1 + 12) % 12) + 1;
+    if (nextChoice.options.length) nextChoice.options[0].textContent = inOrder();
     for (const n of nodes) n.g.setAttribute('tabindex', n.rank === focusRank ? '0' : '-1');
     if (move) nodes[focusRank - 1].g.focus();
+  }
+
+  // What Next tone plays when nothing else is chosen: the next rank, and home again after 12.
+  const inOrder = () => `In gravity order: ${noteName(gravityOrder(tonic)[focusRank % 12])}`;
+
+  // The "Next tone to play" menu: the default first, then all twelve tones,
+  // with the shown scale's own tones ahead of the rest.
+  function fillNextChoice(order) {
+    const kept = nextChoice.value;
+    const option = (rank) => new Option(`${noteName(order[rank - 1])} (degree ${degreeLabel(GRAVITY_DEGREES[rank - 1])}, rank ${rank})`, String(rank));
+    const group = (label, ranks) => {
+      const g = document.createElement('optgroup');
+      g.label = label;
+      g.append(...ranks.map(option));
+      return g;
+    };
+    const ranks = order.map((_, i) => i + 1);
+    const scale = overlay.value ? scaleById(overlay.value) : null;
+    const inside = scale ? scale.degrees.map((d) => GRAVITY_DEGREES.indexOf(d) + 1) : [];
+    nextChoice.replaceChildren(new Option(inOrder(), ''), ...(scale
+      ? [group(`In ${scale.name}`, inside), group('Outside it', ranks.filter((r) => !inside.includes(r)))]
+      : ranks.map(option)));
+    nextChoice.value = kept;
   }
 
   // A tone the player chose, by tap, arrow key or button: the waves below follow it.
@@ -280,6 +305,7 @@ export function mountGravity({ app, announce }) {
       }
       return tr;
     }));
+    fillNextChoice(order);
     setFocus(focusRank, false);
     waves.show(tonic);
   }
@@ -288,6 +314,7 @@ export function mountGravity({ app, announce }) {
   let spelled = null;
   function setTonic(next) {
     tonic = next;
+    nextChoice.value = ''; // a tone chosen in the old key doesn't carry over
     spelled?.remove();
     spelled = null;
     const match = ROOTS.find((r) => r === asciiName(next));
@@ -308,8 +335,14 @@ export function mountGravity({ app, announce }) {
   // Big step buttons, so the ladder can be climbed on a phone without aiming at a dot.
   const step = (by) => { pick(focusRank + by, false); sound(focusRank); };
   document.getElementById('gravity-prev').addEventListener('click', () => step(-1));
-  document.getElementById('gravity-next').addEventListener('click', () => step(1));
-  tonicSelect.addEventListener('change', () => { tonic = parseNote(tonicSelect.value); render(); });
+  // A chosen next tone plays once; then the menu goes back to the gravity order.
+  document.getElementById('gravity-next').addEventListener('click', () => {
+    const rank = Number(nextChoice.value) || focusRank + 1;
+    nextChoice.value = '';
+    pick(rank, false);
+    sound(focusRank);
+  });
+  tonicSelect.addEventListener('change', () => { tonic = parseNote(tonicSelect.value); nextChoice.value = ''; render(); });
   overlay.addEventListener('change', render);
   document.getElementById('gravity-stop').addEventListener('click', () => app.transport.stop('user'));
   app.events.addEventListener('tonic', (e) => setTonic(e.detail));

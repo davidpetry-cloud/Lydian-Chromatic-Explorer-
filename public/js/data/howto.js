@@ -67,7 +67,7 @@ export const HOWTO = Object.freeze([
   }),
   card({
     id: 'dominant',
-    title: 'Dominant 7: pick a colour',
+    title: 'Dominant 7: pick a color',
     when: 'A dominant 7 chord, where you want anything from bluesy to bright.',
     how: [
       'In Practice, scale rows marked ● hold every note of the chord; rows marked ◐ change one or more, and say which.',
@@ -124,8 +124,8 @@ export const HOWTO = Object.freeze([
     title: 'Writing or reharmonising',
     when: 'You’re writing a tune, or looking for fresh chords under an old one.',
     how: [
-      'Chords that share a Lydian tonic lean toward the same centre, so one can often stand in for another.',
-      'Hold one note in the bass while the chords above it move: a pedal point. The centre stays put while the colours change.',
+      'Chords that share a Lydian tonic lean toward the same center, so one can often stand in for another.',
+      'Hold one note in the bass while the chords above it move: a pedal point. The center stays put while the colors change.',
     ],
     ideas: [true, false],
     example: {

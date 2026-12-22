@@ -35,7 +35,7 @@ export const HIP = Object.freeze([
       }),
       example({
         label: 'The shape climbing the scale over a D–7 vamp',
-        description: 'The same stack moved up through the notes of D Dorian, one step at a time, while the bass holds D. Two of the stacks hold a tritone (F to B), and that is the colour.',
+        description: 'The same stack moved up through the notes of D Dorian, one step at a time, while the bass holds D. Two of the stacks hold a tritone (F to B), and that is the color.',
         chords: [ch('Dm7', 4, [52, 57, 62, 67]), ch('Dm7', 4, [53, 59, 64, 69]), ch('Dm7', 4, [55, 60, 65, 71]), ch('Dm7', 4, [57, 62, 67, 72])],
       }),
       example({
@@ -130,7 +130,7 @@ export const HIP = Object.freeze([
     id: 'rootless-ab',
     title: 'Rootless A and B voicings',
     paragraphs: [
-      'Leave the root to the bass and the hand is free for colour: four notes in close position with the 3rd or the 7th at the bottom (Hutchinson, n.d.-a). The A form puts the 3rd at the bottom (3, 5, 7, 9); the B form puts the 7th there (7, 9, 3, 5). Through a ii–V, an A form into a B form moves only one finger (Keller, 2002).',
+      'Leave the root to the bass and the hand is free for color: four notes in close position with the 3rd or the 7th at the bottom (Hutchinson, n.d.-a). The A form puts the 3rd at the bottom (3, 5, 7, 9); the B form puts the 7th there (7, 9, 3, 5). Through a ii–V, an A form into a B form moves only one finger (Keller, 2002).',
       'Bill Evans often left the root out of his chords for the bass to play (“Bill Evans,” n.d.). In solo playing he often sounded the chord’s essential tones first and added the bass note on a later beat (Siskind, 2022, p. XVII). The Voice leading chapter’s rootless rule shows the idea before and after.',
     ],
     credit: 'In the manner of Bill Evans. The examples are original, written for this app, not transcriptions of his playing.',
