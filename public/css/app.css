@@ -414,6 +414,9 @@ input[type="number"] {
   .tab { padding: 0 8px; font-size: var(--fs-md); }
   main { padding-top: 20px; }
 }
+/* The narrowest screens, such as a desktop page at 400% zoom: leave room for its
+   scrollbar, or for a wider stand-in font while Outfit loads. */
+@media (max-width: 340px) { .tab { padding: 0 6px; } }
 
 /* ---------- Motion ---------- */
 @media (prefers-reduced-motion: reduce) {
