@@ -7,7 +7,7 @@
 import { layoutChord, layoutLine, STAFF_LINES } from '../theory/staff.js';
 import { spokenName, pc, degreeLabel } from '../theory/notes.js';
 import { spellMidi } from '../theory/spelling.js';
-import { rankFrom } from '../theory/reading.js';
+import { rankFrom, INSIDE } from '../theory/reading.js';
 import { chordName, spokenChord, chordToneLabel } from '../theory/chords.js';
 
 const NS = 'http://www.w3.org/2000/svg';
@@ -20,7 +20,7 @@ const NOTE_W = 15;                   // a whole note is about 1.8 spaces wide
 const ACC_W = 10;
 const GLYPH = { gClef: '', fClef: '', whole: '', natural: '\u{E261}', acc: { [-2]: '', [-1]: '', 1: '', 2: '' } };
 
-// Rank text is 12 px (--fs-xs); a rank column is one two-digit rank wide.
+// Chord-tone text is 12 px (--fs-xs); a column holds two digits or a weight ball.
 const RANK_H = 14;
 const RANK_W = 18;
 const y = (staff, step) => (staff === 'treble' ? TOP + (10 - step) * HALF : BASS_TOP + (-2 - step) * HALF);
@@ -76,13 +76,35 @@ function drawNote(g, p, noteX) {
   return { cx: x + NOTE_W / 2, cy: ny };
 }
 
-// A gravity rank sits in a badge, so its shape as well as its colour sets it
-// apart from a scale degree or a chord-tone number. (cx: the badge's centre.)
-const BADGE_W = 17;
-const BADGE_H = 13;
-function drawRank(g, rank, cx, baseline) {
-  g.append(el('rect', { class: 'staff-badge', x: cx - BADGE_W / 2, y: baseline - 4.3 - BADGE_H / 2, width: BADGE_W, height: BADGE_H, rx: 4 }));
-  g.append(el('text', { class: 'staff-rank', x: cx, y: baseline, 'text-anchor': 'middle' }, String(rank)));
+// Gravity is drawn, not numbered, so it is never taken for a scale degree or a
+// chord-tone number. Hollow means outside the Lydian scale on the centre note
+// (ranks past INSIDE). Both pictures show a note's place in the order, not a
+// measured amount of pull.
+const gravityDot = (rank, cx, cy, r) => el('circle', { class: `gravity-dot${rank > INSIDE ? ' is-out' : ''}`, 'data-rank': rank, cx, cy, r });
+
+/** Beside a chord note: a ball in a ring, heaviest at home. */
+const RING_R = 6.2;
+function drawWeight(g, rank, cx, cy) {
+  g.append(el('circle', { class: `gravity-ring${rank > INSIDE ? ' is-out' : ''}`, cx, cy, r: RING_R }));
+  g.append(gravityDot(rank, cx, cy, Number((5.4 - (rank - 1) * 0.36).toFixed(2))));
+}
+
+/** Under a scale: home in the valley, the furthest notes on the hills. Returns the y it ends at. */
+function drawCurve(g, xs, ranks, top, step, r) {
+  const at = (rank) => top + (12 - rank) * step;
+  const base = at(1) + 8;
+  const pts = xs.map((x, i) => [x, at(ranks[i])]);
+  let d = `M${pts[0].join(' ')}`;
+  for (let i = 1; i < pts.length; i += 1) {
+    const mid = (pts[i - 1][0] + pts[i][0]) / 2;
+    d += `C${mid} ${pts[i - 1][1]} ${mid} ${pts[i][1]} ${pts[i].join(' ')}`;
+  }
+  const edge = at(INSIDE + 0.5);
+  g.append(el('path', { class: 'gravity-area', d: `${d}V${base}H${pts[0][0]}Z` }));
+  g.append(el('line', { class: 'gravity-edge', x1: xs[0] - 10, x2: xs.at(-1) + 10, y1: edge, y2: edge }));
+  g.append(el('path', { class: 'gravity-curve', d }));
+  pts.forEach(([x, cy], i) => g.append(gravityDot(ranks[i], x, cy, r)));
+  return base;
 }
 
 /**
@@ -155,7 +177,7 @@ export function drawStaff({ chords }) {
       const at = rankX + b.rankCols[i] * RANK_W;
       const number = rankOf(b.c)(p.note);
       if (b.c.count === 'member') chordG.append(el('text', { class: 'staff-rank', x: at, y: cy + 4 }, String(number)));
-      else drawRank(chordG, number, at + BADGE_W / 2, cy + 4);
+      else drawWeight(chordG, number, at + RANK_W / 2, cy);
     });
     x += b.width + 12;
   }
@@ -164,7 +186,7 @@ export function drawStaff({ chords }) {
 }
 
 /**
- * The horizontal view: a mode as a line of whole notes, each rank under it,
+ * The horizontal view: a mode as a line of whole notes, a gravity curve under it,
  * the chord's own tones ringed. chordTones: a Set of pitch classes.
  */
 export function drawLine({ notes, ranks, chordTones }) {
@@ -172,20 +194,21 @@ export function drawLine({ notes, ranks, chordTones }) {
   const COL = ACC_W + NOTE_W + 12;
   const width = CLEF_W + 8 + placed.length * COL + 8;
   // A line wholly in the treble clef (the usual case: modes start from
-  // octave 4) drops the empty bass staff, so the ranks sit just under it.
+  // octave 4) drops the empty bass staff, so the curve sits just under it.
   const trebleOnly = placed.every((p) => p.staff === 'treble');
   const lowest = trebleOnly ? Math.max(y('treble', 2), ...placed.map((p) => y('treble', p.step))) : y('bass', -16);
-  const rankY = lowest + (trebleOnly ? 23 : 4);
+  const curveY = lowest + (trebleOnly ? 14 : 4);
+  const STEP = 2.2;
   const isTone = (n) => chordTones.has(((n.midi % 12) + 12) % 12);
   const label = placed.map((p, i) => `${spoken(p.note)} rank ${ranks[i]}${isTone(p.note) ? ', chord tone' : ''}`).join('; ');
-  const svg = svgFor(width, rankY + 8, 'staff-line-view', label, trebleOnly ? ['treble'] : ['treble', 'bass']);
+  const svg = svgFor(width, curveY + 11 * STEP + 10, 'staff-line-view', label, trebleOnly ? ['treble'] : ['treble', 'bass']);
   const g = el('g', { 'aria-hidden': 'true' });
   placed.forEach((p, i) => {
     const noteX = CLEF_W + 8 + i * COL + ACC_W;
     const { cx, cy } = drawNote(g, p, noteX);
     if (isTone(p.note)) g.append(el('circle', { class: 'staff-ring', cx, cy, r: 9 }));
-    drawRank(g, ranks[i], cx, rankY);
   });
+  drawCurve(g, placed.map((_, i) => CLEF_W + 8 + i * COL + ACC_W + NOTE_W / 2), ranks, curveY, STEP, 3);
   svg.append(g);
   return svg;
 }
@@ -193,7 +216,7 @@ export function drawLine({ notes, ranks, chordTones }) {
 /**
  * A scale on the grand staff, both hands (theory/staff.js scaleHands), the
  * chord's own tones ringed. Under them two named rows, so neither is taken for
- * the other: each note's degree of the major scale, and its gravity rank. The columns spread or
+ * the other: each note's degree of the major scale, and a gravity curve. The columns spread or
  * narrow to fit `room` (CSS px), never closer than the notes can sit.
  */
 export function drawScale({ right, left, degrees, ranks, chordTones, room }) {
@@ -202,19 +225,21 @@ export function drawScale({ right, left, degrees, ranks, chordTones, room }) {
   const col = Math.max(28, Math.min(56, (room / SCALE - START - 8) / right.length));
   const isTone = (p) => chordTones.has(((p.note.midi % 12) + 12) % 12);
   const degreeY = Math.max(y('bass', -10), ...left.map((p) => y('bass', p.step))) + 26;
-  const rankY = degreeY + 21;
+  const STEP = 3.3;
+  const curveY = degreeY + 12;
+  const endY = curveY + 11 * STEP + 8;
   const say = (d) => d.replace(/#/g, 'sharp ').replace(/b/g, 'flat ');
   const label = `Right hand, treble staff: ${right.map((p, i) => `${spoken(p.note)} degree ${say(degrees[i])}, rank ${ranks[i]}${isTone(p) ? ', chord tone' : ''}`).join('; ')}. `
     + `Left hand, bass staff: the same notes, ${spoken(left[0].note)} to ${spoken(left.at(-1).note)}.`;
   const width = START + right.length * col + 8;
-  const svg = svgFor(width, rankY + 8, 'staff', label);
+  const svg = svgFor(width, endY + 4, 'staff', label);
   // No chord names here, so trim the room kept for them above the staff.
-  svg.setAttribute('viewBox', `0 ${TRIM} ${width} ${rankY + 8 - TRIM}`);
-  svg.setAttribute('height', (rankY + 8 - TRIM) * SCALE);
+  svg.setAttribute('viewBox', `0 ${TRIM} ${width} ${endY + 4 - TRIM}`);
+  svg.setAttribute('height', (endY + 4 - TRIM) * SCALE);
   // Behind everything: one band per note, both hands, shown while it sounds.
   const bands = el('g', { 'aria-hidden': 'true' });
   const bandW = Math.min(col, 30);
-  right.forEach((_, i) => bands.append(el('rect', { class: 'staff-now', 'data-column': i, x: START + i * col + ACC_W + NOTE_W / 2 - 3 - bandW / 2, y: TRIM + 2, width: bandW, height: rankY + 4 - TRIM, rx: 6 })));
+  right.forEach((_, i) => bands.append(el('rect', { class: 'staff-now', 'data-column': i, x: START + i * col + ACC_W + NOTE_W / 2 - 3 - bandW / 2, y: TRIM + 2, width: bandW, height: endY - TRIM, rx: 6 })));
   svg.prepend(bands);
   const g = el('g', { 'aria-hidden': 'true' });
   for (const hand of [right, left]) {
@@ -223,12 +248,12 @@ export function drawScale({ right, left, degrees, ranks, chordTones, room }) {
       if (isTone(p)) g.append(el('circle', { class: 'staff-ring', cx, cy, r: 9 }));
     });
   }
-  for (const [name, rowY] of [['Degree', degreeY], ['Gravity', rankY]]) g.append(el('text', { class: 'staff-row-name', x: 4, y: rowY }, name));
+  for (const [name, rowY] of [['Degree', degreeY], ['Gravity', curveY + 24]]) g.append(el('text', { class: 'staff-row-name', x: 4, y: rowY }, name));
   right.forEach((_, i) => {
     const cx = START + i * col + ACC_W + NOTE_W / 2;
     g.append(el('text', { class: 'staff-degree', x: cx, y: degreeY, 'text-anchor': 'middle' }, degreeLabel(degrees[i])));
-    drawRank(g, ranks[i], cx, rankY);
   });
+  drawCurve(g, right.map((_, i) => START + i * col + ACC_W + NOTE_W / 2), ranks, curveY, STEP, 3.8);
   svg.append(g);
   return svg;
 }

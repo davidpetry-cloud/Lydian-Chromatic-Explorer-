@@ -29,9 +29,15 @@ changes keys or chords, the notation should be able to transpose the notation."
   place in the scale; a chord or pressed key lights every place it appears.
   The band moves rather than blinks, clears on Stop, and is off under reduced
   motion. On a small phone the staff box, never the page, scrolls to it.
-- Gravity badges (David, 2026-12-22): on every staff in the app a gravity rank
-  sits in a small tinted badge; degrees and chord-tone numbers stay plain. Shape
-  as well as colour, so it doesn't rely on colour alone (WCAG 1.4.1).
+- Gravity is drawn, not numbered (David, 2026-12-22: "I want the gravity badges
+  to have different ranking scheme than numbers"; chosen from mock-ups, "Build
+  curve and weight"). Under a scale, a curve: home in the valley, further notes
+  higher, a dashed line where the Lydian scale ends (rank 7) and hollow dots
+  past it. Beside a chord note, a ball in a ring: heaviest at home, hollow past
+  rank 7. Degrees and chord-tone numbers stay numbers. Heights and sizes show
+  the order, not a measured pull, and the hint says so. Exact ranks stay in the
+  Gravity view, the voicings' reading line and each picture's text name.
+  Rejected: letters (note names), Roman numerals (ii–V–I), G1–G12 (octaves).
 - Every note in the picture's text name. The columns narrow to fit; below
   that, the staff scrolls inside its own box (WCAG 1.4.10).
 

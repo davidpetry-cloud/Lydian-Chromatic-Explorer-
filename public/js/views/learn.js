@@ -108,7 +108,7 @@ export function mountLearn({ app, announce }) {
     scrollStops.observe(staffBox);
     ex.append(list, staffBox);
     if (count === 'rank') {
-      ex.append(make('p', { cls: 'hint staff-numbers', text: 'The numbers on this staff are gravity ranks, not chord tones: 1 is home, and the higher the number, the further from home.' }));
+      ex.append(make('p', { cls: 'hint staff-numbers', text: 'The balls on this staff show gravity, not chord tones: the heavier the ball, the closer to home. A hollow ball is outside the Lydian scale.' }));
     }
     if (readings) {
       const lines = make('ul', { cls: 'hip-reading hint', attrs: { 'aria-label': 'Read from the notes played' } });

@@ -1022,7 +1022,7 @@ test('a voicing’s staff names its notes, staff by staff, with their ranks', as
   assert.match(label, /^Bass staff: D2 rank \d+/);
   assert.match(label, /Treble staff: .*rank \d+/);
   const notes = (await row(page, 'Drop 2').locator('.voicing-notes').textContent()).split(' over ')[0].split(' ').length;
-  assert.equal(await staff.locator('.staff-rank').count(), notes + 1, 'one rank per voicing note, plus the bass');
+  assert.equal(await staff.locator('.gravity-dot').count(), notes + 1, 'one weight ball per voicing note, plus the bass');
   assert.equal(await staff.locator('.staff-symbol').textContent(), 'D–7');
   assert.deepEqual(problems, []);
   await page.close();
@@ -1062,15 +1062,15 @@ test('a scale line in the treble clef draws the treble staff alone, ranks close 
   assert.equal(await line.locator('.staff-clef').count(), 1, 'one clef');
   const gap = await line.evaluate((svg) => {
     const heads = [...svg.querySelectorAll('.staff-glyph:not(.staff-clef)')].map((t) => t.getBoundingClientRect().bottom);
-    const rank = svg.querySelector('.staff-rank').getBoundingClientRect().top;
+    const rank = svg.querySelector('.gravity-area').getBoundingClientRect().top;
     return rank - Math.max(...heads);
   });
-  assert.ok(gap < 30, `ranks sit within 30 px of the lowest note (gap ${gap})`);
+  assert.ok(gap < 30, `the gravity curve sits within 30 px of the lowest note (gap ${gap})`);
   assert.deepEqual(problems, []);
   await page.close();
 });
 
-test('staves draw at their own size, with ranks at least 12 px, and never stretch to fill a wide column', async () => {
+test('staves draw at their own size, with readable gravity marks, and never stretch to fill a wide column', async () => {
   const { page, problems } = await open();
   await page.setViewportSize({ width: 1280, height: 900 });
   await enterChord(page, 'Dm7');
@@ -1078,14 +1078,15 @@ test('staves draw at their own size, with ranks at least 12 px, and never stretc
   // Practice's staves (Learn's sit in a hidden view and have no size here).
   const sizes = await page.evaluate(() => [...document.querySelectorAll('#view-practice svg.staff, #view-practice svg.staff-line-view')].map((svg) => {
     const vb = svg.viewBox.baseVal;
-    const rank = svg.querySelector('.staff-rank');
-    return { scale: svg.getBoundingClientRect().width / vb.width, rankPx: rank.getBoundingClientRect().height };
+    // A weight ball shows its size inside a ring; a curve's dots are all one size.
+    const mark = svg.querySelector('.gravity-ring') ?? svg.querySelector('.gravity-dot');
+    return { scale: svg.getBoundingClientRect().width / vb.width, markPx: mark.getBoundingClientRect().height };
   }));
   assert.ok(sizes.length > 8);
   for (const s of sizes) {
     // Notation draws at 1.25× its units (18 px chord names, David 2026-12-14) and never wider.
     assert.ok(s.scale <= 1.26, `drawn at its own size, not stretched (scale ${s.scale.toFixed(2)})`);
-    assert.ok(s.rankPx >= 11.5, `ranks readable (${s.rankPx.toFixed(1)} px)`);
+    assert.ok(s.markPx >= 7, `gravity marks readable (${s.markPx.toFixed(1)} px)`);
   }
   assert.deepEqual(problems, []);
   await page.close();
@@ -2436,7 +2437,7 @@ test('Practice: each way into the next chord links to its rule in Learn, which t
   await page.close();
 });
 
-test('Learn: voice-leading staves number each note by its place in its own chord; other staves keep gravity ranks', async () => {
+test('Learn: voice-leading staves number each note by its place in its own chord; the gravity stop shows weight balls', async () => {
   const { page } = await open('/#learn');
   // Tendency tones, after: G7 is G2 G3 F4 B4, so 1 1 7 3; C is C2 G3 E4 C5, so 1 5 3 1.
   const staff = page.locator('#vl-tendency-tones .learn-staff').nth(1);
@@ -2454,7 +2455,7 @@ test('Learn: voice-leading staves number each note by its place in its own chord
   assert.match(await page.locator('#learn-horizontal .learn-staff svg').first().getAttribute('aria-label'), /chord tone \d/);
   assert.match(await page.locator('#learn-gravity-distance .learn-staff svg').getAttribute('aria-label'), /rank \d/);
   assert.doesNotMatch(await page.locator('#learn-gravity-distance .learn-staff svg').getAttribute('aria-label'), /chord tone/);
-  assert.match(await page.locator('#learn-gravity-distance .staff-numbers').textContent(), /gravity rank/i);
+  assert.match(await page.locator('#learn-gravity-distance .staff-numbers').textContent(), /show gravity, not chord tones: the heavier the ball, the closer to home/);
   await page.close();
 });
 
@@ -3449,7 +3450,7 @@ const scaleStaff = (page) => page.evaluate(() => {
     name: document.getElementById('scale-staff-name').textContent, hint: document.getElementById('scale-staff-hint').textContent,
     label: svg?.getAttribute('aria-label') ?? '', clefs: svg?.querySelectorAll('.staff-clef').length ?? 0,
     heads: svg?.querySelectorAll('.staff-head').length ?? 0, rings: svg?.querySelectorAll('.staff-ring').length ?? 0,
-    ranks: [...(svg?.querySelectorAll('.staff-rank') ?? [])].map((t) => t.textContent).join(' '),
+    ranks: [...(svg?.querySelectorAll('.gravity-dot') ?? [])].map((t) => t.dataset.rank).join(' '),
     degrees: [...(svg?.querySelectorAll('.staff-degree') ?? [])].map((t) => t.textContent).join(' '),
     rows: [...(svg?.querySelectorAll('.staff-row-name') ?? [])].map((t) => t.textContent).join(' '),
   };
@@ -3465,7 +3466,8 @@ test('Scale on the staff: a grand staff under the keyboard that transposes with 
   assert.equal(s.degrees, '1 2 3 ♯4 5 6 7 8');
   assert.equal(s.rows, 'Degree Gravity');
   assert.match(s.hint, /Degree compares each note with the C major scale/);
-  assert.match(s.hint, /Gravity is its tonal-gravity rank, counted from C \(1 is home, 12 is furthest\)/);
+  assert.match(s.hint, /In the gravity curve, the valley is home \(C\) and the higher the dot, the further from home\. Hollow dots, above the dashed line, are outside C Lydian/);
+  assert.match(s.hint, /order, not a measured pull/);
   assert.match(s.label, /^Right hand, treble staff: C4 degree 1, rank 1, chord tone; D4 degree 2, rank 3; .*F sharp 4 degree sharp 4, rank 7; .*C5 degree 8, rank 1, chord tone\. Left hand, bass staff: the same notes, C3 to C4\.$/);
   assert.equal(await page.getAttribute('#show-notation', 'aria-pressed'), 'false', 'no switch needed');
   assert.ok(await page.evaluate(() => document.getElementById('keyboard').compareDocumentPosition(document.getElementById('scale-staff')) & Node.DOCUMENT_POSITION_FOLLOWING), 'after the keyboard');
@@ -3499,7 +3501,7 @@ test('Scale on the staff: a grand staff under the keyboard that transposes with 
   await page.selectOption('#drone-on', 'tonic');
   s = await scaleStaff(page);
   assert.notEqual(s.ranks, ranks, 'ranks count from the drone note');
-  assert.match(s.hint, /from B♭/);
+  assert.match(s.hint, /home \(B♭\)/);
   assert.deepEqual(problems, []);
   await page.close();
 });
@@ -3531,7 +3533,7 @@ test('Scale on the staff: fits a 390 px phone; at 320 px it scrolls in its own b
     await page.waitForTimeout(150);
     return page.evaluate(() => {
       const box = document.getElementById('scale-staff'), svg = box.querySelector('svg');
-      return { page: document.documentElement.scrollWidth, room: document.documentElement.clientWidth, over: box.scrollWidth - box.clientWidth, tab: box.getAttribute('tabindex'), svg: svg.getBoundingClientRect().width, box: box.clientWidth, rank: svg.querySelector('.staff-rank').getBoundingClientRect().height };
+      return { page: document.documentElement.scrollWidth, room: document.documentElement.clientWidth, over: box.scrollWidth - box.clientWidth, tab: box.getAttribute('tabindex'), svg: svg.getBoundingClientRect().width, box: box.clientWidth, rank: svg.querySelector('.gravity-dot').getBoundingClientRect().height };
     });
   };
   for (const w of [1280, 768, 390]) {
@@ -3540,7 +3542,7 @@ test('Scale on the staff: fits a 390 px phone; at 320 px it scrolls in its own b
   }
   const small = await at(320);
   assert.ok(small.page <= small.room && small.over > 1 && small.tab === '0', JSON.stringify(small));
-  assert.ok(small.rank >= 14, `ranks draw ${small.rank} px tall`);
+  assert.ok(small.rank >= 8, `gravity dots draw ${small.rank} px tall`);
   assert.deepEqual(problems, []);
   await page.close();
 });
@@ -3555,19 +3557,19 @@ test('Scale on the staff: in Windows high contrast the notes and lines take the 
       const text = getComputedStyle(probe).color;
       probe.remove();
       const of = (sel, prop) => getComputedStyle(document.querySelector(`#scale-staff ${sel}`))[prop];
-      return { text, drawn: [of('.staff-head', 'fill'), of('.staff-rank', 'fill'), of('.staff-ring', 'stroke'), of('.staff-lines line', 'stroke')] };
+      return { text, drawn: [of('.staff-head', 'fill'), of('.gravity-dot', 'fill'), of('.staff-ring', 'stroke'), of('.staff-lines line', 'stroke')] };
     });
     assert.deepEqual(seen.drawn, Array(4).fill(seen.text), `${colorScheme}: ${JSON.stringify(seen)}`);
   }
   await page.close();
 });
 
-test('scale cards: with notation on, a line says the numbers are gravity ranks, not scale degrees', async () => {
+test('scale cards: with notation on, a line says how to read the gravity curve', async () => {
   const { page } = await open('/#practice');
   assert.equal(await page.isVisible('#ladder-numbers'), false);
   await notationOn(page);
   assert.equal(await page.isVisible('#ladder-numbers'), true);
-  assert.match(await page.textContent('#ladder-numbers'), /gravity ranks, not scale degrees/);
+  assert.match(await page.textContent('#ladder-numbers'), /curve under each staff is gravity.*Hollow dots, above the dashed line, are outside/s);
   await page.click('#show-notation');
   assert.equal(await page.isVisible('#ladder-numbers'), false);
   await page.close();
@@ -3647,56 +3649,75 @@ test('Scale on the staff: on a small phone the staff scrolls inside its box to k
   await page.close();
 });
 
-// A badge means gravity (David, 2026-12-22, "Add gravity badges"): shape as
-// well as colour, so a rank is never taken for a degree or a chord tone.
-test('gravity badges: every gravity rank on a staff sits in one; degrees and chord-tone numbers never do', async () => {
+// Gravity is a picture, degrees and chord tones are numbers (David, 2026-12-22,
+// "Build curve and weight"): a curve under a scale, a weight ball beside a chord note.
+const gravityMarks = (page, sel) => page.$$eval(sel, (svgs) => svgs.map((svg) => {
+  const box = (e) => { const r = e.getBoundingClientRect(); return { left: r.left, right: r.right, top: r.top, bottom: r.bottom }; };
+  const label = svg.getAttribute('aria-label');
+  return {
+    said: [...label.matchAll(/ rank (\d+)/g)].map((m) => +m[1]), curve: !!svg.querySelector('.gravity-curve'), numbers: svg.querySelectorAll('.staff-rank').length,
+    dots: [...svg.querySelectorAll('.gravity-dot')].map((d) => ({ rank: +d.dataset.rank, out: d.classList.contains('is-out'), r: +d.getAttribute('r'), y: +d.getAttribute('cy') })),
+    edge: +(svg.querySelector('.gravity-edge')?.getAttribute('y1') ?? NaN),
+    rings: [...svg.querySelectorAll('.gravity-ring')].map(box), heads: [...svg.querySelectorAll('.staff-ring, .staff-degree')].map(box), area: svg.querySelector('.gravity-area') ? box(svg.querySelector('.gravity-area')) : null,
+  };
+}));
+const checkMarks = (list, where) => list.forEach((s, i) => {
+  const at = `${where} ${i}: ${JSON.stringify(s).slice(0, 500)}`;
+  const hit = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1;
+  if (!s.said.length) { assert.equal(s.dots.length, 0, at); return; }
+  const sort = (l) => [...l].sort((a, b) => a - b);
+  assert.deepEqual(sort(s.dots.map((d) => d.rank)), sort(s.said), at);
+  assert.equal(s.numbers, 0, `no gravity number to confuse with a degree: ${at}`);
+  for (const d of s.dots) assert.equal(d.out, d.rank > 7, at);
+  for (const a of s.dots) for (const b of s.dots) if (a.rank < b.rank) assert.ok(s.curve ? a.y > b.y : a.r > b.r, at);
+  if (s.curve) for (const d of s.dots) assert.ok(d.out ? d.y < s.edge : d.y > s.edge, at);
+  assert.ok(s.rings.every((a, j) => s.rings.slice(j + 1).every((b) => !hit(a, b))), `balls apart: ${at}`);
+  if (s.area) assert.ok(s.heads.every((h) => !hit(h, s.area)), `curve clear of the notes and degrees: ${at}`);
+});
+
+test('gravity pictures: every rank on a staff is a dot on a curve or a weight ball; chord-tone numbers stay numbers', async () => {
   const { page, problems } = await open('/#practice');
-  await enterChord(page, 'Ebm7');
   await notationOn(page);
-  const read = (sel) => page.$$eval(sel, (svgs) => svgs.map((svg) => {
-    const box = (e) => e.getBoundingClientRect();
-    const ranks = [...svg.querySelectorAll('.staff-rank')].map(box);
-    const badges = [...svg.querySelectorAll('.staff-badge')].map(box);
-    const others = [...svg.querySelectorAll('.staff-degree, .staff-row-name, .staff-ring')].map(box);
-    const hit = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 0.5 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 0.5;
-    return {
-      gravity: / rank \d/.test(svg.getAttribute('aria-label')), ranks: ranks.length, badges: badges.length,
-      held: ranks.every((r, i) => badges[i] && r.left >= badges[i].left && r.right <= badges[i].right && Math.abs((r.top + r.bottom) / 2 - (badges[i].top + badges[i].bottom) / 2) < 3),
-      apart: badges.every((a, i) => badges.slice(i + 1).every((b) => !hit(a, b)) && others.every((o) => !hit(a, { left: o.left, right: o.right, top: o.top + 3, bottom: o.bottom - 3 }))),
-    };
-  }));
-  const check = (list, where) => list.forEach((s, i) => assert.ok(s.gravity ? s.badges === s.ranks && s.badges > 0 && s.held && s.apart : s.badges === 0, `${where} ${i}: ${JSON.stringify(s)}`));
-  const practice = await read('#view-practice svg.staff, #view-practice svg.staff-line-view');
-  assert.ok(practice.length > 8 && practice.every((s) => s.gravity));
-  check(practice, 'practice');
+  for (const chord of ['Ebm7', 'C7b9', 'Bbmaj7']) {
+    await enterChord(page, chord);
+    const list = await gravityMarks(page, '#view-practice svg.staff, #view-practice svg.staff-line-view');
+    assert.ok(list.length > 8 && list.some((s) => s.curve) && list.some((s) => !s.curve), 'both pictures are on the page');
+    checkMarks(list, chord);
+  }
+  assert.match(await page.textContent('#voicings-weights'), /heavier the ball, the closer to home/);
   await page.setViewportSize({ width: 320, height: 800 });
   await page.waitForTimeout(150);
-  check(await read('#scale-staff svg'), 'phone');
+  checkMarks(await gravityMarks(page, '#scale-staff svg'), 'phone');
   await page.goto(`${page.url().split('#')[0]}#learn`);
   await page.waitForSelector('#view-learn .learn-staff svg');
-  const learn = await read('#view-learn .learn-staff svg');
-  assert.ok(learn.some((s) => s.gravity) && learn.some((s) => !s.gravity), 'Learn has both kinds of number');
-  check(learn, 'learn');
-  assert.match(await page.locator('#ladder-numbers').textContent(), /Numbers in a badge are gravity ranks, not scale degrees/);
+  const learn = await gravityMarks(page, '#view-learn .learn-staff svg');
+  assert.ok(learn.some((s) => s.dots.length) && learn.some((s) => s.numbers), 'Learn has both weight balls and chord-tone numbers');
+  checkMarks(learn, 'learn');
   assert.deepEqual(problems, []);
   await page.close();
 });
 
-test('gravity badges: at least 5:1 for the number and 3:1 for the edge in both themes, lit or not', async () => {
+test('gravity pictures: the seven scales’ highest hills climb from ingoing to outgoing', async () => {
   const { page } = await open('/#practice');
+  await notationOn(page);
+  const cards = await gravityMarks(page, '#ladder svg.staff-line-view');
+  assert.deepEqual(cards.map((s) => Math.max(...s.dots.map((d) => d.rank))), [7, 8, 9, 10, 10, 11, 12]);
+  await page.close();
+});
+
+test('gravity pictures: dots, curve, rings and the dashed line keep at least 3:1 in both themes', async () => {
+  const { page } = await open('/#practice');
+  await notationOn(page);
   for (let i = 0; i < 2; i += 1) {
     const r = await page.evaluate(() => {
       const ctx = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d', { willReadFrequently: true });
-      const rgb = (c, under) => { ctx.clearRect(0, 0, 1, 1); for (const f of [under, c].filter(Boolean)) { ctx.fillStyle = f; ctx.fillRect(0, 0, 1, 1); } return [...ctx.getImageData(0, 0, 1, 1).data]; };
-      const lum = (p) => { const [r, g, b] = p.slice(0, 3).map((v) => { const x = v / 255; return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+      const lum = (c) => { ctx.clearRect(0, 0, 1, 1); ctx.fillStyle = c; ctx.fillRect(0, 0, 1, 1); const [r, g, b] = [...ctx.getImageData(0, 0, 1, 1).data].slice(0, 3).map((v) => { const x = v / 255; return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
       const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05); };
-      const css = (s) => getComputedStyle(document.querySelector(s));
-      const badge = css('#scale-staff .staff-badge');
-      const card = css('.scale-staff-card').backgroundColor;
-      return { solid: rgb(badge.fill)[3], number: ratio(rgb(css('#scale-staff .staff-rank').fill), rgb(badge.fill)), edge: ratio(rgb(badge.stroke), rgb(card)) };
+      const surface = getComputedStyle(document.documentElement).getPropertyValue('--surface').trim();
+      const of = (s, p) => ratio(getComputedStyle(document.querySelector(s))[p], surface);
+      return { dot: of('#scale-staff .gravity-dot', 'fill'), curve: of('#scale-staff .gravity-curve', 'stroke'), edge: of('#scale-staff .gravity-edge', 'stroke'), ring: of('.voicing .gravity-ring', 'stroke') };
     });
-    assert.equal(r.solid, 255, 'solid, so the lit band never dulls the number');
-    assert.ok(r.number >= 5 && r.edge >= 3, JSON.stringify(r));
+    assert.ok(Object.values(r).every((v) => v >= 3), JSON.stringify(r));
     await page.click('#themeToggle');
   }
   await page.close();
