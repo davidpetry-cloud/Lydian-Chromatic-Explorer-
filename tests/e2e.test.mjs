@@ -3466,7 +3466,7 @@ test('Scale on the staff: a grand staff under the keyboard that transposes with 
   assert.equal(s.degrees, '1 2 3 ♯4 5 6 7 8');
   assert.equal(s.rows, 'Degree Gravity');
   assert.match(s.hint, /Degree compares each note with the C major scale/);
-  assert.match(s.hint, /In the gravity curve, the valley is home \(C\) and the higher the dot, the further from home\. Hollow dots, above the dashed line, are outside C Lydian/);
+  assert.match(s.hint, /In the gravity curve, the valley is home \(C\): the higher and lighter the ball, the further from home\. Hollow balls, above the dashed line, are outside C Lydian/);
   assert.match(s.hint, /order, not a measured pull/);
   assert.match(s.label, /^Right hand, treble staff: C4 degree 1, rank 1, chord tone; D4 degree 2, rank 3; .*F sharp 4 degree sharp 4, rank 7; .*C5 degree 8, rank 1, chord tone\. Left hand, bass staff: the same notes, C3 to C4\.$/);
   assert.equal(await page.getAttribute('#show-notation', 'aria-pressed'), 'false', 'no switch needed');
@@ -3569,7 +3569,7 @@ test('scale cards: with notation on, a line says how to read the gravity curve',
   assert.equal(await page.isVisible('#ladder-numbers'), false);
   await notationOn(page);
   assert.equal(await page.isVisible('#ladder-numbers'), true);
-  assert.match(await page.textContent('#ladder-numbers'), /curve under each staff is gravity.*Hollow dots, above the dashed line, are outside/s);
+  assert.match(await page.textContent('#ladder-numbers'), /curve under each staff is gravity.*the higher and lighter the ball, the further from home\. Hollow balls, above the dashed line, are outside/s);
   await page.click('#show-notation');
   assert.equal(await page.isVisible('#ladder-numbers'), false);
   await page.close();
@@ -3669,13 +3669,14 @@ const checkMarks = (list, where) => list.forEach((s, i) => {
   assert.deepEqual(sort(s.dots.map((d) => d.rank)), sort(s.said), at);
   assert.equal(s.numbers, 0, `no gravity number to confuse with a degree: ${at}`);
   for (const d of s.dots) assert.equal(d.out, d.rank > 7, at);
-  for (const a of s.dots) for (const b of s.dots) if (a.rank < b.rank) assert.ok(s.curve ? a.y > b.y : a.r > b.r, at);
+  for (const a of s.dots) for (const b of s.dots) if (a.rank < b.rank) assert.ok(a.r > b.r && (!s.curve || a.y > b.y), at); // lighter further out, and higher on a curve
   if (s.curve) for (const d of s.dots) assert.ok(d.out ? d.y < s.edge : d.y > s.edge, at);
+  assert.equal(s.rings.length, s.dots.length, `the same ball in a ring everywhere: ${at}`);
   assert.ok(s.rings.every((a, j) => s.rings.slice(j + 1).every((b) => !hit(a, b))), `balls apart: ${at}`);
-  if (s.area) assert.ok(s.heads.every((h) => !hit(h, s.area)), `curve clear of the notes and degrees: ${at}`);
+  if (s.area) assert.ok(s.heads.every((h) => !hit(h, s.area) && s.rings.every((r) => !hit(h, r))), `curve and balls clear of the notes and degrees: ${at}`);
 });
 
-test('gravity pictures: every rank on a staff is a dot on a curve or a weight ball; chord-tone numbers stay numbers', async () => {
+test('gravity pictures: every rank on a staff is a weight ball, on a curve or beside its note; chord-tone numbers stay numbers', async () => {
   const { page, problems } = await open('/#practice');
   await notationOn(page);
   for (const chord of ['Ebm7', 'C7b9', 'Bbmaj7']) {

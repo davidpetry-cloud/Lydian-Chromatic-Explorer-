@@ -80,17 +80,16 @@ function drawNote(g, p, noteX) {
 // chord-tone number. Hollow means outside the Lydian scale on the centre note
 // (ranks past INSIDE). Both pictures show a note's place in the order, not a
 // measured amount of pull.
-const gravityDot = (rank, cx, cy, r) => el('circle', { class: `gravity-dot${rank > INSIDE ? ' is-out' : ''}`, 'data-rank': rank, cx, cy, r });
-
-/** Beside a chord note: a ball in a ring, heaviest at home. */
 const RING_R = 6.2;
+/** The one gravity mark, on a curve or beside a chord note: a ball in a ring, heaviest at home. */
 function drawWeight(g, rank, cx, cy) {
-  g.append(el('circle', { class: `gravity-ring${rank > INSIDE ? ' is-out' : ''}`, cx, cy, r: RING_R }));
-  g.append(gravityDot(rank, cx, cy, Number((5.4 - (rank - 1) * 0.36).toFixed(2))));
+  const out = rank > INSIDE ? ' is-out' : '';
+  g.append(el('circle', { class: `gravity-ring${out}`, cx, cy, r: RING_R }));
+  g.append(el('circle', { class: `gravity-dot${out}`, 'data-rank': rank, cx, cy, r: (5.4 - (rank - 1) * 0.36).toFixed(2) }));
 }
 
 /** Under a scale: home in the valley, the furthest notes on the hills. Returns the y it ends at. */
-function drawCurve(g, xs, ranks, top, step, r) {
+function drawCurve(g, xs, ranks, top, step) {
   const at = (rank) => top + (12 - rank) * step;
   const base = at(1) + 8;
   const pts = xs.map((x, i) => [x, at(ranks[i])]);
@@ -103,7 +102,7 @@ function drawCurve(g, xs, ranks, top, step, r) {
   g.append(el('path', { class: 'gravity-area', d: `${d}V${base}H${pts[0][0]}Z` }));
   g.append(el('line', { class: 'gravity-edge', x1: xs[0] - 10, x2: xs.at(-1) + 10, y1: edge, y2: edge }));
   g.append(el('path', { class: 'gravity-curve', d }));
-  pts.forEach(([x, cy], i) => g.append(gravityDot(ranks[i], x, cy, r)));
+  pts.forEach(([x, cy], i) => drawWeight(g, ranks[i], x, cy));
   return base;
 }
 
@@ -197,7 +196,7 @@ export function drawLine({ notes, ranks, chordTones }) {
   // octave 4) drops the empty bass staff, so the curve sits just under it.
   const trebleOnly = placed.every((p) => p.staff === 'treble');
   const lowest = trebleOnly ? Math.max(y('treble', 2), ...placed.map((p) => y('treble', p.step))) : y('bass', -16);
-  const curveY = lowest + (trebleOnly ? 14 : 4);
+  const curveY = lowest + (trebleOnly ? 17 : 7);
   const STEP = 2.2;
   const isTone = (n) => chordTones.has(((n.midi % 12) + 12) % 12);
   const label = placed.map((p, i) => `${spoken(p.note)} rank ${ranks[i]}${isTone(p.note) ? ', chord tone' : ''}`).join('; ');
@@ -208,7 +207,7 @@ export function drawLine({ notes, ranks, chordTones }) {
     const { cx, cy } = drawNote(g, p, noteX);
     if (isTone(p.note)) g.append(el('circle', { class: 'staff-ring', cx, cy, r: 9 }));
   });
-  drawCurve(g, placed.map((_, i) => CLEF_W + 8 + i * COL + ACC_W + NOTE_W / 2), ranks, curveY, STEP, 3);
+  drawCurve(g, placed.map((_, i) => CLEF_W + 8 + i * COL + ACC_W + NOTE_W / 2), ranks, curveY, STEP);
   svg.append(g);
   return svg;
 }
@@ -226,7 +225,7 @@ export function drawScale({ right, left, degrees, ranks, chordTones, room }) {
   const isTone = (p) => chordTones.has(((p.note.midi % 12) + 12) % 12);
   const degreeY = Math.max(y('bass', -10), ...left.map((p) => y('bass', p.step))) + 26;
   const STEP = 3.3;
-  const curveY = degreeY + 12;
+  const curveY = degreeY + 13;
   const endY = curveY + 11 * STEP + 8;
   const say = (d) => d.replace(/#/g, 'sharp ').replace(/b/g, 'flat ');
   const label = `Right hand, treble staff: ${right.map((p, i) => `${spoken(p.note)} degree ${say(degrees[i])}, rank ${ranks[i]}${isTone(p) ? ', chord tone' : ''}`).join('; ')}. `
@@ -253,7 +252,7 @@ export function drawScale({ right, left, degrees, ranks, chordTones, room }) {
     const cx = START + i * col + ACC_W + NOTE_W / 2;
     g.append(el('text', { class: 'staff-degree', x: cx, y: degreeY, 'text-anchor': 'middle' }, degreeLabel(degrees[i])));
   });
-  drawCurve(g, right.map((_, i) => START + i * col + ACC_W + NOTE_W / 2), ranks, curveY, STEP, 3.8);
+  drawCurve(g, right.map((_, i) => START + i * col + ACC_W + NOTE_W / 2), ranks, curveY, STEP);
   svg.append(g);
   return svg;
 }

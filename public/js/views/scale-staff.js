@@ -31,7 +31,7 @@ export function mountScaleStaff() {
     $('scale-staff-name').textContent = name;
     const start = missing ? `${noteName(missing)} isn’t in this scale, so it starts on the Lydian tonic, ${noteName(tonic)}. `
       : rootMode ? `From the chord root these notes are ${rootMode}: to start there, set “Start on” in Sound settings. ` : '';
-    $('scale-staff-hint').textContent = `${start}Degree compares each note with the ${noteName(notes[0])} major scale. In the gravity curve, the valley is home (${noteName(centre)}) and the higher the dot, the further from home. Hollow dots, above the dashed line, are outside ${noteName(centre)} Lydian. It shows each note’s place in the gravity order, not a measured pull. Ringed notes are chord tones.`;
+    $('scale-staff-hint').textContent = `${start}Degree compares each note with the ${noteName(notes[0])} major scale. In the gravity curve, the valley is home (${noteName(centre)}): the higher and lighter the ball, the further from home. Hollow balls, above the dashed line, are outside ${noteName(centre)} Lydian. It shows each note’s place in the gravity order, not a measured pull. Ringed notes are chord tones.`;
     draw();
   }
 
