@@ -266,7 +266,10 @@ export function mountGravity({ app, announce }) {
     document.getElementById(link).addEventListener('click', (e) => {
       e.preventDefault();
       const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-      document.getElementById(target).scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+      // Measured now: the sticky header grows when its menu wraps.
+      const header = document.querySelector('.app-header').offsetHeight;
+      const top = document.getElementById(target).getBoundingClientRect().top + scrollY - header - 16;
+      scrollTo({ top, behavior: reduce ? 'auto' : 'smooth' });
       focusOn().focus({ preventScroll: true });
     });
   }

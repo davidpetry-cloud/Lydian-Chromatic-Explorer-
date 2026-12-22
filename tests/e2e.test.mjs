@@ -3357,6 +3357,8 @@ test('no view scrolls sideways on a 320 px phone with WCAG 1.4.12 text spacing',
     await page.goto(server.url + path);
     if (path !== '/accessibility') await page.waitForFunction(() => document.getElementById('tonic')?.textContent.length > 0);
     const tabRows = () => page.evaluate(() => new Set([...document.querySelectorAll('.tab')].map((t) => t.offsetTop)).size);
+    // Judged in the site's own font: a stand-in font shown while it loads can be wider.
+    await page.evaluate(() => document.fonts.ready);
     if (path !== '/accessibility') assert.equal(await tabRows(), 1, `${path}: with ordinary spacing the menu stays on one row`);
     await page.evaluate(() => {
       document.querySelectorAll('details').forEach((d) => { d.open = true; });
@@ -3371,5 +3373,28 @@ test('no view scrolls sideways on a 320 px phone with WCAG 1.4.12 text spacing',
     assert.ok(r.wide <= 320, `${path}: page is ${r.wide} px wide`);
     assert.deepEqual(r.past, [], path);
   }
+  await page.close();
+});
+
+test('Sine waves card: its links land clear of the header however tall the reader’s text spacing makes it', async () => {
+  const { page, problems } = await open('/#gravity');
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.evaluate(() => {
+    const sheet = new CSSStyleSheet();
+    sheet.replaceSync('* { line-height: 1.5 !important; letter-spacing: .12em !important; word-spacing: .16em !important } p { margin-bottom: 2em !important }');
+    document.adoptedStyleSheets = [sheet];
+  });
+  const clear = (sel) => page.evaluate((q) => {
+    const top = document.querySelector(q).getBoundingClientRect().top;
+    const bar = document.querySelector('.app-header').getBoundingClientRect().bottom;
+    return { ok: top >= bar && top < innerHeight, top, bar };
+  }, sel);
+  for (const [link, target] of [['#to-waves', '#h-waves'], ['#waves-back', '#gravity-layout-circle']]) {
+    await page.click(link);
+    const r = await clear(target);
+    assert.ok(r.ok, `${target}: ${JSON.stringify(r)}`);
+  }
+  assert.deepEqual(problems, []);
   await page.close();
 });

@@ -319,9 +319,6 @@ input[type="number"] {
 
 /* The Sine waves card. Drawings stretch to the card; their lines keep one width. */
 .waves { margin-top: 20px; }
-/* A jump lands below the sticky header, which wraps to two rows on a phone. */
-.waves, .gravity-layout { scroll-margin-top: 84px; }
-@media (max-width: 860px) { .waves, .gravity-layout { scroll-margin-top: 140px; } }
 .waves-jump { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; }
 .waves h3 { margin-top: 28px; }
 .waves-controls + .hint { margin-top: 10px; }
