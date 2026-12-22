@@ -1,12 +1,12 @@
 # Progress bookmark
 
-Last updated: 2026-12-22 (the Sine waves card is built, waiting for David's yes; the PDFs still open).
+Last updated: 2026-12-22 (the Sine waves card is live; the small-phone overflow is fixed; the PDFs still open).
 
 This file says where the work stands, so any future session (or person) can pick up from here.
 
 ## Resume here (2026-12-22)
 
-- **Built, waiting for David's yes (#61): a Sine waves card in the Gravity
+- **Live (#61): a Sine waves card in the Gravity
   view**, below the Circle | Spiral figure. It draws and plays the picked
   tone against the tonic, in piano or pure tuning, with four pictures from
   slow beats to two tones. Spec
@@ -14,9 +14,11 @@ This file says where the work stands, so any future session (or person) can pick
   until a full source is read (Plomp and Levelt, Roederer or Sethares): a
   chart sorting the twelve tones into rough and smooth. This replaces the
   older note about a sine wave section below.
-- **Found on the way, not fixed:** on a 320 px phone with widened text
-  spacing, the menu and the Explore card run about 25 px past the edge
-  (WCAG 1.4.12, and our reflow rule). It was there before this card.
+- **Small-phone overflow fixed:** at 320 px with widened text spacing
+  (WCAG 1.4.12), the menu now wraps and the Explore card stays inside the
+  screen. A test covers every view.
+- **Open:** David's ear check of the sine tones ("Rough", "Two tones", and
+  their volume beside the piano).
 
 ## Earlier (2026-12-21)
 

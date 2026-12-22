@@ -3347,3 +3347,29 @@ test('Sine waves card: the four pictures look like buttons: a 3:1 edge, a play s
     await page.close();
   }
 });
+
+// Reflow with the reader's own text spacing (WCAG 1.4.10 and 1.4.12).
+test('no view scrolls sideways on a 320 px phone with WCAG 1.4.12 text spacing', async () => {
+  const page = await browser.newPage({ viewport: { width: 320, height: 800 } });
+  page.setDefaultTimeout(5000);
+  for (const path of ['/#practice', '/#gravity', '/#learn', '/#reference', '/accessibility']) {
+    await page.goto('about:blank');
+    await page.goto(server.url + path);
+    if (path !== '/accessibility') await page.waitForFunction(() => document.getElementById('tonic')?.textContent.length > 0);
+    const tabRows = () => page.evaluate(() => new Set([...document.querySelectorAll('.tab')].map((t) => t.offsetTop)).size);
+    if (path !== '/accessibility') assert.equal(await tabRows(), 1, `${path}: with ordinary spacing the menu stays on one row`);
+    await page.evaluate(() => {
+      document.querySelectorAll('details').forEach((d) => { d.open = true; });
+      const sheet = new CSSStyleSheet();
+      sheet.replaceSync('* { line-height: 1.5 !important; letter-spacing: .12em !important; word-spacing: .16em !important } p { margin-bottom: 2em !important }');
+      document.adoptedStyleSheets = [sheet];
+    });
+    const r = await page.evaluate(() => ({
+      wide: document.documentElement.scrollWidth,
+      past: [...document.querySelectorAll('.tab, .card, .control-row, select, .btn')].filter((e) => e.offsetParent && e.getBoundingClientRect().right > 320.5).map((e) => e.id || e.className),
+    }));
+    assert.ok(r.wide <= 320, `${path}: page is ${r.wide} px wide`);
+    assert.deepEqual(r.past, [], path);
+  }
+  await page.close();
+});

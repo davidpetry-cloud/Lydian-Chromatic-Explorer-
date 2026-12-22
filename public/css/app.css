@@ -112,12 +112,13 @@ html.has-stop-bar body { padding-bottom: 96px; }
 .sus-tonics { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 1em; }
 .btn[aria-pressed="true"] { background: var(--amber-dim); border-color: var(--amber); box-shadow: inset 0 0 0 1px var(--amber); }
 
-.field { display: flex; flex-direction: column; gap: 4px; }
+.field { display: flex; flex-direction: column; gap: 4px; max-width: 100%; }
 .field > label, .field-label { font-size: var(--fs-sm); color: var(--muted2); font-weight: 500; }
 input[type="text"], input[type="search"], select {
   min-height: 44px; padding: 0 12px; border-radius: var(--r);
   border: 1px solid var(--border2); background: var(--bg2); color: var(--white); font: inherit;
 }
+select { max-width: 100%; }
 input[type="range"] { min-height: 44px; accent-color: var(--amber); }
 input[type="number"] {
   min-height: 44px; width: 5.5em; padding: 0 8px; border-radius: var(--r);
@@ -277,7 +278,7 @@ input[type="number"] {
 
 /* ---------- Gravity view ---------- */
 .gravity-layout { display: grid; gap: 20px; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-items: start; }
-.gravity-side { display: grid; gap: 20px; }
+.gravity-side { display: grid; gap: 20px; grid-template-columns: minmax(0, 1fr); }
 .gravity-figure { padding: 12px; }
 .gravity-circle { display: block; width: 100%; max-width: 520px; height: auto; margin: 0 auto; }
 .gravity-steps { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 12px; }
@@ -409,9 +410,10 @@ input[type="number"] {
   .brand-name { font-size: var(--fs-xl); }
   .brand-by { font-size: var(--fs-md); }
 }
-/* Narrow phones: the four tabs share one row, so the sticky header stays two rows. */
+/* Narrow phones: the four tabs share one row, so the sticky header stays two rows.
+   They wrap only when a reader's own text spacing needs the room (WCAG 1.4.12). */
 @media (max-width: 400px) {
-  .tabs { justify-content: space-between; gap: 0; flex-wrap: nowrap; }
+  .tabs { justify-content: space-between; gap: 0; }
   .tab { padding: 0 8px; font-size: var(--fs-md); }
   main { padding-top: 20px; }
 }
