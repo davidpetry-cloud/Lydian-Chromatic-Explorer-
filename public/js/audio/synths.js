@@ -3,7 +3,6 @@
 //     slow shimmer of a rotary speaker. It holds as long as the key is down.
 //   Pad: three slightly detuned sawtooths and a soft sub, through a lowpass
 //     filter, with a slow swell.
-//   Sine: one plain wave, no overtones, for the Gravity view's Sine waves card.
 // Each voice returns { out, oscs, start } for the engine to release.
 import { midiToFreq } from '../theory/notes.js';
 
@@ -14,7 +13,6 @@ const TREMOLO_DEPTH = 0.18;
 const PAD_DETUNE = [-8, 0, 8]; // cents
 const PAD_ATTACK = 1.5;
 const PAD_CUTOFF = 900;
-const SINE_ATTACK = 0.02;
 
 function envelope(ctx, dest, at, gain, attack) {
   const out = ctx.createGain();
@@ -79,17 +77,8 @@ export function padVoice(ctx, dest, midi, at, gain, maxAttack = Infinity) {
   return { out, oscs, start: at };
 }
 
-export function sineVoice(ctx, dest, midi, at, gain, maxAttack = Infinity) {
-  const out = envelope(ctx, dest, at, gain, Math.min(SINE_ATTACK, maxAttack));
-  const osc = ctx.createOscillator();
-  osc.frequency.value = midiToFreq(midi);
-  osc.connect(out);
-  osc.start(at);
-  return { out, oscs: [osc], start: at };
-}
-
 /** How long each made-in-the-browser sound takes to swell in (s). */
-export const SYNTH_ATTACK = Object.freeze({ organ: ORGAN_ATTACK, pad: PAD_ATTACK, sine: SINE_ATTACK });
+export const SYNTH_ATTACK = Object.freeze({ organ: ORGAN_ATTACK, pad: PAD_ATTACK });
 
 /** How quickly each made-in-the-browser sound lets go of a released key (time constant, s). */
-export const SYNTH_RELEASE = Object.freeze({ organ: 0.03, pad: 0.4, sine: 0.04 });
+export const SYNTH_RELEASE = Object.freeze({ organ: 0.03, pad: 0.4 });

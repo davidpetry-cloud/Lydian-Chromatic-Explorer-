@@ -96,8 +96,7 @@ export function createTransport(engine, { setTimer = setInterval, clearTimer = c
       const beats = p.pattern.durations?.[index] ?? 1;
       const length = p.pattern.durations ? beats * beat : beat * 0.9;
       if (p.pattern.stepDrones) playStepDrone(p, index, beats, beat);
-      const voice = p.pattern.sound ? { instrument: p.pattern.sound } : undefined;
-      for (const midi of steps[index]) engine.note(midi, p.nextTime, length, voice);
+      for (const midi of steps[index]) engine.note(midi, p.nextTime, length);
       stepListeners.forEach((cb) => cb({ index, midis: steps[index], at: p.nextTime }));
       p.index += 1;
       p.nextTime += beats * beat;

@@ -35,10 +35,3 @@ test('drone notes: root and fifth in octave 3, but the bass plays the root alone
   assert.deepEqual(droneMidis('bass', 0), [36]);
   assert.deepEqual(droneMidis('bass', 11), [47]);
 });
-
-test('sine: a plain wave for the Gravity view’s Sine waves card, not a drone choice', () => {
-  assert.equal(INSTRUMENTS.sine.name, 'Sine wave');
-  assert.equal(INSTRUMENTS.sine.kind, 'synth');
-  assert.equal(INSTRUMENTS.sine.credit, null);
-  assert.ok(!DRONE_SOUNDS.includes('sine'));
-});

@@ -89,12 +89,6 @@ export const SOURCES = Object.freeze([
   s('wikipedia-maiden-voyage', 'Maiden Voyage (composition). (n.d.). In Wikipedia. Retrieved December 21, 2026, from https://en.wikipedia.org/wiki/Maiden_Voyage_(composition)', 'https://en.wikipedia.org/wiki/Maiden_Voyage_(composition)', 'secondary', '“Maiden Voyage,” n.d.'),
   s('wikipedia-upper-structure', 'Upper structure. (n.d.). In Wikipedia. Retrieved December 21, 2026, from https://en.wikipedia.org/wiki/Upper_structure', 'https://en.wikipedia.org/wiki/Upper_structure', 'secondary', '“Upper Structure,” n.d.'),
   s('wikipedia-ii-v-i', 'Ii–V–I progression. (n.d.). In Wikipedia. Retrieved December 21, 2026, from https://en.wikipedia.org/wiki/Ii%E2%80%93V%E2%80%93I_progression', 'https://en.wikipedia.org/wiki/Ii%E2%80%93V%E2%80%93I_progression', 'secondary', '“Ii–V–I Progression,” n.d.'),
-  // The Gravity view's Sine waves card (2026-12-22), in APA 7. Plomp and
-  // Levelt was read as an abstract only; see docs/theory-sources.md.
-  s('moebs-2016', 'Moebs, W., Ling, S. J., & Sanny, J. (2016). University physics volume 1. OpenStax. Section 17.6, “Beats.”', 'https://openstax.org/books/university-physics-volume-1/pages/17-6-beats', 'textbook', 'Moebs et al., 2016'),
-  s('wolfe-uncertainty', 'Wolfe, J. (n.d.). The musician’s uncertainty principle and Heisenberg’s uncertainty principle. University of New South Wales.', 'https://newt.phys.unsw.edu.au/jw/uncertainty.html', 'academic', 'Wolfe, n.d.'),
-  s('plomp-levelt-1965', 'Plomp, R., & Levelt, W. J. M. (1965). Tonal consonance and critical bandwidth. The Journal of the Acoustical Society of America, 38(4), 548–560.', 'https://doi.org/10.1121/1.1909741', 'academic', 'Plomp & Levelt, 1965'),
-  s('wikipedia-critical-band', 'Critical band. (n.d.). In Wikipedia. Retrieved December 22, 2026, from https://en.wikipedia.org/wiki/Critical_band', 'https://en.wikipedia.org/wiki/Critical_band', 'secondary', '“Critical Band,” n.d.'),
   s('kvr-forum', 'KVR Audio Music Theory Forum, “George Russell’s Lydian Chromatic Concept of Tonal…,” page 2.', 'https://www.kvraudio.com/forum/viewtopic.php?t=227223&start=15', 'secondary'),
   s('omt-scales', 'Moseley, B. (n.d.). Collections and scales. In K. Shaffer & R. Wharton (Eds.), Open music theory. Hybrid Pedagogy Publishing.', 'https://openmusictheory.github.io/scales2.html', 'textbook', 'Moseley, n.d.'),
 ]);
