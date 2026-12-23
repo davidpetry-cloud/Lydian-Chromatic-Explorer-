@@ -1,6 +1,6 @@
 # Progress bookmark
 
-Last updated: 2026-12-22 (the Gravity view draws four ways; the Sine waves card is live; the small-phone overflow is fixed; Scale on the staff is live; the PDFs still open).
+Last updated: 2026-12-23 (the Gravity view draws four ways; the Sine waves card was taken out; the small-phone overflow is fixed; Scale on the staff is live).
 
 This file says where the work stands, so any future session (or person) can pick up from here.
 
@@ -31,19 +31,12 @@ This file says where the work stands, so any future session (or person) can pick
   each note's scale degree (against the major scale) and its gravity in
   two named rows. The notes light up as they play, and gravity is
   drawn: a curve under every scale, a weight ball beside every chord note.
-- **Live (#61): a Sine waves card in the Gravity
-  view**, below the Circle | Spiral figure. It draws and plays the picked
-  tone against the tonic, in piano or pure tuning, with four pictures from
-  slow beats to two tones. Spec
-  `docs/superpowers/specs/2026-12-22-sine-waves-card-design.md`. Left out
-  until a full source is read (Plomp and Levelt, Roederer or Sethares): a
-  chart sorting the twelve tones into rough and smooth. This replaces the
-  older note about a sine wave section below.
+- **Sine waves card removed (David, 2026-12-23):** "not necessary right
+  now". It was added in #61, so its code, tests and references can be
+  brought back from there. Don't rebuild it unless David asks.
 - **Small-phone overflow fixed:** at 320 px with widened text spacing
   (WCAG 1.4.12), the menu now wraps and the Explore card stays inside the
   screen. A test covers every view.
-- **Open:** David's ear check of the sine tones ("Rough", "Two tones", and
-  their volume beside the piano).
 
 ## Earlier (2026-12-21)
 
