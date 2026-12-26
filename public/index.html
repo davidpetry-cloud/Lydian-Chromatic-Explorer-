@@ -319,6 +319,17 @@
       <section class="card waves" id="waves" aria-labelledby="h-waves">
         <h2 id="h-waves" tabindex="-1">Sine waves</h2>
         <p>The tone you pick above, against the tonic, as two plain waves. The pictures are for comparing them: the gravity order is built from fifths, and it doesn’t measure how smooth two tones sound.</p>
+        <div class="one-wave">
+          <h3>One wave, labeled</h3>
+          <p>The tonic, <span data-one-wave="note"></span>, drawn over time: left to right is two and a half cycles.</p>
+          <svg id="one-wave-svg" aria-hidden="true"></svg>
+          <dl>
+            <div><dt>Peak and trough</dt><dd>In a sound, the air is squeezed most at a peak and spread most at a trough (Moebs et al., 2016, Section 17.1).</dd></div>
+            <div><dt>Amplitude</dt><dd>The height from the still line to a peak. At the same pitch, a taller wave sounds louder (Moebs et al., 2016, Sections 15.1, 17.3).</dd></div>
+            <div><dt>Period</dt><dd>The time one full cycle takes: <span data-one-wave="ms"></span> thousandths of a second for this <span data-one-wave="note"></span> (Moebs et al., 2016, Section 15.1).</dd></div>
+            <div><dt>Frequency</dt><dd>Cycles each second: <span data-one-wave="hz"></span> for this <span data-one-wave="note"></span>, also written <span data-one-wave="hz"></span> Hz. We hear it as pitch, so a shorter period means a higher note (Moebs et al., 2016, Sections 15.1, 17.3).</dd></div>
+          </dl>
+        </div>
         <div class="waves-controls" role="group" aria-label="Tuning">
           <button class="btn" id="waves-piano" type="button" aria-pressed="true">Piano tuning</button>
           <button class="btn" id="waves-pure" type="button" aria-pressed="false">Pure tuning</button>

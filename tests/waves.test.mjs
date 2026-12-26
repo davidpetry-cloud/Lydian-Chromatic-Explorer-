@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { parseNote, noteName } from '../public/js/theory/notes.js';
 import { pureRatio, wavePair } from '../public/js/theory/waves.js';
-import { wavePath, swellPath } from '../public/js/views/wave-geometry.js';
+import { wavePath, swellPath, oneWaveLayout } from '../public/js/views/wave-geometry.js';
 
 const C = parseNote('C');
 const near = (a, b, within = 0.01) => assert.ok(Math.abs(a - b) <= within, `${a} is not within ${within} of ${b}`);
@@ -74,8 +74,21 @@ test('every citation in the card has its full reference on the Reference page (A
   const { SOURCES } = await import('../public/js/data/sources.js');
   const html = readFileSync(new URL('../public/index.html', import.meta.url), 'utf8').replace(/&amp;/g, '&');
   const card = html.slice(html.indexOf('id="waves"'), html.indexOf('</section>', html.indexOf('id="waves"')));
-  const keys = [...card.matchAll(/\(([^()]*(?:\d{4}|n\.d\.)[^()]*)\)/g)].flatMap((m) => m[1].split('; ')).map((k) => k.replace(/, read here as an abstract only$/, ''));
-  assert.deepEqual(keys, ['Moebs et al., 2016', 'Wolfe, n.d.', 'Plomp & Levelt, 1965', '“Critical Band,” n.d.']);
+  const keys = [...card.matchAll(/\(([^()]*(?:\d{4}|n\.d\.)[^()]*)\)/g)].flatMap((m) => m[1].split('; ')).map((k) => k.replace(/, read here as an abstract only$/, '').replace(/, Sections? [\d., ]+$/, ''));
+  assert.deepEqual([...new Set(keys)], ['Moebs et al., 2016', 'Wolfe, n.d.', 'Plomp & Levelt, 1965', '“Critical Band,” n.d.']);
   const cites = new Set(SOURCES.map((s) => s.cite));
   for (const k of keys) assert.ok(cites.has(k), k);
+});
+
+// The one labeled wave: it starts on the still line past a margin kept for the labels.
+test('one labeled wave: two and a half cycles from the margin, peaks and troughs where the labels point', () => {
+  const w = oneWaveLayout(600, 100);
+  const p = points(w.path);
+  assert.deepEqual(p[0], { x: 100, y: w.mid });
+  assert.deepEqual(p.at(-1), { x: 600, y: w.mid });
+  const at = (x) => p.reduce((best, q) => (Math.abs(q.x - x) < Math.abs(best.x - x) ? q : best));
+  for (const c of [0.25, 1.25, 2.25]) near(at(w.x(c)).y, w.mid - w.amp, 0.1);
+  for (const c of [0.75, 1.75]) near(at(w.x(c)).y, w.mid + w.amp, 0.1);
+  assert.equal(w.x(2.5), 600);
+  assert.ok(w.axis < 100, 'the amplitude arrow stands in the margin');
 });

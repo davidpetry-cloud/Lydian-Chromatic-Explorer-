@@ -35,6 +35,8 @@ This file says where the work stands, so any future session (or person) can pick
   2026-12-23, then asked for again without any audio. Two waves, their sum,
   four beat pictures and the Piano/Pure tuning switch. Don't add sound to it
   unless David asks.
+  At its top, one labeled wave of the Lydian tonic (amplitude, period,
+  frequency, peak, trough), drawn at real width by `views/one-wave.js`.
 - **Small-phone overflow fixed:** at 320 px with widened text spacing
   (WCAG 1.4.12), the menu now wraps and the Explore card stays inside the
   screen. A test covers every view.

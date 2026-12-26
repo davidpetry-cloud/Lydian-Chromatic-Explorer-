@@ -479,6 +479,9 @@ smooth two tones sound.
 | Row | Sources | Status |
 |---|---|---|
 | Two tones close together beat as many times a second as their frequencies differ | `moebs-2016`: Moebs, Ling and Sanny (2016), section 17.6, equation 17.17; `wolfe-uncertainty`: Wolfe (n.d.), University of New South Wales | Both pages read, 2026-12-22. |
+| At a peak of a sound wave the air is squeezed most, at a trough spread most | `moebs-2016`, section 17.1 | Page read, 2026-12-26. |
+| Amplitude is the greatest displacement from the middle; period is the time for one cycle; frequency is cycles each second | `moebs-2016`, section 15.1 | Page read, 2026-12-26. |
+| Frequency is heard as pitch; a taller wave at the same pitch sounds louder | `moebs-2016`, section 17.3 | Page read, 2026-12-26. "Taller sounds louder at the same pitch" is our plain wording of intensity rising with amplitude, and the page's note that pitch also affects loudness. |
 | Simple tones a little apart sound rough, and lose the roughness when far enough apart | `plomp-levelt-1965`: Plomp and Levelt (1965), abstract only; `wikipedia-critical-band`: "Critical band" (n.d.), used because nothing better could be reached | The card says the paper was read as an abstract only. |
 | 30 a second as the "rough" example | Plomp and Levelt's abstract puts the most dissonant point near a quarter of a critical bandwidth | An example to look at, not a limit; the card gives no cutoff. |
 | Pure ratios by rank, and when peaks meet | Computed in `public/js/theory/waves.js` from stacked 3:2 fifths | Arithmetic: no source needed. The card says other pure tunings exist. |
