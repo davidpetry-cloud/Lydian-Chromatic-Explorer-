@@ -25,3 +25,24 @@ export function swellPath(diff, seconds, { w, mid, amp }) {
   const bottom = loud.map((v, i) => at((i / steps) * w, mid + amp * v)).reverse();
   return `M${top.concat(bottom).join('L')}Z`;
 }
+
+/**
+ * One wave for labeling: two and a half cycles of a sine, starting on the
+ * middle (still) line after a left margin of `gutter` kept for two labels.
+ * `x(cycles)` says where a point in the wave falls, so labels can point at it;
+ * `axis` is where the amplitude arrow stands, inside the margin.
+ */
+export function oneWaveLayout(width, gutter) {
+  const mid = 140;
+  const amp = 62;
+  const cycles = 2.5;
+  const period = (width - gutter) / cycles;
+  const x = (c) => gutter + c * period;
+  const steps = 300;
+  let path = '';
+  for (let i = 0; i <= steps; i++) {
+    const c = (i / steps) * cycles;
+    path += `${i ? 'L' : 'M'}${at(x(c), mid - amp * Math.sin(2 * Math.PI * c))}`;
+  }
+  return { mid, amp, x, axis: gutter - 14, path };
+}

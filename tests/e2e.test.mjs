@@ -3535,7 +3535,7 @@ test('Sine waves card: a link from This tone leads down to it and one leads back
 test('Sine waves card: pictures and words only, with nothing that makes or offers a sound', async () => {
   const { page, problems } = await open('/#gravity');
   assert.deepEqual(await page.locator('#waves button').evaluateAll((all) => all.map((b) => b.id)), ['waves-piano', 'waves-pure']);
-  assert.doesNotMatch(await page.textContent('#waves'), /[▶■]|\bPlay|Press a picture|\bhear|listening/i);
+  assert.doesNotMatch(await page.textContent('#waves'), /[▶■]|\bPlay|\bPress\b|to hear|\blisten/i);
   await page.locator('#waves figure.waves-swell').first().click();
   await page.click('#waves-pure');
   assert.equal(await page.evaluate(async () => (await import('/js/main.js')).app.transport.isPlaying()), false);
@@ -3561,6 +3561,83 @@ test('Sine waves card: four labeled beat pictures, in even rows at every width, 
     assert.equal(new Set(r.rows).size, 1, `${width}: ${r.rows}`);
     assert.deepEqual(r.words, ['Slow beats 2 a second apart', 'Fast beats 8 a second apart', 'Rough 30 a second apart', 'Two tones 130 a second apart']);
     assert.ok(r.drawn && !r.pointer);
+  }
+  assert.deepEqual(problems, []);
+  await page.close();
+});
+
+// One wave, labeled (David, 2026-12-26).
+const oneWave = (page) => page.evaluate(() => {
+  const box = document.querySelector('#waves .one-wave');
+  const svg = box.querySelector('svg');
+  return {
+    heading: box.querySelector('h3').textContent, intro: box.querySelector('p').textContent.replace(/\s+/g, ' ').trim(),
+    labels: [...svg.querySelectorAll('text')].map((t) => t.textContent).join(' | '),
+    terms: [...box.querySelectorAll('dt')].map((t) => t.textContent),
+    words: box.querySelector('dl').textContent.replace(/\s+/g, ' '), hidden: svg.getAttribute('aria-hidden'),
+  };
+});
+
+test('Sine waves card: one labeled wave at the top, with the same facts in words and a citation for each', async () => {
+  const { page, problems } = await open();
+  await page.click('#tab-gravity'); // hidden when first drawn, so it has to draw once it shows
+  await page.waitForSelector('#waves .one-wave svg text');
+  let w = await oneWave(page);
+  assert.equal(w.heading, 'One wave, labeled');
+  assert.equal(w.intro, 'The tonic, C, drawn over time: left to right is two and a half cycles.');
+  for (const label of ['One period', '3.8 thousandths of a second', 'Amplitude', 'Still air', 'Peak', 'Trough']) assert.ok(w.labels.includes(label), `${label}: ${w.labels}`);
+  assert.deepEqual(w.terms, ['Peak and trough', 'Amplitude', 'Period', 'Frequency']);
+  assert.match(w.words, /squeezed most at a peak and spread most at a trough \(Moebs et al\., 2016, Section 17\.1\)/);
+  assert.match(w.words, /taller wave sounds louder \(Moebs et al\., 2016, Sections 15\.1, 17\.3\)/);
+  assert.match(w.words, /3\.8 thousandths of a second for this C \(Moebs et al\., 2016, Section 15\.1\)/);
+  assert.match(w.words, /261\.6 for this C, also written 261\.6 Hz/);
+  assert.equal(w.hidden, 'true');
+  await page.selectOption('#gravity-tonic', 'D');
+  w = await oneWave(page);
+  assert.match(w.intro, /^The tonic, D,/);
+  assert.match(w.labels, /3\.4 thousandths/);
+  assert.match(w.words, /293\.7 for this D/);
+  await page.locator('#gravity-circle .gnode[data-rank="5"]').click();
+  assert.match((await oneWave(page)).intro, /^The tonic, D,/, 'the wave stays the tonic’s');
+  await page.click('#gravity-stop');
+  assert.deepEqual(problems, []);
+  await page.close();
+});
+
+test('Sine waves card: the one wave’s labels stay inside the drawing and clear of its lines and each other', async () => {
+  const { page, problems } = await open('/#gravity');
+  const faults = () => page.evaluate(() => {
+    const svg = document.querySelector('#waves .one-wave svg');
+    const W = svg.clientWidth, H = svg.clientHeight;
+    const boxes = [...svg.querySelectorAll('text')].map((t) => ({ t: t.textContent, b: t.getBBox() }));
+    const out = boxes.filter(({ b }) => b.x < -0.5 || b.x + b.width > W + 0.5 || b.y < 0 || b.y + b.height > H).map((o) => `outside: ${o.t}`);
+    boxes.forEach((a, i) => boxes.slice(i + 1).forEach((c) => {
+      if (a.b.x < c.b.x + c.b.width && c.b.x < a.b.x + a.b.width && a.b.y < c.b.y + c.b.height - 3 && c.b.y < a.b.y + a.b.height - 3) out.push(`overlap: ${a.t} / ${c.t}`);
+    }));
+    for (const line of svg.querySelectorAll('path, line')) {
+      for (let l = 0; l <= line.getTotalLength(); l += 2) {
+        const q = line.getPointAtLength(l);
+        for (const { t, b } of boxes) if (q.x > b.x + 1 && q.x < b.x + b.width - 1 && q.y > b.y + 4 && q.y < b.y + b.height - 4) out.push(`crossed: ${t}`);
+      }
+    }
+    return { out: [...new Set(out)], count: boxes.length, W, page: document.documentElement.scrollWidth - document.documentElement.clientWidth };
+  });
+  for (const spaced of [false, true]) {
+    if (spaced) {
+      await page.evaluate(() => {
+        const sheet = new CSSStyleSheet();
+        sheet.replaceSync('* { line-height: 1.5 !important; letter-spacing: .12em !important; word-spacing: .16em !important } p { margin-bottom: 2em !important }');
+        document.adoptedStyleSheets = [sheet];
+      });
+    }
+    for (const width of [320, 390, 700, 1280]) {
+      await page.setViewportSize({ width, height: 800 });
+      await page.waitForTimeout(150);
+      const r = await faults();
+      assert.ok(r.count >= 6, JSON.stringify(r));
+      assert.deepEqual(r.out, [], `${width} px${spaced ? ', spaced' : ''}: ${JSON.stringify(r)}`);
+      assert.ok(r.page <= 0, `${width}: page scrolls sideways by ${r.page}`);
+    }
   }
   assert.deepEqual(problems, []);
   await page.close();

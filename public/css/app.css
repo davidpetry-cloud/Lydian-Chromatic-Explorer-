@@ -366,6 +366,17 @@ input[type="number"] {
 .waves-swells .waves-swell { margin: 0; }
 .waves-swell svg { height: 48px; }
 .waves-swell-name { display: block; font-weight: 500; color: var(--white); }
+/* The one labeled wave. It is drawn at its real width, so its words stay full size. */
+.one-wave p { max-width: 68ch; }
+.one-wave svg { height: 240px; }
+.one-wave text { font-family: var(--sans); font-size: 14px; fill: var(--white); }
+.one-curve { fill: none; stroke: var(--amber); stroke-width: 3; }
+.one-still { stroke: var(--muted2); stroke-width: 1.5; stroke-dasharray: 6 5; }
+.one-mark { fill: none; stroke: var(--teal); stroke-width: 2; }
+.one-dot { fill: var(--teal); }
+.one-wave dl { margin: 12px 0 24px; display: grid; gap: 12px 24px; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); }
+.one-wave dt { font-weight: 500; color: var(--white); }
+.one-wave dd { margin: 2px 0 0; }
 
 /* ---------- Learn view ---------- */
 .learn { display: grid; gap: 20px; grid-template-columns: minmax(0, 1fr); max-width: 820px; }
@@ -501,6 +512,8 @@ input[type="number"] {
 .staff-now.is-now { fill: var(--amber-dim); stroke: var(--amber); stroke-width: 1.5; }
 /* Windows high contrast leaves SVG colours alone, so the staff takes the reader's own. */
 @media (forced-colors: active) {
+  .one-wave text, .one-dot { fill: CanvasText; }
+  .one-curve, .one-still, .one-mark { stroke: CanvasText; }
   .staff-glyph, .staff-rank, .staff-degree, .staff-row-name, .staff-symbol { fill: CanvasText; }
   .staff-lines line, .staff-ledger, .staff-brace, .staff-ring { stroke: CanvasText; }
   .gravity-area { fill: none; }

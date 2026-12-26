@@ -5,6 +5,7 @@
 import { noteName } from '../theory/notes.js';
 import { wavePair } from '../theory/waves.js';
 import { wavePath, swellPath } from './wave-geometry.js';
+import { mountOneWave } from './one-wave.js';
 
 const SVG = 'http://www.w3.org/2000/svg';
 const PAIR_SECONDS = 0.02;
@@ -26,6 +27,7 @@ export function mountWaves() {
   }
   const $ = (id) => document.getElementById(`waves-${id}`);
   const pairSvg = $('pair');
+  const oneWave = mountOneWave();
   const tuningButtons = { piano: $('piano'), pure: $('pure') };
   let tuning = 'piano';
   let tonic = null;
@@ -46,6 +48,7 @@ export function mountWaves() {
 
   function render() {
     pair = wavePair(tonic, rank, tuning);
+    oneWave.show(pair.tonic, pair.f0); // the tonic is the same in either tuning
     const a = noteName(pair.tonic);
     const b = noteName(pair.note);
     $('tonic-label').textContent = `${a}, the tonic: ${one(pair.f0)} waves a second`;
