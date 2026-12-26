@@ -469,6 +469,23 @@ scale ends. The well is an illustration of our own, not a figure from
 Russell's book. The app says the pictures show the order, not a measured pull,
 and that the order past rank 7 is inferred. Checked by `tests/well.test.mjs`.
 
+## Sine waves (2026-12-22)
+
+For the card below the Gravity figure
+(`docs/superpowers/specs/2026-12-22-sine-waves-card-design.md`). It adds
+nothing to the gravity order, and says that the order doesn't measure how
+smooth two tones sound.
+
+| Row | Sources | Status |
+|---|---|---|
+| Two tones close together beat as many times a second as their frequencies differ | `moebs-2016`: Moebs, Ling and Sanny (2016), section 17.6, equation 17.17; `wolfe-uncertainty`: Wolfe (n.d.), University of New South Wales | Both pages read, 2026-12-22. |
+| Simple tones a little apart sound rough, and lose the roughness when far enough apart | `plomp-levelt-1965`: Plomp and Levelt (1965), abstract only; `wikipedia-critical-band`: "Critical band" (n.d.), used because nothing better could be reached | The card says the paper was read as an abstract only. |
+| 30 a second as the "rough" example | Plomp and Levelt's abstract puts the most dissonant point near a quarter of a critical bandwidth | An example to look at, not a limit; the card gives no cutoff. |
+| Pure ratios by rank, and when peaks meet | Computed in `public/js/theory/waves.js` from stacked 3:2 fifths | Arithmetic: no source needed. The card says other pure tunings exist. |
+
+Left out until a full source is read: a chart sorting all twelve tones into
+rough and smooth.
+
 ## Hip voicings (2026-12-21)
 
 For the Learn chapter "Hip voicings"
