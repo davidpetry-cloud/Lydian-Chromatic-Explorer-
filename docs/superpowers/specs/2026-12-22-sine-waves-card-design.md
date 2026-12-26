@@ -1,5 +1,7 @@
 # Gravity: a Sine waves card below the figure (design)
 
+**2026-12-26:** David asked for the card without audio. Everything below about playing sound no longer applies.
+
 David, 2026-12-22. Short design, from the clickable mockup he tried. He
 picked its place: its own card below the Circle | Spiral figure.
 Status: approved by David, 2026-12-22.

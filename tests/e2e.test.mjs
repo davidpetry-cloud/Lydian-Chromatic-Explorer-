@@ -3407,6 +3407,165 @@ test('Learn’s Try links are at least 44 px tall', async () => {
   await page.close();
 });
 
+// The Gravity view's Sine waves card (docs/superpowers/specs/2026-12-22-sine-waves-card-design.md).
+const wavesText = (page) => page.evaluate(() => Object.fromEntries(
+  ['tonic-label', 'tone-label', 'pair-caption', 'sum-caption'].map((k) => [k, document.getElementById(`waves-${k}`).textContent])));
+
+test('Sine waves card: sits below the figure and follows the tone and tonic picked above', async () => {
+  const { page, problems } = await open('/#gravity');
+  assert.ok(await page.evaluate(() => document.getElementById('gravity-root').compareDocumentPosition(document.getElementById('waves')) & Node.DOCUMENT_POSITION_FOLLOWING));
+  const tone = async () => (await wavesText(page))['tone-label'];
+  assert.match(await tone(), /^G\b.*392\.0/, 'the fifth, before any pick');
+  await page.selectOption('#gravity-tonic', 'D');
+  assert.match(await tone(), /^A\b/, 'still the fifth when only the tonic changed');
+  assert.match((await wavesText(page))['tonic-label'], /^D\b.*293\.7/);
+  await page.selectOption('#gravity-tonic', 'C');
+  await page.locator('#gravity-circle .gnode[data-rank="5"]').click();
+  assert.match(await tone(), /^E\b.*329\.6/);
+  await page.locator('#gravity-circle .gnode[data-rank="5"]').focus();
+  await page.keyboard.press('ArrowRight');
+  assert.match(await tone(), /^B\b.*493\.9/);
+  assert.equal(await page.evaluate(() => document.activeElement.dataset.rank), '6', 'focus stays on the circle');
+  await page.click('#gravity-next');
+  assert.match(await tone(), /^F♯/);
+  assert.equal(await page.evaluate(() => document.activeElement.id), 'gravity-next');
+  const before = await page.getAttribute('#waves-pair .wave-tone', 'd');
+  await page.click('#gravity-next');
+  assert.notEqual(await page.getAttribute('#waves-pair .wave-tone', 'd'), before);
+  assert.match((await wavesText(page))['sum-caption'], /swells \d+\.\d times a second/);
+  await page.click('#gravity-stop');
+  assert.deepEqual(problems, []);
+  await page.close();
+});
+
+test('Sine waves card: pure tuning marks where peaks meet, and says so only when the drawing shows it', async () => {
+  const { page, problems } = await open('/#gravity');
+  const marks = () => page.locator('#waves-pair .wave-meet').count();
+  assert.equal(await page.getAttribute('#waves-piano', 'aria-pressed'), 'true');
+  assert.equal(await marks(), 0);
+  assert.match((await wavesText(page))['pair-caption'], /never line up exactly/);
+  await page.click('#waves-pure');
+  assert.equal(await page.getAttribute('#waves-pure', 'aria-pressed'), 'true');
+  assert.equal(await page.getAttribute('#waves-piano', 'aria-pressed'), 'false');
+  assert.equal(await marks(), 3); // at 0, 7.6 and 15.3 thousandths
+  assert.match((await wavesText(page))['pair-caption'], /3 times for every 2 .* every 7\.6 thousandths/);
+  await page.locator('#gravity-circle .gnode[data-rank="8"]').click();
+  assert.match((await wavesText(page))['pair-caption'], /6,561 times for every 4,096 .* past the end of this drawing/);
+  assert.equal(await marks(), 0);
+  await page.locator('#gravity-circle .gnode[data-rank="1"]').click();
+  const home = await wavesText(page);
+  assert.match(home['pair-caption'], /the tonic itself/);
+  assert.match(home['sum-caption'], /never swells/);
+  assert.doesNotMatch(JSON.stringify(home), /NaN|Infinity|undefined|null/);
+  await page.click('#gravity-stop');
+  assert.deepEqual(problems, []);
+  await page.close();
+});
+
+test('Sine waves card: a tonic spelled outside the picker (F♭, from G♭7) draws', async () => {
+  const { page, problems } = await open();
+  await enterChord(page, 'Gb7');
+  await page.click('#tab-gravity');
+  await page.click('#waves-pure');
+  const t = await wavesText(page);
+  assert.match(t['tonic-label'], /^F♭/);
+  assert.match(t['tone-label'], /^C♭/);
+  assert.deepEqual(problems, []);
+  await page.close();
+});
+
+test('Sine waves card: fits a 320 px phone in both themes, with 44 px buttons and lines at 3:1', async () => {
+  for (const theme of ['dark', 'light']) {
+    const { page, problems } = await open('/#gravity');
+    await page.setViewportSize({ width: 320, height: 800 });
+    await setTheme(page, theme);
+    await page.evaluate(COLOUR_KIT);
+    await page.click('#waves-pure');
+    const r = await page.evaluate(() => {
+      const card = document.getElementById('waves');
+      const line = (sel) => { const e = card.querySelector(sel); return __ratio(__rgb(getComputedStyle(e).stroke), __behind(e)); };
+      return {
+        wide: document.documentElement.scrollWidth,
+        buttons: [...card.querySelectorAll('button')].map((b) => { const q = b.getBoundingClientRect(); return { id: b.id || b.dataset.apart, w: q.width, h: q.height }; }),
+        lines: ['.wave-tonic', '.wave-tone', '.wave-meet', '.wave-sum'].map(line),
+        fill: __ratio(__rgb(getComputedStyle(card.querySelector('.wave-swell')).fill), __behind(card.querySelector('.wave-swell'))),
+        dashes: [getComputedStyle(card.querySelector('.wave-tonic')).strokeDasharray, getComputedStyle(card.querySelector('.wave-tone')).strokeDasharray],
+        svgs: [...card.querySelectorAll('svg')].every((s) => s.getAttribute('aria-hidden') === 'true' && s.getBoundingClientRect().height > 20),
+      };
+    });
+    assert.ok(r.wide <= 320, `${theme}: page is ${r.wide} px wide`);
+    assert.equal(r.buttons.length, 2);
+    for (const b of r.buttons) assert.ok(b.h >= 44 && b.w >= 44, `${theme}: ${JSON.stringify(b)}`);
+    for (const c of [...r.lines, r.fill]) assert.ok(c >= 3, `${theme}: ${JSON.stringify(r)}`);
+    assert.notEqual(r.dashes[0], r.dashes[1]);
+    assert.ok(r.svgs);
+    assert.deepEqual(problems, []);
+    await page.close();
+  }
+});
+
+test('Sine waves card: a link from This tone leads down to it and one leads back, clear of the sticky header', async () => {
+  for (const width of [320, 1280]) {
+    const { page, problems } = await open('/#gravity');
+    await page.setViewportSize({ width, height: 800 });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.locator('#gravity-circle .gnode[tabindex="0"]').focus();
+    for (let i = 0; i < 4; i++) await page.keyboard.press('ArrowRight');
+    const clear = (sel) => page.evaluate((s) => {
+      const r = document.querySelector(s).getBoundingClientRect();
+      return r.top >= document.querySelector('.app-header').getBoundingClientRect().bottom && r.top < innerHeight;
+    }, sel);
+    for (const id of ['to-waves', 'waves-back']) {
+      const box = await page.locator(`#${id}`).boundingBox();
+      assert.ok(box.height >= 44, `${id} is ${box.height} px tall`);
+    }
+    await page.click('#to-waves');
+    assert.equal(await page.evaluate(() => document.activeElement.id), 'h-waves');
+    assert.ok(await clear('#h-waves'), `${width}: heading hidden`);
+    assert.equal(new URL(page.url()).hash, '#gravity');
+    await page.click('#waves-back');
+    assert.equal(await page.evaluate(() => document.activeElement.dataset.rank), '5', 'back on the tone you left');
+    assert.ok(await clear('#gravity-layout-circle'), `${width}: figure hidden`);
+    assert.deepEqual(problems, []);
+    await page.close();
+  }
+});
+
+// David (2026-12-26): the card is back as pictures only.
+test('Sine waves card: pictures and words only, with nothing that makes or offers a sound', async () => {
+  const { page, problems } = await open('/#gravity');
+  assert.deepEqual(await page.locator('#waves button').evaluateAll((all) => all.map((b) => b.id)), ['waves-piano', 'waves-pure']);
+  assert.doesNotMatch(await page.textContent('#waves'), /[▶■]|\bPlay|Press a picture|\bhear|listening/i);
+  await page.locator('#waves figure.waves-swell').first().click();
+  await page.click('#waves-pure');
+  assert.equal(await page.evaluate(async () => (await import('/js/main.js')).app.transport.isPlaying()), false);
+  assert.deepEqual(problems, []);
+  await page.close();
+});
+
+test('Sine waves card: four labeled beat pictures, in even rows at every width, that don’t look like buttons', async () => {
+  const { page, problems } = await open('/#gravity');
+  for (const width of [320, 700, 900, 1280]) {
+    await page.setViewportSize({ width, height: 800 });
+    const r = await page.evaluate(() => {
+      const all = [...document.querySelectorAll('#waves figure.waves-swell')];
+      const rows = {};
+      for (const f of all) { const y = Math.round(f.getBoundingClientRect().top); rows[y] = (rows[y] ?? 0) + 1; }
+      return {
+        rows: Object.values(rows),
+        words: all.map((f) => f.querySelector('figcaption').textContent.replace(/\s+/g, ' ').trim()),
+        drawn: all.every((f) => f.querySelector('path.wave-swell')?.getAttribute('d')),
+        pointer: all.some((f) => getComputedStyle(f).cursor === 'pointer'),
+      };
+    });
+    assert.equal(new Set(r.rows).size, 1, `${width}: ${r.rows}`);
+    assert.deepEqual(r.words, ['Slow beats 2 a second apart', 'Fast beats 8 a second apart', 'Rough 30 a second apart', 'Two tones 130 a second apart']);
+    assert.ok(r.drawn && !r.pointer);
+  }
+  assert.deepEqual(problems, []);
+  await page.close();
+});
+
 // Reflow with the reader's own text spacing (WCAG 1.4.10 and 1.4.12), with and
 // without a visible scrollbar: a desktop browser at 400% zoom shows one.
 for (const bar of [false, true]) {
@@ -3449,6 +3608,29 @@ for (const bar of [false, true]) {
     } finally { await own.close(); }
   });
 }
+
+test('Sine waves card: its links land clear of the header however tall the reader’s text spacing makes it', async () => {
+  const { page, problems } = await open('/#gravity');
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.evaluate(() => {
+    const sheet = new CSSStyleSheet();
+    sheet.replaceSync('* { line-height: 1.5 !important; letter-spacing: .12em !important; word-spacing: .16em !important } p { margin-bottom: 2em !important }');
+    document.adoptedStyleSheets = [sheet];
+  });
+  const clear = (sel) => page.evaluate((q) => {
+    const top = document.querySelector(q).getBoundingClientRect().top;
+    const bar = document.querySelector('.app-header').getBoundingClientRect().bottom;
+    return { ok: top >= bar && top < innerHeight, top, bar };
+  }, sel);
+  for (const [link, target] of [['#to-waves', '#h-waves'], ['#waves-back', '#gravity-layout-circle']]) {
+    await page.click(link);
+    const r = await clear(target);
+    assert.ok(r.ok, `${target}: ${JSON.stringify(r)}`);
+  }
+  assert.deepEqual(problems, []);
+  await page.close();
+});
 
 // Some browsers round every letter up to a whole pixel, which makes the four
 // names 232 px wide instead of 213; a scrollbar takes 15 px more.
@@ -3756,16 +3938,5 @@ test('gravity pictures: dots, curve, rings and the dashed line keep at least 3:1
     assert.ok(Object.values(r).every((v) => v >= 3), JSON.stringify(r));
     await page.click('#themeToggle');
   }
-  await page.close();
-});
-
-// David (2026-12-23): the Sine waves card came out; the figure and its tones stay.
-test('Gravity: no Sine waves card, no link to it and no listed source for it', async () => {
-  const { page, problems } = await open('/#gravity');
-  assert.equal(await page.locator('#waves, #to-waves, [id^="waves-"]').count(), 0);
-  assert.doesNotMatch(await page.textContent('#view-gravity'), /sine wave/i);
-  assert.doesNotMatch(await page.evaluate(() => document.body.textContent), /Plomp|critical band/i);
-  assert.equal(await page.locator('#gravity-next').count(), 1);
-  assert.deepEqual(problems, []);
   await page.close();
 });
