@@ -19,6 +19,9 @@ step) served from `public/` on Cloudflare Workers
   `THIRD-PARTY-NOTICES.md`.
 - Never copy text, charts or diagrams from Russell's book. Explain in
   original words and cite it.
+- Write in American English (practice, license, color, center) in pages,
+  docs, code comments, commit messages and pull requests. Quotations, titles
+  and names keep their own spelling (David, 2026-12-27).
 
 ## UX rules
 
