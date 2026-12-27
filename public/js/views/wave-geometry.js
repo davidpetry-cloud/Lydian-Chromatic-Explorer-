@@ -30,10 +30,10 @@ export function swellPath(diff, seconds, { w, mid, amp }) {
  * One wave for labeling: two and a half cycles of a sine, starting on the
  * middle (still) line after a left margin of `gutter` kept for two labels.
  * `x(cycles)` says where a point in the wave falls, so labels can point at it;
- * `axis` is where the amplitude arrow stands, inside the margin.
+ * `axis` is where the amplitude arrow stands, inside the margin. `mid` is the
+ * still line's height, lower when larger letters need room above.
  */
-export function oneWaveLayout(width, gutter) {
-  const mid = 140;
+export function oneWaveLayout(width, gutter, mid = 140) {
   const amp = 62;
   const cycles = 2.5;
   const period = (width - gutter) / cycles;

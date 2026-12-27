@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readPref, writePref } from '../public/js/prefs.js';
+import { readPref, writePref, displayPref } from '../public/js/prefs.js';
 import { viewFromHash } from '../public/js/router.js';
 import { stepTimes, createTransport } from '../public/js/audio/transport.js';
 
@@ -658,4 +658,15 @@ test('gravityLayoutPref: the circle unless the player chose the spiral, the well
   withStorage({ getItem() { throw new Error('blocked'); }, setItem() { throw new Error('blocked'); } }, () => {
     assert.equal(gravityLayoutPref(), 'circle');
   });
+});
+
+test('display choices: only known values count, whatever is in storage', () => {
+  const none = { contrast: null, text: 'standard', space: 'standard' };
+  const read = (raw) => withStorage({ getItem: () => raw, setItem() {} }, displayPref);
+  assert.deepEqual(read(null), none);
+  assert.deepEqual(read(JSON.stringify({ contrast: 'high', text: 'larger', space: 'roomy' })), { contrast: 'high', text: 'larger', space: 'roomy' });
+  assert.deepEqual(read(JSON.stringify({ contrast: 'standard' })), { ...none, contrast: 'standard' });
+  for (const junk of ['zzz', '7', 'null', '[]', '"high"', JSON.stringify({ contrast: '"><b>', text: { a: 1 }, space: 'toString' })]) {
+    assert.deepEqual(read(junk), none, junk);
+  }
 });

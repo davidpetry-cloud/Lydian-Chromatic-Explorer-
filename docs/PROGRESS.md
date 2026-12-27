@@ -1,6 +1,6 @@
 # Progress bookmark
 
-Last updated: 2026-12-26 (the Gravity view draws four ways; the Sine waves card is back as pictures only; the small-phone overflow is fixed; Scale on the staff is live).
+Last updated: 2026-12-27 (clearer edges and a Display panel; the Gravity view draws four ways; the Sine waves card is back as pictures only; the small-phone overflow is fixed; Scale on the staff is live).
 
 This file says where the work stands, so any future session (or person) can pick up from here.
 
@@ -20,9 +20,15 @@ This file says where the work stands, so any future session (or person) can pick
 - **American spelling (David, 2026-12-22):** everything people read in the
   app says practicing, center, color. `tests/spelling.test.mjs` guards it.
   Source titles keep their published spelling.
-- **Open, David's call:** button and menu edges across the app measure
-  about 1.4:1 (dark) and 1.9:1 (light), under the 3:1 rule. The new menu
-  meets it; the rest would change the look of every button.
+- **Clearer edges, live (#73, David, 2026-12-27):** `--edge` in `tokens.css`
+  outlines every button, menu, box and piano key at 3:1 or better. Tests
+  measure it as painted.
+- **Display panel (David, 2026-12-27):** the Aa button in the header opens
+  Contrast (Standard/High 7:1), Text size (Standard/Large/Larger) and
+  Spacing (Standard/Roomy). `js/display-panel.js` sets `data-contrast`,
+  `data-text` and `data-space` on `<html>`; the end of `tokens.css` and
+  `app.css` does the rest. New drawn text should multiply its size by
+  `--text-scale`; the staves keep one size. Saved as `lce.display`.
 - **Live (#63): "Scale on the staff"** on Practice, under the Keyboard. The chosen scale on a grand staff, both
   hands, redrawn when the chord, scale, "Start on" or drone changes. Staves
   everywhere now draw a natural sign after an accidental on the same line,
@@ -110,7 +116,7 @@ This file says where the work stands, so any future session (or person) can pick
      unreachable; allowing `www.ccarh.org` and `research.gold.ac.uk`
      (David's OK) would let a session read them.
   4. Older open items: mirror "jazz names first" in the site's CLAUDE.md;
-     an optional AAA display panel; a Real Book chord-symbol check (needs a
+     a Real Book chord-symbol check (needs a
      PDF, or OK to reach musescore.org); a short test with real people.
 - **David's standing wish:** keep offering new ways to see and hear concepts
   (3D, waves, shapes). Other mockups not yet built: waves and figures, the
@@ -383,7 +389,7 @@ stands, so any future session (or person) can pick up from here.
      CONTRIBUTING.md, below.
    - **AA stays the standard** (David, 2026-12-16: "AA is fine", "use AA
      design methods"). Every new screen follows WCAG 2.2 AA.
-   - **Display panel (not yet decided):** David earlier asked for
+   - **Display panel (built 2026-12-27, see the top):** David earlier asked for
      AAA-level options for people who need them. The
      proposal waiting for his answer: a Display panel (high contrast 7:1,
      larger text, roomy spacing, motion off, big keys of 44 px or more) that

@@ -30,6 +30,21 @@ export const gravityLayoutPref = () => {
   return ['spiral', 'well', 'hill'].includes(v) ? v : 'circle';
 };
 
+/**
+ * The Display panel's choices (David, 2026-12-27). `contrast` is null until
+ * the reader picks one, so the device's own setting can decide.
+ * theme-init.js reads the same setting before the page paints.
+ */
+export function displayPref() {
+  const v = readPref('lce.display', null) ?? {};
+  const pick = (value, known, fallback) => (known.includes(value) ? value : fallback);
+  return {
+    contrast: pick(v.contrast, ['standard', 'high'], null),
+    text: pick(v.text, ['standard', 'large', 'larger'], 'standard'),
+    space: pick(v.space, ['standard', 'roomy'], 'standard'),
+  };
+}
+
 /** The saved Chord loop voicing: one of the given voicing ids, else 'close' (the default). */
 export function loopVoicingPref(ids) {
   const v = readPref('lce.loopVoicing', 'close');

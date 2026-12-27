@@ -31,7 +31,8 @@ export function mountOneWave() {
     svg.setAttribute('viewBox', `0 0 ${W} ${svg.clientHeight}`);
     const amplitude = label('Amplitude', 'end');
     const still = label('Still air', 'end');
-    const { mid, amp, x, axis, path } = oneWaveLayout(W, Math.ceil(Math.max(widthOf(amplitude), widthOf(still))) + 26);
+    const { mid, amp, x, axis, path } = oneWaveLayout(W, Math.ceil(Math.max(widthOf(amplitude), widthOf(still))) + 26, svg.clientHeight - 100);
+    const row = parseFloat(getComputedStyle(still).fontSize) * 1.22; // one line of a label: 17 at the standard size
     const top = mid - amp;
     const bottom = mid + amp;
     const bracket = top - 18;
@@ -44,7 +45,7 @@ export function mountOneWave() {
       lines = lines.concat('of a second');
     }
     const left = Math.max(0, Math.min(x(0.25), W - Math.max(...period.map(widthOf))));
-    period.forEach((el, i) => put(el, left, bracket - 13 - (period.length - 1 - i) * 17));
+    period.forEach((el, i) => put(el, left, bracket + 4 - (period.length - i) * row));
 
     add('line', { class: 'one-still', x1: axis - 6, x2: W, y1: mid, y2: mid });
     add('line', { class: 'one-still', x1: axis - 6, x2: x(0.25), y1: top, y2: top });
@@ -66,7 +67,7 @@ export function mountOneWave() {
   }
 
   // The card changes size when it first shows, when the window does, and when
-  // the reader changes text spacing: each time, draw again to fit.
+  // the reader changes text size or spacing: each time, draw again to fit.
   new ResizeObserver(draw).observe(document.getElementById('waves'));
 
   return {
