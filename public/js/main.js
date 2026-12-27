@@ -1,6 +1,7 @@
 // Boots the app: theme toggle, view switching by URL hash, shared audio,
 // the saved chord, and the three views.
 import { mountThemeToggle } from './theme-toggle.js';
+import { mountDisplayPanel } from './display-panel.js';
 import { viewFromHash, isViewHash, VIEWS } from './router.js';
 import { readPref, volumePref, stopAfterPref, writePref, describeLimit, STOP_AFTER_CHOICES, droneSoundPref } from './prefs.js';
 import { parseChord } from './theory/chords.js';
@@ -84,6 +85,7 @@ function showView(name, { focus }) {
 }
 
 mountThemeToggle(document.getElementById('themeToggle'));
+mountDisplayPanel({ announce });
 mountReference();
 mountLearn({ app, announce });
 app.gravity = mountGravity({ app, announce });

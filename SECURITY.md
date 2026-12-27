@@ -20,8 +20,8 @@ chooses it as the drone sound; the site is static, so there is nothing there tha
 data. If they fail to load, the built-in electric piano plays instead. It
 keeps a few preferences in your browser's `localStorage` (theme, last
 chord, volume, drone note, drone sound, "Stop after", the Chord loop
-voicing, whether the drone is held underneath, and whether notation is
-shown), and works without them. The notation font (a subset of Bravura)
+voicing, whether the drone is held underneath, whether notation is
+shown, and the Display panel's choices), and works without them. The notation font (a subset of Bravura)
 is served from the app itself under `font-src 'self'`; nothing is fetched
 from a font service.
 
@@ -77,12 +77,13 @@ Code review (November 2026) found no use of `innerHTML`, `eval`,
 relative path. Values read
 back from storage are re-checked: an unknown chord falls back to Cmaj7, the
 volume is clamped to 0–100, the theme must be `light` or `dark`, "Stop
-after" must be 2, 4, 6, 8 or 0 bars (else 8), and the drone sound must be
-organ, pad, bass or piano (else organ).
+after" must be 2, 4, 6, 8 or 0 bars (else 8), the drone sound must be
+organ, pad, bass or piano (else organ), and each Display panel choice must be
+one of its own options (else the standard look).
 
 ## Reporting a vulnerability
 
-Spotted something that looks off? Thank you. I'd much rather hear about it quietly first than watch the whole neighbourhood find out.
+Spotted something that looks off? Thank you. I'd much rather hear about it quietly first than watch the whole neighborhood find out.
 
 Please use GitHub's private vulnerability reporting: **[report it here](https://github.com/davidpetry-cloud/Lydian-Chromatic-Explorer-/security/advisories/new)**. Only I (and GitHub) can see what you send. No email address, no public issue, no fuss. The app's [`/.well-known/security.txt`](https://lydian-chromatic-explorer.davidpetry.workers.dev/.well-known/security.txt) points to the same place, for tools that look there first.
 

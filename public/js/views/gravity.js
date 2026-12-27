@@ -205,8 +205,9 @@ export function mountGravity({ app, announce }) {
     return placed;
   }
 
-  // Where a ball sits on the edge of its tone: upper right, or upper left on the hill.
-  const ballOn = (p, r, side) => ({ bx: p.x + side * r * 0.85, by: p.y - r * 0.85 });
+  // Where a ball sits on the edge of its tone: upper right, or upper left on
+  // the hill; far enough `out` that the largest text size never touches it.
+  const ballOn = (p, r, side, out = 0.9) => ({ bx: p.x + side * r * out, by: p.y - r * out });
   const box = (b) => svg.setAttribute('viewBox', [b.x, b.y, b.w, b.h].join(' '));
 
   // The well: home at the bottom, each tone further out and higher by its rank.
@@ -247,7 +248,7 @@ export function mountGravity({ app, announce }) {
       const p = spiralPoint(fifths, turn);
       // The rank sits inside the dot, under the name, so labels never collide.
       const r = dotRadius(p.scale);
-      return { ...p, r, lx: p.x, ly: p.y + 15, ny: p.y - 8, ...ballOn(p, r, 1), bk: 1.5 };
+      return { ...p, r, lx: p.x, ly: p.y + 15, ny: p.y - 8, ...ballOn(p, r, 1, 0.98), bk: 1.35 };
     };
     const placed = tones.map((t) => ({ note: t.note, rank: t.rank, ...at(t.fifths) }));
     const faint = ghosts.map((g) => ({ note: g.note, ...at(g.fifths) }));

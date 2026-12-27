@@ -99,7 +99,7 @@ export function spiralFrame(rankFifths, ghostFifths) {
     });
     for (let f = Math.min(...all) - 0.6; f <= Math.max(...all) + 0.6; f += 0.1) pts.push(spiralPoint(f, turn));
   }
-  const box = fitBox(pts, 6);
+  const box = fitBox(pts, 9);
   frames.set(key, box);
   return box;
 }

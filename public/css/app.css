@@ -262,8 +262,8 @@ input[type="number"] {
 .key-ring { fill: none; stroke: none; stroke-width: 3; }
 .key.is-chord .key-ring { stroke: var(--ebony); }
 .key-black.is-chord .key-ring { stroke: var(--ivory); }
-.key-label { font-family: var(--mono); font-size: 13px; fill: var(--ebony); pointer-events: none; }
-.key-black .key-label { fill: var(--ivory); font-size: 11px; }
+.key-label { font-family: var(--mono); font-size: calc(13px * var(--text-scale)); fill: var(--ebony); pointer-events: none; }
+.key-black .key-label { fill: var(--ivory); font-size: calc(11px * var(--text-scale)); }
 .key.is-sounding rect { fill: var(--sounding); }
 .key:focus { outline: none; }
 .key:focus-visible rect { stroke: var(--sounding); stroke-width: 5; }
@@ -300,9 +300,9 @@ input[type="number"] {
 .gnode.is-lydian .gdot { stroke: var(--amber); }
 .gnode.is-tonic .gdot { fill: var(--amber); stroke: var(--amber); }
 .gnode .gmark { fill: none; stroke: var(--teal); stroke-width: 3; stroke-dasharray: 6 4; }
-.gname { font-family: var(--sans); font-weight: 600; font-size: 17px; fill: var(--white); pointer-events: none; }
+.gname { font-family: var(--sans); font-weight: 600; font-size: calc(17px * var(--text-scale)); fill: var(--white); pointer-events: none; }
 .gnode.is-tonic .gname { fill: var(--on-accent); }
-.grank { font-family: var(--sans); font-variant-numeric: tabular-nums; font-size: 14px; fill: var(--muted2); pointer-events: none; }
+.grank { font-family: var(--sans); font-variant-numeric: tabular-nums; font-size: calc(14px * var(--text-scale)); fill: var(--muted2); pointer-events: none; }
 .gnode.is-sounding .gdot { fill: var(--teal); }
 .gnode.is-sounding .gname,
 .gravity-circle:not([data-layout="circle"]) .gnode.is-sounding .grank { fill: var(--on-accent); }
@@ -312,20 +312,22 @@ input[type="number"] {
 .gspine { fill: none; stroke: var(--muted); stroke-width: 1.5; stroke-linecap: round; }
 .gspine.is-back { stroke-dasharray: 3 5; }
 .gghost circle { fill: none; stroke: var(--muted); stroke-width: 2; stroke-dasharray: 5 4; }
-.gghost text { font-family: var(--sans); font-size: 15px; fill: var(--muted); }
-/* The spiral's box is wider than the circle's, so its text is set larger to draw the same size (about 11 px names, 9 px ranks on a 320 px phone). */
-.gravity-circle[data-layout="spiral"] .gname { font-size: 25px; }
-.gravity-circle[data-layout="spiral"] .grank { font-size: 20px; fill: var(--muted2); }
-.gravity-circle[data-layout="spiral"] .gghost text { font-size: 21px; }
+.gghost text { font-family: var(--sans); font-size: calc(15px * var(--text-scale)); fill: var(--muted); }
+/* The spiral's box is wider than the circle's, so its text is set larger to draw the same size (about 11 px names, 9 px ranks on a 320 px phone). Its dots are small, so its text grows by 1.15 at most. */
+.gravity-circle[data-layout="spiral"] .gname { font-size: calc(25px * min(var(--text-scale), 1.08)); }
+.gravity-circle[data-layout="spiral"] .grank { font-size: calc(20.6px * min(var(--text-scale), 1.15)); fill: var(--muted2); }
+.gravity-circle[data-layout="spiral"] .gghost text { font-size: calc(21px * min(var(--text-scale), 1.15)); }
 .gravity-circle[data-layout="spiral"] .gnode.is-tonic .grank { fill: var(--on-accent); }
 .gravity-circle[data-layout="well"] .grank, .gravity-circle[data-layout="hill"] .grank { fill: var(--white); }
 .gravity-circle .gnode.is-tonic .grank { fill: var(--on-accent); }
 .gravity-circle[data-layout="circle"] .gnode .grank { fill: var(--white); }
 .gravity-circle[data-layout="hill"] { max-width: 420px; }
+/* Names share their dot with a rank and a ball, so a sharp must stop short of the ball. */
+.gravity-circle:is([data-layout="well"], [data-layout="hill"]) .gname { font-size: calc(17px * min(var(--text-scale), 1.2)); }
 /* The well and the hill: the net is decoration; the dashed edge is where the Lydian scale ends. */
 .gnet { fill: none; stroke: var(--muted); stroke-width: 1; stroke-opacity: 0.4; }
 .gedge { fill: none; stroke: var(--muted2); stroke-width: 1.8; stroke-dasharray: 6 5; }
-.gside { font-family: var(--sans); font-size: 17px; fill: var(--white); }
+.gside { font-family: var(--sans); font-size: calc(17px * var(--text-scale)); fill: var(--white); }
 .ghit { fill: transparent; }
 .groll { fill: var(--amber); stroke: var(--surface); stroke-width: 2; pointer-events: none; }
 .gnode .gravity-ring, .gnode .gravity-dot { pointer-events: none; }
@@ -367,8 +369,8 @@ input[type="number"] {
 .waves-swell-name { display: block; font-weight: 500; color: var(--white); }
 /* The one labeled wave. It is drawn at its real width, so its words stay full size. */
 .one-wave p { max-width: 68ch; }
-.one-wave svg { height: 240px; }
-.one-wave text { font-family: var(--sans); font-size: 14px; fill: var(--white); }
+.one-wave svg { height: calc(180px + 60px * var(--text-scale)); }
+.one-wave text { font-family: var(--sans); font-size: calc(14px * var(--text-scale)); fill: var(--white); }
 .one-curve { fill: none; stroke: var(--amber); stroke-width: 3; }
 .one-still { stroke: var(--muted2); stroke-width: 1.5; stroke-dasharray: 6 5; }
 .one-mark { fill: none; stroke: var(--teal); stroke-width: 2; }
@@ -492,9 +494,9 @@ input[type="number"] {
 .staff-brace { stroke: var(--muted); stroke-width: 1.5; }
 .staff-glyph { font-family: 'LCE Notation'; font-size: 32px; fill: var(--text); }
 .staff-clef { fill: var(--muted2); }
-.staff-degree, .staff-row-name { font-family: var(--sans); font-variant-numeric: tabular-nums; font-size: var(--fs-xs); fill: var(--text); }
+.staff-degree, .staff-row-name { font-family: var(--sans); font-variant-numeric: tabular-nums; font-size: 12px; fill: var(--text); }
 .staff-row-name { font-weight: 600; }
-.staff-rank { font-family: var(--sans); font-variant-numeric: tabular-nums; font-size: var(--fs-xs); fill: var(--amber); }
+.staff-rank { font-family: var(--sans); font-variant-numeric: tabular-nums; font-size: 12px; fill: var(--amber); }
 /* Gravity, drawn: a curve under a scale, a weight ball beside a chord note. Hollow is outside the Lydian scale. */
 .gravity-area { fill: var(--amber-dim); }
 .gravity-curve, .gravity-ring { fill: none; stroke: var(--amber); stroke-width: 1.5; }
@@ -585,3 +587,57 @@ input[type="number"] {
 .to-contents { margin-top: 4px; justify-self: start; }
 .learn-contents:focus { outline: none; }
 .learn-contents:focus-visible { outline: 2px solid var(--amber); outline-offset: 4px; }
+
+/* ---------- Display panel (David, 2026-12-27) ---------- */
+.display-btn { font-size: 16px; font-weight: 600; }
+.app-header .icon-btn { flex: none; width: 44px; height: 44px; padding: 0; }
+.display-panel {
+  width: min(1088px, calc(100% - 32px)); margin: 16px auto 0; padding: 16px 18px 18px;
+  background: var(--surface); border: 1px solid var(--edge); border-radius: var(--r);
+  display: grid; gap: 14px 28px; grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr));
+}
+.display-panel[hidden] { display: none; }
+.display-panel h2 { grid-column: 1 / -1; margin: 0; font-size: var(--fs-lg); }
+.display-panel h2:focus { outline: none; }
+.seg-field { border: 0; margin: 0; padding: 0; min-width: 0; }
+.seg-field legend { padding: 0; margin-bottom: 6px; font-weight: 500; color: var(--white); }
+.seg { display: flex; }
+.seg-option {
+  position: relative; flex: 1 1 auto; min-height: 44px; min-width: 44px; padding: 4px 8px;
+  display: grid; place-items: center; text-align: center; line-height: 1.2; cursor: pointer;
+  color: var(--text); border: 1px solid var(--edge);
+}
+.seg-option + .seg-option { margin-left: -1px; }
+.seg-option:first-child { border-radius: var(--r) 0 0 var(--r); }
+.seg-option:last-child { border-radius: 0 var(--r) var(--r) 0; }
+/* The real radio button covers its option, unseen, so presses, keys and screen readers all use it. */
+.seg-option input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.seg-option:hover { background: var(--card-hover); }
+.seg-option:has(input:checked) { background: var(--amber); color: var(--on-accent); font-weight: 600; }
+.seg-option input:checked + span::before { content: "✓ "; content: "✓ " / ""; }
+.seg-option:has(input:focus-visible) { z-index: 1; outline: 3px solid var(--amber); outline-offset: 2px; }
+.display-foot { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+.display-foot .hint { flex: 1 1 100%; margin: 0; }
+@media (min-width: 700px) { .display-foot .hint { flex: 1 1 220px; } }
+
+/* What the choices change beyond the tokens. The sticky header keeps its
+   height, so larger text never costs reading room: only its links grow. */
+:root[data-text] .brand-name { font-size: 28px; }
+:root[data-text] .brand-by { font-size: 16px; }
+:root[data-text] .tab { font-size: 17px; }
+:root[data-text="larger"] .tab { font-size: 18px; }
+@media (max-width: 720px) {
+  :root[data-text] .brand-name { font-size: 22px; }
+  :root[data-text] .brand-by { font-size: 15px; }
+}
+@media (max-width: 430px) {
+  :root[data-text] .tab { padding: 0 5px; }
+  :root[data-text="larger"] .seg-stack { flex-direction: column; }
+  :root[data-text="larger"] .seg-stack .seg-option + .seg-option { margin: -1px 0 0; }
+  :root[data-text="larger"] .seg-stack .seg-option:first-child { border-radius: var(--r) var(--r) 0 0; }
+  :root[data-text="larger"] .seg-stack .seg-option:last-child { border-radius: 0 0 var(--r) var(--r); }
+}
+:root[data-space="roomy"] body { line-height: 1.9; letter-spacing: 0.03em; word-spacing: 0.1em; }
+:root[data-space="roomy"] :is(.app-header, svg) { line-height: 1.6; letter-spacing: normal; word-spacing: normal; }
+:root[data-space="roomy"] :is(p, li, dd) + :is(p, li, dd) { margin-top: 0.6em; }
+@media (min-width: 700px) { :root[data-space="roomy"] .card { padding: 28px; } }
