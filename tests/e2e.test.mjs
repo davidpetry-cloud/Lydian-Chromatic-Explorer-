@@ -4258,25 +4258,29 @@ test('Display panel: at the largest text size, no letters collide in any of the 
     await page.setViewportSize({ width, height: 1000 });
     for (const layout of ['circle', 'spiral', 'well', 'hill']) {
       await page.click(`#gravity-layout-${layout}`);
-      await page.waitForTimeout(80);
-      const r = await page.evaluate(() => {
-        const svg = document.querySelector('.gravity-circle');
-        // A text box is taller than its letters, so only the middle counts.
-        const letters = (e) => { const r = e.getBoundingClientRect(); return { left: r.left + 1, right: r.right - 1, top: r.top + r.height * 0.22, bottom: r.bottom - r.height * 0.2 }; };
-        const hit = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
-        const texts = [...svg.querySelectorAll('text')].filter((e) => e.getClientRects().length).map((e) => ({ text: e.textContent, box: letters(e) }));
-        const balls = [...svg.querySelectorAll('.gravity-ring')].map((e) => e.getBoundingClientRect());
-        const edge = svg.getBoundingClientRect();
-        const out = [];
-        texts.forEach((a, i) => {
-          texts.slice(i + 1).forEach((b) => { if (hit(a.box, b.box)) out.push(`${a.text} on ${b.text}`); });
-          if (balls.some((b) => hit(a.box, b))) out.push(`${a.text} on a ball`);
-          if (a.box.left < edge.left || a.box.right > edge.right) out.push(`${a.text} cut off`);
+      await page.evaluate(() => document.fonts.ready);
+      for (let turn = 0; turn < (layout === 'spiral' ? 12 : 1); turn++) {
+        if (turn) await page.click('#gravity-turn-right');
+        const r = await page.evaluate(() => {
+          const svg = document.querySelector('.gravity-circle');
+          // A text box is taller than its letters, so only the middle counts.
+          const letters = (e) => { const r = e.getBoundingClientRect(); return { left: r.left, right: r.right, top: r.top + r.height * 0.22, bottom: r.bottom - r.height * 0.2 }; };
+          const hit = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+          const texts = [...svg.querySelectorAll('text')].filter((e) => e.getClientRects().length).map((e) => ({ text: e.textContent, box: letters(e) }));
+          const balls = [...svg.querySelectorAll('.gravity-ring')].map((e) => e.getBoundingClientRect());
+          const edge = svg.getBoundingClientRect();
+          const out = [];
+          texts.forEach((a, i) => {
+            texts.slice(i + 1).forEach((b) => { if (hit(a.box, b.box)) out.push(`${a.text} on ${b.text}`); });
+            if (balls.some((b) => hit(a.box, b))) out.push(`${a.text} on a ball`);
+            if (a.box.left < edge.left || a.box.right > edge.right) out.push(`${a.text} cut off`);
+          });
+          if (balls.some((b) => b.left < edge.left || b.right > edge.right || b.top < edge.top)) out.push('a ball cut off');
+          return { out, count: texts.length };
         });
-        return { out, count: texts.length };
-      });
-      assert.ok(r.count >= 24, `${layout}: ${r.count} labels found`);
-      faults.push(...r.out.map((o) => `${layout} at ${width}: ${o}`));
+        assert.ok(r.count >= 24, `${layout}: ${r.count} labels found`);
+        faults.push(...r.out.map((o) => `${layout} at ${width}, turn ${turn}: ${o}`));
+      }
     }
   }
   assert.deepEqual(faults, []);

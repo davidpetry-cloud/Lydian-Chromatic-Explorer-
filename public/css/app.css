@@ -315,7 +315,7 @@ input[type="number"] {
 .gghost text { font-family: var(--sans); font-size: calc(15px * var(--text-scale)); fill: var(--muted); }
 /* The spiral's box is wider than the circle's, so its text is set larger to draw the same size (about 11 px names, 9 px ranks on a 320 px phone). Its dots are small, so its text grows by 1.15 at most. */
 .gravity-circle[data-layout="spiral"] .gname { font-size: calc(25px * min(var(--text-scale), 1.08)); }
-.gravity-circle[data-layout="spiral"] .grank { font-size: calc(20px * min(var(--text-scale), 1.15)); fill: var(--muted2); }
+.gravity-circle[data-layout="spiral"] .grank { font-size: calc(20.6px * min(var(--text-scale), 1.15)); fill: var(--muted2); }
 .gravity-circle[data-layout="spiral"] .gghost text { font-size: calc(21px * min(var(--text-scale), 1.15)); }
 .gravity-circle[data-layout="spiral"] .gnode.is-tonic .grank { fill: var(--on-accent); }
 .gravity-circle[data-layout="well"] .grank, .gravity-circle[data-layout="hill"] .grank { fill: var(--white); }
