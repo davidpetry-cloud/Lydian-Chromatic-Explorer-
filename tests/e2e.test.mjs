@@ -4017,3 +4017,67 @@ test('gravity pictures: dots, curve, rings and the dashed line keep at least 3:1
   }
   await page.close();
 });
+
+// Control edges (David, 2026-12-27; WCAG 1.4.11): the accessibility page
+// promises 3:1, so every edge drawn on a control is measured as painted.
+for (const theme of ['dark', 'light']) {
+  test(`every control's edge stands out at least 3:1 from what is around it (${theme})`, async () => {
+    const page = await browser.newPage({ viewport: { width: 1100, height: 900 } });
+    page.setDefaultTimeout(5000);
+    await page.addInitScript((t) => localStorage.setItem('lce.theme', JSON.stringify(t)), theme);
+    const weak = [];
+    let measured = 0;
+    for (const path of ['/#practice', '/#gravity', '/#learn', '/#reference', '/accessibility.html']) {
+      await page.goto('about:blank');
+      await page.goto(server.url + path);
+      if (path.includes('#')) await page.waitForFunction(() => document.getElementById('tonic')?.textContent.length > 0);
+      const r = await page.evaluate(() => {
+        document.querySelectorAll('details').forEach((d) => { d.open = true; });
+        const ctx = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d', { willReadFrequently: true });
+        const paint = (colors) => { ctx.clearRect(0, 0, 1, 1); for (const c of colors) { ctx.fillStyle = c; ctx.fillRect(0, 0, 1, 1); } return [...ctx.getImageData(0, 0, 1, 1).data].slice(0, 3); };
+        const lum = (rgb) => { const [r, g, b] = rgb.map((v) => { const x = v / 255; return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+        const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05); };
+        const backs = (el) => { const out = []; for (let e = el; e; e = e.parentElement) out.unshift(getComputedStyle(e).backgroundColor); return out; };
+        const weak = [];
+        let measured = 0;
+        // A scale's row is a control too: pressing it chooses the scale.
+        for (const el of document.querySelectorAll('button, a, select, input:not([type="checkbox"], [type="range"]), summary, .ladder-row')) {
+          const s = getComputedStyle(el);
+          if (!el.getClientRects().length || s.visibility !== 'visible' || el.closest('.visually-hidden')) continue;
+          if (['Top', 'Right', 'Bottom', 'Left'].some((k) => parseFloat(s[`border${k}Width`]) === 0)) continue;
+          measured++;
+          const around = backs(el.parentElement);
+          const n = ratio(paint([...around, s.backgroundColor, s.borderTopColor]), paint(around));
+          if (n < 3) weak.push(`${el.id || el.className || el.tagName} ${n.toFixed(2)}`);
+        }
+        return { weak: [...new Set(weak)], measured };
+      });
+      measured += r.measured;
+      weak.push(...r.weak.map((w) => `${path} ${w}`));
+    }
+    assert.ok(measured > 60, `only ${measured} edges measured`);
+    assert.deepEqual(weak, []);
+    await page.close();
+  });
+}
+
+test('every piano key is outlined at least 3:1 against its own fill or its neighbor, lit or not', async () => {
+  const page = await fresh();
+  const weak = await page.evaluate(() => {
+    const ctx = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d', { willReadFrequently: true });
+    const paint = (...colors) => { ctx.clearRect(0, 0, 1, 1); for (const c of colors) { ctx.fillStyle = c; ctx.fillRect(0, 0, 1, 1); } return [...ctx.getImageData(0, 0, 1, 1).data].slice(0, 3); };
+    const lum = (rgb) => { const [r, g, b] = rgb.map((v) => { const x = v / 255; return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+    const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05); };
+    // Black keys sit on white ones, so each key's outline is measured against white-key fills, plain and lit.
+    const whites = [...new Set([...document.querySelectorAll('#keyboard .key-white rect, .keyboard .key-white rect')].map((r) => getComputedStyle(r).fill))];
+    const out = [];
+    for (const r of document.querySelectorAll('.keyboard .key rect')) {
+      const s = getComputedStyle(r);
+      for (const w of whites) { const n = ratio(paint(w, s.stroke), paint(w)); if (n < 3) out.push(n.toFixed(2)); }
+    }
+    return { fills: whites.length, out: [...new Set(out)] };
+  });
+  assert.equal(weak.fills, 2, 'a plain and a lit white key are both on show');
+  assert.deepEqual(weak.out, []);
+  await page.close();
+});

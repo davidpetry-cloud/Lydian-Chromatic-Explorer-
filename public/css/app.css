@@ -89,7 +89,7 @@ main:focus { outline: none; }
 /* ---------- Shared controls ---------- */
 .icon-btn, .btn {
   min-height: 44px; min-width: 44px; border-radius: var(--pill);
-  border: 1px solid var(--border2); background: var(--card); color: var(--white);
+  border: 1px solid var(--edge); background: var(--card); color: var(--white);
   font: inherit; cursor: pointer;
 }
 .icon-btn { font-size: 1.2em; }
@@ -116,13 +116,13 @@ html.has-stop-bar body { padding-bottom: 96px; }
 .field > label, .field-label { font-size: var(--fs-sm); color: var(--muted2); font-weight: 500; }
 input[type="text"], input[type="search"], select {
   min-height: 44px; padding: 0 12px; border-radius: var(--r);
-  border: 1px solid var(--border2); background: var(--bg2); color: var(--white); font: inherit;
+  border: 1px solid var(--edge); background: var(--bg2); color: var(--white); font: inherit;
 }
 select { max-width: 100%; }
 input[type="range"] { min-height: 44px; accent-color: var(--amber); }
 input[type="number"] {
   min-height: 44px; width: 5.5em; padding: 0 8px; border-radius: var(--r);
-  border: 1px solid var(--border2); background: var(--bg2); color: var(--white); font: inherit;
+  border: 1px solid var(--edge); background: var(--bg2); color: var(--white); font: inherit;
 }
 .tempo-row { display: flex; align-items: center; gap: 8px; }
 .tempo-row input[type="range"] { flex: 1; min-width: 0; }
@@ -203,7 +203,7 @@ input[type="number"] {
 .parent-line strong { color: var(--white); }
 
 .gravity-strip { display: flex; gap: 6px; margin: 8px 0; }
-.gdot { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--border2); }
+.gdot { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--edge); }
 .gdot.is-on { background: var(--amber); border-color: var(--amber); }
 .gdot:first-child.is-on { box-shadow: 0 0 0 3px var(--amber-dim); }
 
@@ -217,7 +217,7 @@ input[type="number"] {
 }
 .ladder-row {
   display: grid; grid-template-columns: 1fr auto; align-items: start;
-  background: var(--card); border: 1px solid var(--border); border-radius: var(--r-lg);
+  background: var(--card); border: 1px solid var(--edge); border-radius: var(--r-lg);
 }
 .ladder-row:has(.ladder-card:hover) { background: var(--card-hover); }
 .ladder-row:has(.ladder-card[aria-pressed="true"]) { border-color: var(--amber); box-shadow: inset 0 0 0 1px var(--amber); background: var(--amber-dim); }
@@ -231,7 +231,7 @@ input[type="number"] {
 .ladder-play {
   min-width: 44px; min-height: 44px; margin: 10px 10px 0 0; display: grid; place-items: center;
   font: inherit; color: var(--amber); background: var(--card); cursor: pointer;
-  border: 1px solid var(--border2); border-radius: 50%;
+  border: 1px solid var(--edge); border-radius: 50%;
 }
 .ladder-play:hover { background: var(--amber-dim); border-color: var(--amber); }
 .ladder-rank {
@@ -252,9 +252,9 @@ input[type="number"] {
 
 .keyboard-scroll { overflow-x: auto; padding-bottom: 6px; border-radius: var(--r); }
 .keyboard { display: block; min-width: 616px; width: 100%; height: auto; }
-.key rect { stroke: var(--line-2); stroke-width: 1; cursor: pointer; }
+.key rect { stroke: var(--key-edge); stroke-width: 1; cursor: pointer; }
 /* Piano colours stay the same in both themes. */
-.keyboard { --ivory: #f4efe6; --ebony: #17181d; --lit: #e8a030; --sounding: #2dd4bf; }
+.keyboard { --ivory: #f4efe6; --ebony: #17181d; --key-edge: #6b6860; --lit: #e8a030; --sounding: #2dd4bf; }
 .key-white rect { fill: var(--ivory); }
 .key-black rect { fill: var(--ebony); }
 .key.is-lit.key-white rect { fill: color-mix(in oklab, var(--lit) 45%, var(--ivory)); }
@@ -285,7 +285,6 @@ input[type="number"] {
 .gravity-steps .btn { min-height: 44px; }
 .gravity-choice { width: min(100%, 22rem); margin: 12px auto 0; }
 .gravity-choice .hint { margin: 0; }
-.gravity-choice select { border-color: var(--muted2); }
 .gravity-layout-switch, .gravity-turn { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
 .gravity-layout-switch { margin-bottom: 8px; }
 .gravity-turn { margin-top: 8px; }
@@ -384,7 +383,7 @@ input[type="number"] {
 .learn-chapter { display: grid; gap: 20px; grid-template-columns: minmax(0, 1fr); }
 .learn-chapter > h2 { margin: 12px 0 0; scroll-margin-top: 16px; }
 .learn-contents ol { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; padding: 0; margin: 0; }
-.learn-contents a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border: 1px solid var(--line); border-radius: var(--pill); }
+.learn-contents a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border: 1px solid var(--edge); border-radius: var(--pill); }
 .learn-section > p { max-width: 68ch; }
 .learn-tradition { display: inline-block; margin: 0; padding: 2px 10px; border-radius: var(--pill); font-size: var(--fs-sm); border: 1px solid var(--border2); color: var(--muted2); }
 .learn-tradition.is-russell { border-color: var(--amber); color: var(--amber); }
